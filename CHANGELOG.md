@@ -1,5 +1,7 @@
 # Changelog
 
+Mainkan versi terbaru: <https://gusgus1331-dayum.github.io/warung-hitung/>
+
 Semua perubahan penting Warung Hitung dicatat di sini. Nomor versi mengikuti [Semantic Versioning](https://semver.org/lang/id/):
 angka pertama untuk perubahan besar, kedua untuk fitur baru, ketiga untuk perbaikan.
 

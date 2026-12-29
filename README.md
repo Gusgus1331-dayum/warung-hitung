@@ -2,11 +2,15 @@
 
 Game matematika gratis untuk anak 5 sampai 9 tahun, langsung di browser. Pembeli memesan jajanan, lalu anak memecah dan menggabungkan kotak kue sampai jumlahnya pas.
 
+**[Mainkan sekarang](https://gusgus1331-dayum.github.io/warung-hitung/)**
+
+Tidak perlu memasang apa pun atau membuat akun. Setelah dibuka sekali, game bisa dimainkan tanpa internet. Di HP, pilih "Tambahkan ke layar utama" dari menu browser supaya terbuka seperti aplikasi.
+
 Cara belajarnya mengikuti pendekatan matematika Singapura: benda dulu, lalu gambar, lalu angka. Dasarnya number bond (memecah angka) dan bar model (menggambar soal cerita sebagai balok). Urutan materinya disusun sendiri dan bukan kurikulum resmi.
 
-## Menjalankan
+## Menjalankan di komputer sendiri
 
-Tidak ada yang perlu dipasang. Jalankan server lokal di folder ini, lalu buka <http://localhost:8080>.
+Bagian ini untuk yang mau mengubah kodenya. Tidak ada yang perlu dipasang. Jalankan server lokal di folder ini, lalu buka <http://localhost:8080>.
 
 ```bash
 npm start
