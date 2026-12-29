@@ -1,0 +1,38 @@
+name: Tes dan rilis
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+
+  # Nomor versi baru di package.json = tag dan halaman rilis baru, isinya dari CHANGELOG.md.
+  rilis:
+    needs: tes
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          versi=$(node -p "require('./package.json').version")
+          if gh release view "v$versi" >/dev/null 2>&1; then
+            echo "v$versi sudah dirilis"
+            exit 0
+          fi
+          awk -v v="## [$versi]" 'index($0, "## [") == 1 { cetak = index($0, v) == 1; next } cetak' CHANGELOG.md > catatan.md
+          gh release create "v$versi" --title "Warung Hitung $versi" --notes-file catatan.md --target "$GITHUB_SHA"

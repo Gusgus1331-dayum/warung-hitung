@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Warung Hitung</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Game matematika gratis untuk anak 5 sampai 9 tahun. Pecah dan gabungkan kotak kue sampai pas dengan pesanan.">
+<meta name="claude:search" content="Game matematika berbahasa Indonesia untuk anak 5 sampai 9 tahun. Pemain menjaga warung jajanan, lalu memecah dan menggabungkan kotak kue sampai pas dengan pesanan pembeli hewan. Ada 48 level gaya number bond dan bar model Singapura, Mode Kilat, dan hiasan warung.">
+<meta name="theme-color" content="#7cc7c0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="aset/ikon-192.png">
+<link rel="apple-touch-icon" href="aset/ikon-192.png">
+<link rel="preload" href="aset/baloo-2-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/gaya.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<main id="layar"><p class="muat">Warung sedang dibuka…</p></main>
+<div id="kabar" role="status"></div>
+<div id="siaran" class="sembunyi" aria-live="polite"></div>
+<dialog id="tanya" aria-labelledby="tanya-judul">
+  <form method="dialog">
+    <h1 id="tanya-judul"></h1>
+    <p id="tanya-isi"></p>
+    <div class="baris"><button value="" autofocus class="tombol polos" id="tanya-batal"></button><button value="ya" class="tombol bahaya" id="tanya-ya"></button></div>
+  </form>
+</dialog>
+<noscript>Warung Hitung butuh JavaScript supaya bisa dimainkan.</noscript>
+</body>
+</html>

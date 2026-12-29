@@ -1,0 +1,110 @@
+// Semua gambar dibuat dari kode SVG, gaya potongan kertas: bidang datar, tanpa garis tepi.
+const MATA = (x1, x2, y, r = 4.5) => `<g class="kedip"><circle cx="${x1}" cy="${y}" r="${r}" fill="#2b1a12"/><circle cx="${x2}" cy="${y}" r="${r}" fill="#2b1a12"/><circle cx="${x1 + 1.5}" cy="${y - 1.5}" r="1.4" fill="#fff"/><circle cx="${x2 + 1.5}" cy="${y - 1.5}" r="1.4" fill="#fff"/></g>`;
+const mulut = (x, y, rasa, w = 8, warna = '#2b1a12') => rasa === 'senang'
+  ? `<path d="M${x - w} ${y - 1}h${w * 2}a${w} ${w} 0 0 1-${w * 2} 0z" fill="#8c2230"/>`
+  : `<path d="M${x - w + 1} ${y}q${w - 1} ${rasa === 'bingung' ? -5 : 6} ${w * 2 - 2} 0" fill="none" stroke="${warna}" stroke-width="2.6" stroke-linecap="round"/>`;
+const badan = (warna, baju) => `<path d="M14 120q0-34 36-34t36 34z" fill="${warna}"/><path d="M24 120q2-25 26-25t26 25z" fill="${baju}"/>`;
+
+const HEWAN = [
+  (m) => `${badan('#5b3a29', '#f5b82e')}
+    <path d="M34 36Q26 20 30 2q8 14 12 30zM66 36Q74 20 70 2q-8 14-12 30z" fill="#2b1a12"/>
+    <path d="M28 44q-18-6-24 4 8 12 24 8zM72 44q18-6 24 4-8 12-24 8z" fill="#7a4e36"/>
+    <path d="M26 48q0-22 24-22t24 22q0 22-8 32-6 8-16 8t-16-8q-8-10-8-32z" fill="#6d4531"/>
+    <ellipse cx="50" cy="74" rx="17" ry="13" fill="#d9a988"/><ellipse cx="43" cy="70" rx="2.6" ry="2" fill="#5b3a29"/><ellipse cx="57" cy="70" rx="2.6" ry="2" fill="#5b3a29"/>
+    <path d="M37 40h7M56 40h7" stroke="#f3dcc9" stroke-width="3" stroke-linecap="round"/>${MATA(39, 61, 52)}${mulut(50, 78, m, 7)}`,
+  (m) => `${badan('#6f7d4f', '#e8607f')}
+    <path d="M22 50q0-26 28-26t28 26q4 8 2 18-4 18-30 18T20 68q-2-10 2-18z" fill="#7f8e5a"/>
+    <path d="M32 30l5-9 5 7 8-9 8 9 5-7 5 9z" fill="#5c6a40"/>
+    <path d="M22 62q28 12 56 0 2 22-28 23-30-1-28-23z" fill="#c4cc93"/>
+    <circle cx="36" cy="46" r="9" fill="#f7f3dc"/><circle cx="64" cy="46" r="9" fill="#f7f3dc"/>${MATA(37, 63, 47)}
+    <circle cx="45" cy="60" r="1.8" fill="#4c5833"/><circle cx="55" cy="60" r="1.8" fill="#4c5833"/>${mulut(50, 71, m, 11)}
+    <path d="M50 77v11m0 0l-4 6m4-6l4 6" stroke="#d63b5c" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  (m) => `${badan('#c65a1e', '#2a9d8f')}
+    <path d="M24 34Q50-4 76 34l-4 14H28z" fill="#c65a1e"/>
+    <path d="M12 56q0-24 18-24h40q18 0 18 24 0 26-20 30H32q-20-4-20-30z" fill="#8a4a34"/>
+    <path d="M28 50q0-16 11-16 7 0 11 6 4-6 11-6 11 0 11 16 0 36-22 36T28 50z" fill="#e9b48e"/>
+    <path d="M44 14l6 14 6-14 2 16H42z" fill="#a94613"/>${MATA(40, 60, 50)}<ellipse cx="50" cy="70" rx="15" ry="12" fill="#f3cdae"/>
+    <circle cx="47" cy="63" r="1.7" fill="#5b2f1d"/><circle cx="53" cy="63" r="1.7" fill="#5b2f1d"/>${mulut(50, 72, m, 8)}`,
+  (m) => `${badan('#fdfdf8', '#f5b82e')}
+    <path d="M50 26Q30 18 22 0q20 2 30 16Q58 4 74 4 70 20 58 28z" fill="#fdfdf8"/><path d="M50 26Q38 14 34 6q12 4 18 14z" fill="#dfe5e3"/>
+    <circle cx="50" cy="54" r="30" fill="#fdfdf8"/>
+    <path d="M22 50q10-14 26-2-6 16-18 14-7-2-8-12zM78 50q-10-14-26-2 6 16 18 14 7-2 8-12z" fill="#1c7fc4"/>
+    <circle cx="36" cy="51" r="6.5" fill="#fff"/><circle cx="64" cy="51" r="6.5" fill="#fff"/>${MATA(36, 64, 51, 4)}
+    ${m === 'senang' ? '<path d="M41 62h18l-9 8z" fill="#e39a1b"/><path d="M43 70h14l-7 9z" fill="#c47c0e"/>' : '<path d="M40 63q10-6 20 0l-10 14z" fill="#e39a1b"/>'}`,
+  (m) => `${badan('#a9764a', '#e8607f')}
+    <path d="M30 40Q6 34 6 14q20-4 34 16zM70 40q24-6 24-26-20-4-34 16z" fill="#a9764a"/><path d="M28 34q-14-4-16-15 12 0 22 12zM72 34q14-4 16-15-12 0-22 12z" fill="#edb9a0"/>
+    <path d="M18 56q0-30 32-30t32 30q0 30-32 30T18 56z" fill="#b98556"/><path d="M30 74q20 10 40 0-6 12-20 12t-20-12z" fill="#ecd3b0"/>
+    <circle cx="35" cy="52" r="15" fill="#f7c948"/><circle cx="65" cy="52" r="15" fill="#f7c948"/>${MATA(36, 64, 52, 8.5)}
+    <path d="M47 65h6l-3 4z" fill="#5b3a29"/>${mulut(50, 73, m, 6)}`,
+  (m) => `<path d="M6 120q0-52 44-52t44 52z" fill="#8a5a2b"/><path d="M50 72l14 14-5 18H41l-5-18zM20 92l12-4 5 18-8 14H12zM80 92l-12-4-5 18 8 14h17z" fill="#b98044"/>
+    <path d="M22 52q0-30 28-30t28 30q0 32-28 32T22 52z" fill="#5aa469"/>
+    <path d="M36 30q14-10 28 0-4 8-14 8t-14-8z" fill="#3f8450"/><circle cx="29" cy="48" r="4" fill="#3f8450"/><circle cx="71" cy="48" r="4" fill="#3f8450"/>
+    ${MATA(39, 61, 52, 5.5)}<circle cx="31" cy="63" r="4.5" fill="#f08a9c"/><circle cx="69" cy="63" r="4.5" fill="#f08a9c"/>${mulut(50, 67, m, 9)}`,
+];
+export const hewan = (i, rasa = 'biasa') => `<svg class="hewan" viewBox="0 0 100 120" aria-hidden="true">${HEWAN[i](rasa)}</svg>`;
+
+const JAJAN = [
+  '<circle cx="20" cy="20" r="16" fill="#4f9e45"/><path d="M11 14l3 3M20 9v4M28 14l-3 2M12 25l4-1M21 21l3 3M27 26l3-2M19 30l1-3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
+  '<circle cx="20" cy="20" r="16" fill="#d58a2b"/><g fill="#fbe7b8"><ellipse cx="13" cy="15" rx="2.4" ry="1.5"/><ellipse cx="21" cy="11" rx="2.4" ry="1.5"/><ellipse cx="28" cy="17" rx="2.4" ry="1.5"/><ellipse cx="18" cy="21" rx="2.4" ry="1.5"/><ellipse cx="12" cy="26" rx="2.4" ry="1.5"/><ellipse cx="26" cy="26" rx="2.4" ry="1.5"/><ellipse cx="19" cy="31" rx="2.4" ry="1.5"/></g>',
+  '<path d="M4 22q0-15 16-15t16 15q0 11-16 11T4 22z" fill="#d63b5c"/><path d="M20 12l7 8-7 8-7-8zM9 17l3 4-3 4M31 17l-3 4 3 4" fill="none" stroke="#ffc3cf" stroke-width="2.4" stroke-linejoin="round"/>',
+  '<circle cx="20" cy="20" r="16" fill="#c97a1c"/><circle cx="20" cy="20" r="12.5" fill="#f8cf55"/><circle cx="20" cy="20" r="4" fill="#5b2f1d"/>',
+  '<path d="M7 20h26l-4 15H11z" fill="#e8607f"/><path d="M4 20q0-7 7-7 2-8 9-8t9 8q7 0 7 7 0 4-5 4H9q-5 0-5-4z" fill="#fff3f5"/><path d="M12 14l4 5 4-10 4 10 4-5" fill="none" stroke="#e8607f" stroke-width="2.6" stroke-linejoin="round"/>',
+];
+export const jajan = (i) => `<svg class="jajan" viewBox="0 0 40 40" aria-hidden="true">${JAJAN[i]}</svg>`;
+
+const IKON = {
+  kembali: '<path d="M15 5l-7 7 7 7"/>',
+  suara: '<path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
+  bisu: '<path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/>',
+  baca: '<path d="M4 5h16v11H11l-5 4v-4H4zM8 9.5h8M8 12.5h5"/>',
+  pecah: '<path d="M12 3v18M9 7H4v10h5M15 7h5v10h-5"/>',
+  ulang: '<path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4.5h4.5"/>',
+  gembok: '<path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>',
+  kilat: '<path d="M13 3L6 13.5h5L10 21l8-11h-5.5z" fill="currentColor"/>',
+  kuas: '<path d="M4 20c4 0 6-1 6-4a2.6 2.6 0 0 0-5 0c0 2 0 3-1 4zM10 14L19 4l1.500 1.500L12 16"/>',
+  orang: '<circle cx="9" cy="7" r="3.500"/><path d="M3 20c0-5 2.500-7 6-7s6 2 6 7M16.500 13.500c3 0 4.500 2 4.500 6.500"/><circle cx="17" cy="9" r="2.200"/>',
+  tambah: '<path d="M12 5v14M5 12h14"/>',
+};
+export const ikon = (n) => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
+export const bel = '<svg class="bel" viewBox="0 0 64 48" aria-hidden="true"><path d="M8 36a24 24 0 0 1 48 0z" fill="#f5b82e"/><path d="M18 32a15 15 0 0 1 12-12" stroke="#fff3c9" stroke-width="4" stroke-linecap="round" fill="none"/><rect x="28" y="5" width="8" height="9" rx="3" fill="#8f5e0b"/><rect x="4" y="36" width="56" height="8" rx="4" fill="#5b2f1d"/></svg>';
+export const bintang = (nyala = true) => `<svg class="bintang ${nyala ? '' : 'padam'}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.600 7.200.8-5.400 4.900 1.500 7.100L12 17.800l-6.300 3.600 1.500-7.100L1.800 9.400 9 8.600z"/></svg>`;
+export const tangan = '<svg class="tangan" viewBox="0 0 48 56" aria-hidden="true"><path d="M17 5a5 5 0 0 1 10 0v19l12 4q6 2 5 9l-2 11q-1 7-8 7H23q-5 0-8-5L4 35q-3-5 2-7 4-1 7 3l4 5z" fill="#fff" stroke="#5b2f1d" stroke-width="3" stroke-linejoin="round"/></svg>';
+
+// Hiasan digambar di pemandangan warung 360x230.
+const HIASAN = {
+  toples: '<g transform="translate(236 128)"><rect x="3" y="0" width="20" height="6" rx="2" fill="#d63b5c"/><rect y="6" width="26" height="26" rx="5" fill="#e9f7f4"/><circle cx="8" cy="25" r="4.500" fill="#f5b82e"/><circle cx="17" cy="26" r="4.500" fill="#f8cf55"/><circle cx="13" cy="18" r="4.500" fill="#f5b82e"/></g>',
+  pandan: '<g transform="translate(10 150)"><path d="M18 40Q-2 26 0 4q12 10 18 30Q14 10 20-8q8 16 3 42Q26 12 40 4q0 24-18 36z" fill="#2f8a4e"/><path d="M8 38h26l-4 26H12z" fill="#c65a1e"/></g>',
+  bendera: '<g><path d="M20 62Q180 88 340 62" fill="none" stroke="#5b2f1d" stroke-width="2"/><path d="M40 65l20 3-12 18z" fill="#d63b5c"/><path d="M80 70l20 2-11 18z" fill="#f5b82e"/><path d="M120 73l20 1-10 18z" fill="#1c7fc4"/><path d="M160 74.500h20l-10 18z" fill="#fff"/><path d="M200 74.500l20-1-9 18z" fill="#d63b5c"/><path d="M240 73l20-2-8 18z" fill="#f5b82e"/><path d="M280 69l20-3-7 18z" fill="#1c7fc4"/></g>',
+  kucing: '<g transform="translate(288 184)"><path d="M34 26q14-2 10-16" fill="none" stroke="#e08a2e" stroke-width="6" stroke-linecap="round"/><path d="M4 32q0-20 18-20t18 20z" fill="#e08a2e"/><circle cx="13" cy="12" r="11" fill="#eb9b42"/><path d="M3 8L3-4l9 6zM23 8V-4l-9 6z" fill="#eb9b42"/><path d="M8 12q2 2 4 0M15 12q2 2 4 0" stroke="#2b1a12" stroke-width="1.800" fill="none" stroke-linecap="round"/><path d="M26 14l2 8M32 16l1 8" stroke="#b96716" stroke-width="3" stroke-linecap="round"/></g>',
+  lampu: '<g><path d="M104 56v20M256 56v20" stroke="#5b2f1d" stroke-width="3"/><path d="M92 90q0-15 12-15t12 15zM244 90q0-15 12-15t12 15z" fill="#d63b5c"/><circle cx="104" cy="92" r="6" fill="#fff0a8"/><circle cx="256" cy="92" r="6" fill="#fff0a8"/></g>',
+  bangku: '<g transform="translate(64 196)"><path d="M10 6h7l-3 24H7zM57 6h7l3 24h-7z" fill="#5b2f1d"/><rect width="74" height="10" rx="3" fill="#b06a34"/></g>',
+  layangan: '<g transform="translate(306 4)"><path d="M20 0l18 20-18 24L2 20z" fill="#e8607f"/><path d="M20 0l18 20H2z" fill="#f5b82e"/><path d="M20 44q-10 8 0 15t-3 14" fill="none" stroke="#fff" stroke-width="2.500"/></g>',
+  radio: '<g transform="translate(80 132)"><path d="M30 0l10-14" stroke="#2b1a12" stroke-width="2"/><rect width="42" height="28" rx="4" fill="#1c7fc4"/><circle cx="13" cy="15" r="8" fill="#0e4f7d"/><circle cx="13" cy="15" r="3" fill="#8fc7ea"/><rect x="25" y="7" width="13" height="6" fill="#fff0a8"/><circle cx="28" cy="20" r="2.500" fill="#fff"/><circle cx="35" cy="20" r="2.500" fill="#fff"/></g>',
+  lukisan: '<g transform="translate(66 92)"><rect width="48" height="33" fill="#8f5e0b"/><rect x="4" y="4" width="40" height="25" fill="#8fd0e8"/><circle cx="24" cy="13" r="5" fill="#f5b82e"/><path d="M4 26L15 10l9 12 8-13 12 17v3H4z" fill="#2f8a4e"/></g>',
+  payung: '<g transform="translate(2 74)"><path d="M29 10v70" stroke="#5b2f1d" stroke-width="4"/><path d="M0 28Q6 2 29 2t29 26q-7-6-14 0-8-6-15 0-7-6-15 0-7-6-14 0z" fill="#f5b82e"/><path d="M14 28Q16 6 29 2q13 4 15 26-8-6-15 0-7-6-15 0z" fill="#d63b5c"/></g>',
+  sangkar: '<g transform="translate(278 88)"><path d="M17-20V0" stroke="#5b2f1d" stroke-width="2"/><path d="M0 40V18Q0 0 17 0t17 18v22z" fill="#fff" opacity=".45"/><path d="M0 40V18Q0 0 17 0t17 18v22zM9 40V5M17 40V0M25 40V5" fill="none" stroke="#8f5e0b" stroke-width="2"/><circle cx="17" cy="25" r="7" fill="#f8cf55"/><path d="M23 24l6 2-6 2z" fill="#c65a1e"/></g>',
+  sepeda: '<g transform="translate(150 186)" fill="none" stroke-width="3" stroke-linecap="round"><circle cx="14" cy="24" r="13" stroke="#2b1a12"/><circle cx="64" cy="24" r="13" stroke="#2b1a12"/><path d="M14 24L26 6h28l10 18M26 6l12 18 16-18M14 24h24M54 6l-3-8h8M20 2h11" stroke="#0e6b5c"/></g>',
+};
+export const hiasanKecil = (id) => {
+  const kotak = { toples: '230 122 38 44', pandan: '4 136 52 84', bendera: '30 52 280 50', kucing: '282 172 56 50', lampu: '84 50 40 52', bangku: '58 188 88 44', layangan: '302 0 46 82', radio: '74 112 54 54', lukisan: '62 88 56 41', payung: '-2 70 66 90', sangkar: '272 64 48 70', sepeda: '142 176 96 54' }[id];
+  return `<svg viewBox="${kotak}" aria-hidden="true">${HIASAN[id]}</svg>`;
+};
+
+export function warung(penjaga, punya = [], rasa = 'biasa') {
+  const h = (id) => (punya.includes(id) ? HIASAN[id] : '');
+  const garis = Array.from({ length: 10 }, (_, i) => `<path d="M${20 + i * 32} 28h32v24a16 14 0 0 1-32 0z" fill="${i % 2 ? '#fff' : '#d63b5c'}"/>`).join('');
+  return `<svg class="warung" viewBox="0 0 360 230" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Warung">
+    <rect x="-300" y="-200" width="960" height="430" fill="#7cc7c0"/><path d="M-300 176Q-120 120 30 164t190-26 440 40v60h-960z" fill="#4da77f"/>
+    <rect x="-300" y="204" width="960" height="40" fill="#c98b52"/>
+    ${h('layangan')}
+    <rect x="40" y="36" width="280" height="170" fill="#ffe08a"/><path d="M40 60h280M40 84h280M40 108h280M40 132h280" stroke="#f3cb62" stroke-width="2"/>
+    ${h('lukisan')}${h('bendera')}${h('lampu')}
+    <svg x="134" y="58" width="92" height="110" viewBox="0 0 100 120">${HEWAN[penjaga](rasa)}</svg>
+    <rect x="40" y="160" width="280" height="46" fill="#a4572a"/><rect x="32" y="154" width="296" height="12" rx="3" fill="#7a3d1c"/>
+    <path d="M64 206v-32h50v32M124 206v-32h50v32M184 206v-32h50v32M244 206v-32h50v32" fill="#bb6c3a"/>
+    <g transform="translate(126 136)"><path d="M0 14h54l-6 7H6z" fill="#fff"/>${[4, 18, 32].map((x, i) => `<svg x="${x}" y="0" width="17" height="17" viewBox="0 0 40 40">${JAJAN[i]}</svg>`).join('')}</g>
+    ${h('radio')}${h('toples')}
+    <rect x="12" y="20" width="336" height="10" rx="3" fill="#7a3d1c"/>${garis}
+    ${h('sangkar')}${h('payung')}${h('pandan')}${h('bangku')}${h('sepeda')}${h('kucing')}
+  </svg>`;
+}
