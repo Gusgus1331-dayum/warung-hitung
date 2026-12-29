@@ -1,5 +1,5 @@
 // Cache per versi: file lama tidak pernah tercampur dengan file baru.
-const VERSI = '2.7.0';
+const VERSI = '3.0.0';
 const CACHE = 'warung-hitung-' + VERSI;
 const FILE = [
   './',
@@ -11,6 +11,7 @@ const FILE = [
   'js/aturan.js',
   'js/jenius.js',
   'js/jalur.js',
+  'js/lilin.js',
   'js/remaja.js',
   'js/sd.js',
   'js/sma.js',
@@ -26,6 +27,8 @@ const FILE = [
   'js/gambar.js',
   'js/suara.js',
   'js/versi.js',
+  'aset/barlow-semi-condensed-latin-500-normal.woff2',
+  'aset/barlow-semi-condensed-latin-600-normal.woff2',
   'aset/baloo-2-latin-600-normal.woff2',
   'aset/baloo-2-latin-800-normal.woff2',
   'aset/ikon-192.png',

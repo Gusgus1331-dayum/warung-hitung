@@ -112,8 +112,9 @@ export const HIASAN_NAMA = {
 
 export const T = {
   judul: 'Warung Hitung',
-  halo: (n) => `Halo, ${n}!`, modeAnak: 'Warung', modeAnakIsi: 'TK sampai kelas 3', musikNyala: 'Musik nyala', musikMati: 'Musik mati', keMenu: 'Menu utama',
-  siapa: 'Siapa yang jaga warung?', baru: 'Pemain baru', pilihHewan: 'Pilih penjaga warungmu', pilihKelas: 'Kamu kelas berapa?',
+  slogan: 'Latihan hitungan, peluang, dan strategi. Dari hitungan TK sampai jenis soal di tes masuk perusahaan trading.', mejaKu: (n) => `Meja ${n}`, tempatLatihan: 'Tempat latihan', nilai: 'Nilai', tepat: 'Tepat', perSoal: 'Per soal', detik: (n) => `${n} detik`, beda: (n) => (n > 0 ? `naik ${n}` : n < 0 ? `turun ${-n}` : 'tetap'), tepatDari: '10 latihan terakhir', satuLilin: 'Satu lilin, satu latihan', lilinKosong: 'Nilaimu mulai dari 100. Selesaikan satu latihan untuk membuat lilin pertama.', mulai: (n) => `Mulai ${n}`, bukaWarung: 'Buka warung',
+  modeAnak: 'Warung', modeAnakIsi: 'TK sampai kelas 3', musikNyala: 'Musik nyala', musikMati: 'Musik mati', keMenu: 'Menu utama',
+  siapa: 'Siapa yang main?', baru: 'Pemain baru', pilihHewan: 'Pilih hewanmu', pilihKelas: 'Kamu kelas berapa?',
   kembali: 'Kembali', ganti: 'Ganti pemain', hias: 'Hias warung', ortu: 'Orang tua', mulaiSini: 'Mulai di sini',
   suaraNyala: 'Matikan suara', suaraMati: 'Nyalakan suara', bacakan: 'Bacakan lagi',
   sajikan: 'Sajikan', pecah: 'Pecah', ulang: 'Ulangi', batal: 'Batal', lanjut: 'Lanjut', lewati: 'Lewati',
@@ -144,7 +145,7 @@ export const T = {
   suaraTidakAda: 'Perangkat ini tidak punya suara Bahasa Indonesia, jadi soal tidak dibacakan. Efek suara tetap jalan.',
   tentang: (v) => `Versi ${v}`, privasi: 'Tanpa akun, iklan, atau pelacak.',
   // Isi daftar ini diganti tiap rilis. Muncul di menu utama dan halaman orang tua.
-  kelasnya: 'Kelasnya', yangBaru: ['Cara lain sekarang ada di semua soal Kantin, Angkringan, dan Warkop: satu soal, dua jalan', 'Trik baru: tebak lalu betulkan, lewat 10, dan paket isi satu-satu', 'Cara dari Tiongkok kuno untuk FPB, segitiga, dan kuadrat', 'Setelah soal selesai, baca dulu cara lainnya, lalu tekan Lanjut'],
+  kelasnya: 'Kelasnya', yangBaru: ['Tampilan baru: meja trader dengan monitor, dan soal di tiket pesanan', 'Grafik nilaimu sendiri: satu latihan jadi satu lilin, dibaca seperti grafik saham', 'Jam per soal, lalu catatan tepat dan waktunya setelah latihan', 'Tombol di menu utama langsung membuka latihan berikutnya', 'Warung untuk TK sampai kelas 3 tetap seperti biasa'],
   yangBaruJudul: 'Yang baru',
   rusak: 'Simpanan lama rusak, jadi mulai dari awal. Kalau punya file cadangan, pulihkan lewat halaman Orang tua.',
   diblokir: 'Browser ini tidak mengizinkan simpanan. Game tetap jalan, tapi progres hilang kalau ditutup.',

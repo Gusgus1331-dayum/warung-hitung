@@ -161,12 +161,40 @@ const warkop = (penjaga) => `<svg class="gerobak" viewBox="0 0 360 170" preserve
   <path d="M236 104l-3-15h24l-3 15zM268 104l-3-15h24l-3 15z" fill="#fff"/><path d="M257 92h7v6h-8M289 92h7v6h-8" fill="none" stroke="#fff" stroke-width="3"/><path d="M233 89h24v3h-24zM265 89h24v3h-24z" fill="#5b2f1d"/><path d="M242 84q-5-6 0-11t0-10M274 84q-5-6 0-11t0-10" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".8"/>
 </svg>`;
 const bursa = (penjaga) => `<svg class="gerobak" viewBox="0 0 360 170" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Bursa, dengan papan harga">
-  <rect x="-400" y="-200" width="1160" height="400" fill="#4a2352"/><path d="M-400 108V70h40V44h34v34h30V56h44v52M430 108V62h36V40h30v38h40V52h34v56" fill="#3a1a42"/>
-  <rect x="18" y="14" width="112" height="78" rx="6" fill="#1f0f26"/><path d="M28 72h92M28 52h92M28 32h92" stroke="#4a2352" stroke-width="2"/>
+  <rect x="-400" y="-200" width="1160" height="400" fill="#22485a"/><path d="M-400 108V70h40V44h34v34h30V56h44v52M430 108V62h36V40h30v38h40V52h34v56" fill="#1a3543"/>
+  <rect x="18" y="14" width="112" height="78" rx="6" fill="#0d181f"/><path d="M28 72h92M28 52h92M28 32h92" stroke="#22485a" stroke-width="2"/>
   ${[[34, 58, 16, 1], [48, 48, 18, 1], [62, 54, 14, 0], [76, 40, 20, 1], [90, 46, 13, 0], [104, 26, 22, 1]].map(([x, y, t, n]) => `<path d="M${x + 5} ${y - 6}v${t + 12}" stroke="${n ? '#57c785' : '#ff8fa0'}" stroke-width="2"/><rect x="${x}" y="${y}" width="10" height="${t}" fill="${n ? '#57c785' : '#ff8fa0'}"/>`).join('')}
-  <rect x="230" y="14" width="112" height="78" rx="6" fill="#1f0f26"/><path d="M240 80h92" stroke="#fff" stroke-width="2"/><path d="M242 80c22 0 26-52 44-52s22 52 44 52z" fill="#ffc94a"/><path d="M286 28v52" stroke="#1f0f26" stroke-width="3" stroke-dasharray="5 4"/>
+  <rect x="230" y="14" width="112" height="78" rx="6" fill="#0d181f"/><path d="M240 80h92" stroke="#fff" stroke-width="2"/><path d="M242 80c22 0 26-52 44-52s22 52 44 52z" fill="#ffc94a"/><path d="M286 28v52" stroke="#0d181f" stroke-width="3" stroke-dasharray="5 4"/>
   ${penjagaDi(penjaga, 146, 44)}
-  <rect x="-400" y="112" width="1160" height="60" fill="#8a4a94"/><rect x="-400" y="104" width="1160" height="10" fill="#1f0f26"/><path d="M20 126h70v22H20zM110 126h140v22H110zM270 126h70v22h-70z" fill="#a562ae"/>
-  <path d="M58 86h20l5 18H53z" fill="#fff"/><path d="M262 88l14-6 14 6v14l-14 4-14-4z" fill="#fff"/><path d="M262 88l14 5 14-5M276 93v13" fill="none" stroke="#1f0f26" stroke-width="1.500"/><circle cx="269" cy="98" r="2" fill="#1f0f26"/><circle cx="283" cy="98" r="2" fill="#1f0f26"/>
+  <rect x="-400" y="112" width="1160" height="60" fill="#a4643a"/><rect x="-400" y="104" width="1160" height="10" fill="#0d181f"/><path d="M20 126h70v22H20zM110 126h140v22H110zM270 126h70v22h-70z" fill="#8a5230"/>
+  <path d="M58 86h20l5 18H53z" fill="#fff"/><path d="M262 88l14-6 14 6v14l-14 4-14-4z" fill="#fff"/><path d="M262 88l14 5 14-5M276 93v13" fill="none" stroke="#0d181f" stroke-width="1.500"/><circle cx="269" cy="98" r="2" fill="#0d181f"/><circle cx="283" cy="98" r="2" fill="#0d181f"/>
 </svg>`;
 export const TEMPAT = { sd: kantin, smp: angkringan, sma: warkop, bursa };
+
+// Grafik lilin dari nilai pemain. Lilin kosong = naik, lilin penuh = turun, jadi tidak hanya dibedakan lewat warna.
+export function grafikLilin(lilin, w = 340, h = 150) {
+  const isi = lilin.length ? lilin : [[100, 100, 100, 100]];
+  const atas = Math.max(...isi.map((x) => x[1])) + 1, bawah = Math.min(...isi.map((x) => x[2])) - 1;
+  const Y = (n) => +(12 + ((atas - n) / (atas - bawah)) * (h - 24)).toFixed(1), kanan = w - 38, tiap = kanan / Math.max(isi.length, 8), lebar = Math.min(20, tiap * 0.72);
+  const lompat = [1, 2, 5, 10, 20, 50].find((n) => (atas - bawah) / n <= 5) || 100, garis = [], kini = isi.at(-1)[3];
+  for (let n = Math.ceil(bawah / lompat) * lompat; n <= atas; n += lompat) garis.push(n);
+  const batang = lilin.map(([o, t, r, c], i) => {
+    const x = +((i + 0.5) * tiap).toFixed(1), a = Y(Math.max(o, c)), b = Y(Math.min(o, c)), tinggi = Math.max(2, b - a), kiri = +(x - lebar / 2).toFixed(1);
+    return `<g class="${c > o ? 'naik' : c < o ? 'turun' : 'tetap'}"><path d="M${x} ${Y(t)}V${a}M${x} ${a + tinggi}V${Y(r)}"/><rect x="${kiri}" y="${a}" width="${+lebar.toFixed(1)}" height="${+tinggi.toFixed(1)}"/></g>`;
+  }).join('');
+  return `<svg class="grafik-lilin" viewBox="0 0 ${w} ${h}" role="img" aria-label="Grafik nilai, sekarang ${kini}">
+    ${garis.map((n) => `<path d="M0 ${Y(n)}H${kanan}" class="garis-harga"/>${Math.abs(Y(n) - Y(kini)) > 13 ? `<text x="${kanan + 6}" y="${Y(n) + 4}">${n}</text>` : ''}`).join('')}
+    <path d="M0 ${Y(kini)}H${kanan}" class="harga-kini"/>${batang}<rect x="${kanan}" y="${Y(kini) - 9}" width="38" height="18" rx="3" class="label-kini"/><text x="${kanan + 6}" y="${Y(kini) + 4}" class="teks-kini">${kini}</text></svg>`;
+}
+
+// Meja trader: hewan pemain memakai jaket lantai bursa, monitornya menampilkan nilai pemain yang sebenarnya.
+const JAKET = ['#e0a526', '#c8415f', '#1f9583', '#2f6fc0', '#8a4fa3', '#d2622a'];
+export const mejaTrader = (i, lilin) => `<svg class="meja-trader" viewBox="0 0 400 250" role="img" aria-label="Meja kerja dengan monitor berisi grafik nilaimu">
+  <rect x="16" y="34" width="96" height="78" rx="6" fill="#0a1319"/><rect x="21" y="39" width="86" height="68" rx="2" fill="#1b3340"/><path d="M27 98c14 0 18-46 37-46s23 46 37 46z" fill="#f5b942"/><path d="M64 52v46" stroke="#1b3340" stroke-width="2" stroke-dasharray="4 4"/><path d="M25 98h78" stroke="#9db0bc" stroke-width="1.500"/><path d="M58 112h12v90H58z" fill="#0a1319"/>
+  <rect x="124" y="10" width="268" height="154" rx="8" fill="#0a1319"/><rect x="131" y="17" width="254" height="140" rx="3" fill="#16262f"/><svg x="135" y="19" width="246" height="136" viewBox="0 0 246 136">${grafikLilin(lilin.slice(-18), 246, 136)}</svg>
+  <path d="M246 164h24v34h-24z" fill="#0a1319"/><path d="M222 196h72v8h-72z" fill="#0a1319"/>
+  <svg x="10" y="84" width="104" height="125" viewBox="0 0 100 120">${HEWAN[i]('senang')}<path d="M13 120q0-28 25-33l12 22-2 11zM87 120q0-28-25-33l-12 22 2 11z" fill="${JAKET[i]}"/><path d="M38 87l12 22 12-22-5 1-7 9-7-9z" fill="#fff"/><path d="M47 98h6l2 22h-10z" fill="#13222c"/><rect x="64" y="101" width="15" height="11" rx="1.500" fill="#fff"/><path d="M67 105h9M67 108.500h6" stroke="#13222c" stroke-width="1.500"/></svg>
+  <rect y="204" width="400" height="12" rx="2" fill="#b8743f"/><rect x="8" y="216" width="384" height="34" fill="#8a5230"/><path d="M28 224h92v26H28zM280 224h92v26h-92z" fill="#74431f"/><path d="M66 234h16M318 234h16" stroke="#d9a15f" stroke-width="3" stroke-linecap="round"/>
+  <path d="M136 204l7-18h62l7 18z" fill="#2c4654"/><path d="M147 190h9l-2 5h-9zM160 190h9l-1 5h-9zM173 190h9v5h-9z" fill="#9db0bc"/><path d="M144 197h10l-2 4h-10zM158 197h9l-1 4h-9z" fill="#4cc2a0"/><path d="M171 197h9v4h-9zM185 190h13l4 11h-17z" fill="#f5b942"/>
+  <path d="M306 204h54l-5-7h-44z" fill="#fff"/>${[308, 323, 338].map((x, j) => `<svg x="${x}" y="180" width="19" height="19" viewBox="0 0 40 40">${JAJAN[j]}</svg>`).join('')}
+</svg>`;

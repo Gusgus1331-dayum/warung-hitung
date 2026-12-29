@@ -1,6 +1,7 @@
 // Simpanan di localStorage. Data dari luar (rusak, diedit, diimpor) selalu dirapikan dulu.
 import { LEVEL, HIASAN, JUMLAH_BAB, JENIUS, TOPIK_ID, JALUR } from './level.js';
 import { SOAL_PER_LEVEL, SOAL_PER_TOPIK } from './aturan.js';
+import { MAKS_LILIN, lilinSah, rekamSah } from './lilin.js';
 
 const KUNCI = 'warung-hitung';
 export const VERSI_DATA = 1;
@@ -12,7 +13,7 @@ const bulat = (x, min, maks, bawaan) => (Number.isInteger(x) && x >= min && x <=
 const objek = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
 const idLevel = new Set(LEVEL.map((l) => l.id));
 
-export const profilBaru = (hewan, kelas) => ({ hewan, kelas, bintang: {}, hiasan: [], kilat: {}, salah: [], catatan: {}, ritme: {}, jenius: {}, lanjut: null, remaja: {}, jalur: {}, ulangTopik: [], lanjutTopik: null });
+export const profilBaru = (hewan, kelas) => ({ hewan, kelas, bintang: {}, hiasan: [], kilat: {}, salah: [], catatan: {}, ritme: {}, jenius: {}, lanjut: null, remaja: {}, jalur: {}, ulangTopik: [], lanjutTopik: null, lilin: [] });
 export const dataBaru = () => ({ v: VERSI_DATA, versi: '', aktif: 0, suara: true, musik: true, profil: [null, null, null] });
 
 const topikSah = (s) => s && typeof s.id === 'string' && /^[a-z]+-[1-5]$/.test(s.id) && TOPIK_ID.includes(s.id.slice(0, -2)) && bulat(s.seed, 0, 4294967295, -1) >= 0;
@@ -47,7 +48,11 @@ function rapikanProfil(p) {
   }
   if (Array.isArray(p.ulangTopik)) hasil.ulangTopik = p.ulangTopik.filter(topikSah).slice(-30).map(({ id, seed }) => ({ id, seed }));
   const lt = objek(p.lanjutTopik);
-  if (topikSah(lt)) hasil.lanjutTopik = { id: lt.id, seed: lt.seed, ke: bulat(lt.ke, 0, SOAL_PER_TOPIK - 1, 0), salah: bulat(lt.salah, 0, 999, 0) };
+  if (topikSah(lt)) {
+    const ke = bulat(lt.ke, 0, SOAL_PER_TOPIK - 1, 0);
+    hasil.lanjutTopik = { id: lt.id, seed: lt.seed, ke, salah: bulat(lt.salah, 0, 999, 0), rekam: Array.isArray(lt.rekam) ? lt.rekam.filter(rekamSah).slice(0, ke) : [] };
+  }
+  if (Array.isArray(p.lilin)) hasil.lilin = p.lilin.filter(lilinSah).slice(-MAKS_LILIN);
   const l = objek(p.lanjut);
   if (idLevel.has(l.id) && Array.isArray(l.urutan) && l.urutan.length === SOAL_PER_LEVEL && l.urutan.every(soalSah)) {
     hasil.lanjut = { id: l.id, urutan: l.urutan.map(rapikanSoal), ke: bulat(l.ke, 0, SOAL_PER_LEVEL - 1, 0), salah: bulat(l.salah, 0, 999, 0) };

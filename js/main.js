@@ -5,7 +5,8 @@ import { baca, tulis, rapikan, profilBaru, saldo, totalBintang, babTamat, levelT
 import { T, BAB, NAMA_LEVEL, PESAN, BANTU, JAJAN, HEWAN, KELAS, TOKOH, WAKTU, HIASAN_NAMA, KOLOM, JENIUS_NAMA, ucapan } from './teks.js';
 import { pasang, bintangMode, tombolLembar, sorotJalur } from './lembar.js';
 import { R, MODE_NAMA, TOPIK_NAMA, LEVEL_TOPIK } from './teks-remaja.js';
-import { hewan, jajan, ikon, bel, bintang, tangan, hiasanKecil, warung, TEMPAT, blok, cabai } from './gambar.js';
+import { ringkas } from './lilin.js';
+import { hewan, jajan, ikon, bel, bintang, tangan, hiasanKecil, warung, mejaTrader, TEMPAT, blok, cabai } from './gambar.js';
 import { aturSuara, aturMusik, mulaiIrama, hentikanIrama, ubahIrama, bunyi, bacakan, adaPembaca, diam } from './suara.js';
 import { VERSI } from './versi.js';
 
@@ -79,9 +80,20 @@ const kepala = (judul, balik) => `<header class="kepala"><button class="bulat" i
 const tombolBalik = (aksi, i) => `<button class="bulat pojok" id="balik" data-a="${aksi}" data-i="${i}" aria-label="${T.kembali}">${ikon('kembali')}</button>`;
 const deretBintang = (n) => `<span class="deret" role="img" aria-label="${n} dari 3 bintang">${[1, 2, 3].map((i) => bintang(i <= n)).join('')}</span>`;
 
+// Halaman anak TK sampai kelas 3 tetap memakai warna warung. Sisanya memakai tampilan meja trader.
+const ANAK = new Set(['rumah', 'bab', 'hias', 'jenius', 'main', 'selesai', 'kilatSelesai', 'lompatSelesai']);
+// Latihan berikutnya: yang belum selesai, atau level pertama yang belum pernah dimainkan di tempat sesuai kelasnya.
+function saran(p) {
+  const l = p.lanjutTopik, md = MODE_KELAS[p.kelas];
+  if (!md) return ['keRumah', '', T.bukaWarung];
+  if (l) return ['mainTopik', l.id, R.lanjutkan(LEVEL_TOPIK[l.id.split('-')[0]][l.id.split('-')[1] - 1], l.ke + 1)];
+  for (const t of MODE[md]) for (let lv = 1; lv <= 5; lv++) if (!p.remaja[`${t}-${lv}`]) return ['mainTopik', `${t}-${lv}`, T.mulai(LEVEL_TOPIK[t][lv - 1])];
+  return ['keRemaja', 'bursa', T.mulai(MODE_NAMA.bursa[0])];
+}
+
 function gambar() {
   const fokus = document.activeElement?.id;
-  layar.className = `hal-${hal.nama} ${lembar.kelasMode(hal.nama)}`;
+  layar.className = `hal-${hal.nama} ${lembar.kelasMode(hal.nama)} ${ANAK.has(hal.nama) ? 'anak' : 'trader'}`;
   layar.innerHTML = HALAMAN[hal.nama](hal);
   if (fokus) document.getElementById(fokus)?.focus({ preventScroll: true });
   if (hal.nama === 'lembar') sorotJalur();
@@ -113,7 +125,7 @@ function buka(nama, isi = {}) {
 
 const HALAMAN = {
   pemain: () => `
-    <div class="pemandangan">${warung(profil()?.hewan ?? 2, profil()?.hiasan, 'senang')}<h1 class="papan-nama">${T.judul}</h1></div>
+    <section class="sampul"><h1>${T.judul}</h1><p>${T.slogan}</p>${mejaTrader(profil()?.hewan ?? 2, profil()?.lilin ?? [])}</section>
     <section class="panel"><h2>${T.siapa}</h2><div class="tiga">
       ${data.profil.map((p, i) => p
         ? `<button class="kartu-hewan" data-a="pilihPemain" data-i="${i}">${hewan(p.hewan, 'senang')}<span>${HEWAN[p.hewan]}</span><small>${bintang()}${totalBintang(p)}</small></button>`
@@ -122,17 +134,21 @@ const HALAMAN = {
 
   baru: () => hal.hewan === undefined
     ? `${kepala(T.pilihHewan, 'kePemain')}<div class="tiga pilih">${HEWAN.map((n, i) => `<button class="kartu-hewan" data-a="pilihHewan" data-i="${i}">${hewan(i)}<span>${n}</span></button>`).join('')}</div>`
-    : `${kepala(T.pilihKelas, 'pemainBaru')}<div class="sapa">${hewan(hal.hewan, 'senang')}</div><div class="dua pilih">${URUT_KELAS.map((k, i) => `<button class="kelas" data-a="pilihKelas" data-i="${k}"><span class="tumpuk">${Array(Math.min(i + 1, 5)).fill(jajan(i % 5)).join('')}</span>${KELAS[k]}</button>`).join('')}</div>`,
+    : `${kepala(T.pilihKelas, 'pemainBaru')}<div class="pilih kelas-kelas">${URUT_KELAS.map((k) => `<button class="kelas" data-a="pilihKelas" data-i="${k}"><b>${KELAS[k]}</b><small>${MODE_KELAS[k] ? MODE_NAMA[MODE_KELAS[k]][0] : T.modeAnak}</small></button>`).join('')}</div>`,
 
   menu() {
-    const p = profil(), anak = Object.values(p.bintang).reduce((a, b) => a + b, 0);
-    const pintu = [`<button class="pintu siang" data-a="keRumah">${warung(p.hewan, p.hiasan, 'senang')}<span><b>${T.modeAnak}</b><small>${T.modeAnakIsi}</small></span><em>${bintang()}${anak}</em></button>`,
-      ...Object.keys(MODE).map((md) => `<button class="pintu m-${md}" data-a="keRemaja" data-i="${md}">${TEMPAT[md](hewan(p.hewan, 'senang'))}<span><b>${MODE_NAMA[md][0]}</b><small>${MODE_NAMA[md][1]}</small></span><em>${bintang()}${bintangMode(p, md)}</em></button>`)];
-    const utama = 1 + Object.keys(MODE).indexOf(MODE_KELAS[p.kelas]); // pintu sesuai kelasnya di paling atas
-    return `${kepala(T.halo(HEWAN[p.hewan]), 'kePemain')}
-      <div class="pintu-pintu">${[pintu[utama], ...pintu.filter((_, i) => i !== utama)].join('')}</div>
-      <div class="baris bawah"><button class="tombol polos" data-a="musik" id="musik" aria-pressed="${data.musik}">${ikon(data.musik ? 'nada' : 'tanpaNada')}${data.musik ? T.musikNyala : T.musikMati}</button><button class="tombol polos" data-a="keOrtu">${ikon('orang')}${T.ortu}</button></div>
-      <details class="kabar-baru"><summary>${T.yangBaruJudul} di versi ${VERSI}</summary><ul>${T.yangBaru.map((x) => `<li>${x}</li>`).join('')}</ul></details>`;
+    const p = profil(), anak = Object.values(p.bintang).reduce((a, b) => a + b, 0), r = ringkas(p.lilin), [aksi, id, teks] = saran(p);
+    const pintu = [['keRumah', '', T.modeAnak, T.modeAnakIsi, anak, warung(p.hewan, p.hiasan, 'senang')],
+      ...Object.keys(MODE).map((md) => ['keRemaja', md, ...MODE_NAMA[md], bintangMode(p, md), TEMPAT[md](hewan(p.hewan, 'senang'))])]
+      .map(([a, i, nama, isi, n, foto]) => `<button class="pintu" data-a="${a}" data-i="${i}"><i>${foto}</i><span><b>${nama}</b><small>${isi}</small></span><em>${bintang(n > 0)}${n}</em></button>`);
+    const utama = 1 + Object.keys(MODE).indexOf(MODE_KELAS[p.kelas]); // tempat sesuai kelasnya di paling atas
+    return `${kepala(T.mejaKu(HEWAN[p.hewan]), 'kePemain')}
+      <section class="meja-kerja">${mejaTrader(p.hewan, p.lilin)}
+        ${r ? `<dl class="angka-angka"><div><dt>${T.nilai}</dt><dd>${r.nilai}</dd><dd>${T.beda(r.beda)}</dd></div><div><dt>${T.tepat}</dt><dd>${r.tepat}%</dd><dd>${T.tepatDari}</dd></div><div><dt>${T.perSoal}</dt><dd>${T.detik(r.detik)}</dd><dd>${T.tepatDari}</dd></div></dl>` : `<p class="belum-ada">${T.lilinKosong}</p>`}
+        <button class="tombol utama" id="saran" data-a="${aksi}" data-i="${id}">${teks}</button></section>
+      <section class="pintu-pintu"><h2>${T.tempatLatihan}</h2>${[pintu[utama], ...pintu.filter((_, i) => i !== utama)].join('')}</section>
+      <footer><div class="baris"><button class="tombol" data-a="musik" id="musik" aria-pressed="${data.musik}">${ikon(data.musik ? 'nada' : 'tanpaNada')}${data.musik ? T.musikNyala : T.musikMati}</button><button class="tombol" data-a="keOrtu">${ikon('orang')}${T.ortu}</button></div>
+      <details class="kabar-baru"><summary>${T.yangBaruJudul} di versi ${VERSI}</summary><ul>${T.yangBaru.map((x) => `<li>${x}</li>`).join('')}</ul></details></footer>`;
   },
 
   rumah() {

@@ -149,3 +149,19 @@ Tetap format versi 1. Bidang baru di profil, boleh tidak ada: `ulangTopik` (`[{"
 - Setelah soal selesai, `kendali` hanya menampilkan jawaban `ketik` dan `pilih`. Di HP kecil gambarnya mengecil lewat `:has(.lain)`.
 - Tes `cekHitungan` menghitung ulang setiap "hitungan = hasil" di dalam kalimat `lain`. Bagian yang memuat huruf dilewati.
 - Simpanan tidak berubah.
+
+## Tambahan 3.0
+
+### Tampilan
+- `gambar` di `main.js` memberi kelas `anak` (daftar `ANAK`) atau `trader` pada halaman. `gaya.css` untuk `anak`, `remaja.css` untuk `trader`. Huruf dan latar halaman ikut lewat `body:has(.trader)`.
+- Warna trader ada di variabel atas `remaja.css`. Kuning hanya untuk tombol utama dan pilihan. Hijau dan merah muda hanya untuk naik dan turun, dan selalu ditemani tanda, tulisan, atau letak (atas dan bawah).
+- Gambar baru di `gambar.js`: `mejaTrader(hewan, lilin)` dan `grafikLilin(lilin, lebar, tinggi)`. Lilin naik berongga, lilin turun terisi.
+
+### Nilai (`lilin.js`)
+- `rekam`: `[[tepat 1 atau 0, detik], ...]`, satu per soal. Lilin: `[awal, tertinggi, terendah, akhir, tepat, banyakSoal, detik]`.
+- Nilai mulai 100, naik atau turun 1 per soal, tidak pernah di bawah 0. Awal lilin baru = akhir lilin sebelumnya. Maksimal 40 lilin disimpan.
+- `saran(p)` di `main.js` memilih isi tombol utama: Warung untuk TK sampai kelas 3, lalu latihan yang belum selesai, lalu level berikutnya.
+- Jam di layar soal bertambah tiap detik dan berhenti saat tab ditinggalkan. Jalur hitung dan Warung tidak dinilai.
+
+### Simpanan
+Tetap format versi 1. Bidang baru, boleh tidak ada: `lilin` di profil dan `rekam` di `lanjutTopik`. Isi yang tidak masuk akal dibuang saat dibaca.

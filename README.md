@@ -8,6 +8,8 @@ Game matematika gratis untuk anak 5 tahun sampai dewasa muda, langsung di browse
 - **Warkop (SMA ke atas):** mengatur uang (bunga, cicilan, paylater, gaji), fungsi, logaritma, barisan, trigonometri, dan statistik.
 - **Bursa (SMP ke atas):** hitung cepat, peluang, nilai harapan, risiko, teka-teki, dan strategi.
 
+Menu utamanya meja trader. Setiap latihan dari Kantin sampai Bursa jadi satu lilin di grafik nilai, dan setiap soal dicatat waktunya, supaya terbiasa dengan hitungan yang dinilai dari tepat dan cepat.
+
 Level baru dibuka dengan contoh yang sudah dikerjakan. Dari Kantin sampai Bursa, setiap soal ditutup dengan cara lain ke jawaban yang sama: satu soal, dua jalan. Latihan campur mengacak topik dan mengulang soal yang pernah salah.
 
 **[Mainkan sekarang](https://gusgus1331-dayum.github.io/warung-hitung/)**
@@ -52,13 +54,16 @@ Nomor versi wajib naik setiap ada perubahan file game. Kalau tidak, pemain lama 
 | `js/remaja.js` | Pembuat soal SMP, aturan jawaban, dan latihan campur |
 | `js/sd.js`, `js/sma.js`, `js/bursa.js` | Pembuat soal kelas 4 sampai 6, SMA, dan Bursa |
 | `js/jalur.js` | Pembuat Jalur hitung |
+| `js/lilin.js` | Nilai dan grafik lilin |
 | `js/teks.js`, `js/teks-*.js` | Semua teks |
 | `js/simpan.js` | Format dan pemeriksaan simpanan |
 | `js/main.js` | Menu dan layar mode anak |
+| `js/gambar.js` | Gambar tempat, meja trader, dan grafik |
+| `css/gaya.css`, `css/remaja.css` | Tampilan Warung, dan tampilan layar lainnya |
 | `js/lembar.js` | Layar kelas 4 ke atas dan Jalur hitung |
 | `js/suara.js` | Efek suara, musik, dan pembaca soal |
 | `docs/` | PRD (rencana) dan SPEC (rincian teknis) |
 
 ## Data dan lisensi
 
-Tanpa akun, iklan, atau pelacak. Progres hanya disimpan di browser, jadi orang yang paham bisa mengubah progresnya sendiri di perangkatnya. Itu tidak memengaruhi pemain lain. Font Baloo 2 berlisensi SIL OFL 1.1 (`aset/LISENSI-FONT-Baloo2.txt`). Gambar, musik, dan efek suara dibuat dari kode di repo ini.
+Tanpa akun, iklan, atau pelacak. Progres hanya disimpan di browser, jadi orang yang paham bisa mengubah progresnya sendiri di perangkatnya. Itu tidak memengaruhi pemain lain. Font Baloo 2 berlisensi SIL OFL 1.1 (`aset/LISENSI-FONT-Baloo2.txt`), begitu juga Barlow Semi Condensed (`aset/LISENSI-FONT-Barlow.txt`). Gambar, musik, dan efek suara dibuat dari kode di repo ini.

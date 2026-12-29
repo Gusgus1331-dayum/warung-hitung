@@ -1,13 +1,13 @@
 {
   "name": "Warung Hitung",
   "short_name": "Warung Hitung",
-  "description": "Game matematika untuk anak 5 sampai 9 tahun",
+  "description": "Latihan hitungan, peluang, dan strategi, dari TK sampai SMA ke atas",
   "lang": "id",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#7cc7c0",
-  "theme_color": "#7cc7c0",
+  "background_color": "#12202a",
+  "theme_color": "#12202a",
   "icons": [
     { "src": "aset/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "aset/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

@@ -175,7 +175,7 @@ test('nomor versi sama di semua tempat, file offline lengkap', () => {
 test('simpanan 2.5: soal topik yang salah, level yang belum selesai, dan kelas baru dirapikan', () => {
   const buat = (x) => rapikan({ v: 1, profil: [{ hewan: 1, kelas: 6, ...x }] }).profil[0];
   assert.deepEqual(buat({ ulangTopik: [{ id: 'fungsi-3', seed: 7, x: 1 }, { id: 'fungsi-6', seed: 1 }, { id: '<b>-1', seed: 1 }, { id: 'uang-1', seed: -1 }, null], lanjutTopik: { id: 'pecahan-2', seed: 5, ke: 99, salah: 2 } }),
-    { ...profilBaru(1, 6), ulangTopik: [{ id: 'fungsi-3', seed: 7 }], lanjutTopik: { id: 'pecahan-2', seed: 5, ke: 0, salah: 2 } });
+    { ...profilBaru(1, 6), ulangTopik: [{ id: 'fungsi-3', seed: 7 }], lanjutTopik: { id: 'pecahan-2', seed: 5, ke: 0, salah: 2, rekam: [] } });
   assert.equal(buat({ kelas: 7 }).kelas, 0); assert.equal(buat({ lanjutTopik: { id: 'constructor-1', seed: 1 } }).lanjutTopik, null);
   assert.equal(buat({ ulangTopik: Array.from({ length: 90 }, (_, seed) => ({ id: 'uang-1', seed })) }).ulangTopik.length, 30);
 });

@@ -130,4 +130,20 @@ Diminta 29 Desember 2026.
 ## Batas
 - Warung utama (mode anak) dan Jalur hitung tidak memakai cara lain, karena iramanya cepat dan pemainnya lebih muda.
 
+# Versi 3.0 "Meja trader"
+
+**Pemain:** kelas 4 sampai dewasa muda, terutama yang ingin bekerja di trading atau bank investasi. **Tujuan:** terbiasa dengan suasana tes hitung sungguhan, yang menilai tepat dan cepat, supaya tidak kaget nanti.
+
+## Isi
+- Meja trader: hewan pemain memakai jaket trader, dan monitornya menampilkan grafik nilai miliknya sendiri.
+- Satu latihan = satu lilin. Pemain belajar membaca grafik lilin dari datanya sendiri.
+- Jam per soal dan catatan setelah latihan. Jam hanya mencatat, tidak pernah menghentikan soal.
+- Soal tampil sebagai tiket pesanan, dengan warna lain ditahan supaya mata langsung ke soal.
+- Warung (TK sampai kelas 3) tetap cerah, tanpa jam dan tanpa nilai turun.
+
+## Batas
+- Nilai di grafik hanya catatan latihan, bukan uang dan bukan ramalan lolos tes.
+- Tidak memakai nama, logo, atau tampilan perusahaan mana pun.
+- Belum ada simulasi tes penuh dengan batas waktu.
+
 **Berikutnya:** olimpiade.

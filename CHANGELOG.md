@@ -5,6 +5,23 @@ Mainkan versi terbaru: <https://gusgus1331-dayum.github.io/warung-hitung/>
 Semua perubahan penting Warung Hitung dicatat di sini. Nomor versi mengikuti [Semantic Versioning](https://semver.org/lang/id/):
 angka pertama untuk perubahan besar, kedua untuk fitur baru, ketiga untuk perbaikan.
 
+## [3.0.0] - 2026-12-29
+
+Tampilannya dirombak supaya terasa seperti meja trader. Progres dari versi sebelumnya tetap terbaca.
+
+### Ditambah
+- Grafik nilai di menu utama dan di akhir latihan. Satu latihan jadi satu lilin, mulai dari 100: naik 1 kalau tepat di percobaan pertama, turun 1 kalau tidak. Cara membacanya sama seperti grafik saham, dan ada penjelasannya.
+- Jam per soal, lalu catatan tepat dan waktu tiap soal setelah latihan selesai. Tidak ada batas waktu.
+- Ringkasan 10 latihan terakhir: nilai, persen tepat, dan detik per soal.
+- Tombol di menu utama yang langsung membuka latihan berikutnya.
+- Petunjuk tombol keyboard di laptop.
+
+### Diubah
+- Semua layar di luar Warung memakai tampilan baru: gelap dan tenang, soal di tiket pesanan, dan warna terang hanya untuk hal yang penting. Font barunya Barlow.
+- Hewan pemain memakai jaket trader di mejanya sendiri.
+- Ikon game baru.
+- Pemain TK sampai kelas 3 selalu diarahkan ke Warung, walau pernah membuka tempat lain. Tampilan Warung tidak berubah.
+
 ## [2.7.0] - 2026-12-29
 
 Progres dari versi sebelumnya tetap terbaca.
