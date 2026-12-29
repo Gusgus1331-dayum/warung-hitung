@@ -160,4 +160,13 @@ const warkop = (penjaga) => `<svg class="gerobak" viewBox="0 0 360 170" preserve
   <path d="M66 104V74h30v30z" fill="#c9d1d6"/><path d="M60 68h42v8H60z" fill="#7d8a96"/><path d="M96 82h12v8" fill="none" stroke="#7d8a96" stroke-width="4"/><circle cx="81" cy="88" r="6" fill="#d7263d"/>
   <path d="M236 104l-3-15h24l-3 15zM268 104l-3-15h24l-3 15z" fill="#fff"/><path d="M257 92h7v6h-8M289 92h7v6h-8" fill="none" stroke="#fff" stroke-width="3"/><path d="M233 89h24v3h-24zM265 89h24v3h-24z" fill="#5b2f1d"/><path d="M242 84q-5-6 0-11t0-10M274 84q-5-6 0-11t0-10" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".8"/>
 </svg>`;
-export const TEMPAT = { sd: kantin, smp: angkringan, sma: warkop };
+const bursa = (penjaga) => `<svg class="gerobak" viewBox="0 0 360 170" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Bursa, dengan papan harga">
+  <rect x="-400" y="-200" width="1160" height="400" fill="#4a2352"/><path d="M-400 108V70h40V44h34v34h30V56h44v52M430 108V62h36V40h30v38h40V52h34v56" fill="#3a1a42"/>
+  <rect x="18" y="14" width="112" height="78" rx="6" fill="#1f0f26"/><path d="M28 72h92M28 52h92M28 32h92" stroke="#4a2352" stroke-width="2"/>
+  ${[[34, 58, 16, 1], [48, 48, 18, 1], [62, 54, 14, 0], [76, 40, 20, 1], [90, 46, 13, 0], [104, 26, 22, 1]].map(([x, y, t, n]) => `<path d="M${x + 5} ${y - 6}v${t + 12}" stroke="${n ? '#57c785' : '#ff8fa0'}" stroke-width="2"/><rect x="${x}" y="${y}" width="10" height="${t}" fill="${n ? '#57c785' : '#ff8fa0'}"/>`).join('')}
+  <rect x="230" y="14" width="112" height="78" rx="6" fill="#1f0f26"/><path d="M240 80h92" stroke="#fff" stroke-width="2"/><path d="M242 80c22 0 26-52 44-52s22 52 44 52z" fill="#ffc94a"/><path d="M286 28v52" stroke="#1f0f26" stroke-width="3" stroke-dasharray="5 4"/>
+  ${penjagaDi(penjaga, 146, 44)}
+  <rect x="-400" y="112" width="1160" height="60" fill="#8a4a94"/><rect x="-400" y="104" width="1160" height="10" fill="#1f0f26"/><path d="M20 126h70v22H20zM110 126h140v22H110zM270 126h70v22h-70z" fill="#a562ae"/>
+  <path d="M58 86h20l5 18H53z" fill="#fff"/><path d="M262 88l14-6 14 6v14l-14 4-14-4z" fill="#fff"/><path d="M262 88l14 5 14-5M276 93v13" fill="none" stroke="#1f0f26" stroke-width="1.500"/><circle cx="269" cy="98" r="2" fill="#1f0f26"/><circle cx="283" cy="98" r="2" fill="#1f0f26"/>
+</svg>`;
+export const TEMPAT = { sd: kantin, smp: angkringan, sma: warkop, bursa };

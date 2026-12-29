@@ -1,6 +1,6 @@
-// Aturan mode topik (SD, SMP, SMA): pembuat soal SMP dan pemeriksa jawaban semua topik. Soal SD di sd.js, soal SMA di sma.js.
+// Aturan mode topik (SD, SMP, SMA): pembuat soal SMP dan pemeriksa jawaban semua topik. Soal SD di sd.js, soal SMA di sma.js, soal Bursa di bursa.js.
 // Tanpa DOM dan tanpa kalimat (kalimatnya di teks-remaja.js).
-// `alat` menentukan cara menjawab. Alat bernilai (garis, bar, grafik, roda, data, ketik) dicek lewat `jawab`.
+// `alat` menentukan cara menjawab. Alat bernilai (garis, bar, grafik, roda, data, ketik, pilih) dicek lewat `jawab`.
 // Alat langkah (urut, suku, timbang) selesai kalau keadaannya sudah paling sederhana.
 import { acakan, jumlah, pilihSegar } from './aturan.js';
 import { hitung } from './jalur.js';
@@ -204,7 +204,7 @@ export const buatRemaja = (topik, lv, seed) => ({ ...BUAT[topik][lv - 1](acakan(
 export function sidik(s) {
   const { v, ...p } = s.teks[1];
   const jawab = s.jawab ?? s.x ?? (s.t && s.t.join('')) ?? s.suku;
-  return { angka: s.teks[0] + JSON.stringify(s.suku ?? p), jawab: JSON.stringify(jawab), kunci: s.teks[0], cerita: s.teks[0] + (v ?? '') };
+  return { angka: s.teks[0] + JSON.stringify(s.suku ?? p), jawab: s.alat === 'pilih' ? '' + s.seed : JSON.stringify(jawab), kunci: s.teks[0], cerita: s.teks[0] + (v ?? '') };
 }
 // Latihan campur: soal yang pernah salah lebih dulu, sisanya dari level yang sudah selesai. Topik yang sama tidak berurutan.
 export const SOAL_CAMPUR = 8;

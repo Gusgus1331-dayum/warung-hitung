@@ -89,3 +89,32 @@ Diminta 29 Desember 2026.
 - Latihan topik campur menaikkan hasil tes tertunda di penelitian kelas 7 ([IES, 54 kelas](https://ies.ed.gov/ncee/wwc/Study/89950)).
 - Rerata TKA matematika SMA 2025 adalah 36,10 dari 100 ([detikEdu](https://www.detik.com/edu/sekolah/d-8275192/3-provinsi-dengan-rerata-skor-tka-matematika-sma-tertinggi-ada-tempat-tinggalmu)).
 - Literasi keuangan umur 15 sampai 17 di bawah rata-rata nasional: 51,68% dan 66,46% ([OJK dan BPS 2025](https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-dan-BPS-Umumkan-Hasil-Survei-Nasional-Literasi-Dan-Inklusi-Keuangan-SNLIK-Tahun-2025.aspx)).
+
+# Versi 2.6 "Bursa"
+
+**Pemain:** SMP ke atas. **Tujuan:** melatih cara berpikir investor dan pemecah masalah: menimbang peluang, menjaga risiko, dan mencari lebih dari satu jalan.
+
+## Masalah yang ditemukan di 2.5
+- Hampir semua soal cuma punya satu jalan. Yang dilatih ketepatan hitung, belum cara berpikirnya.
+- Tidak ada latihan mengambil keputusan: ikut atau jangan, pasti atau untung-untungan, seberapa besar yang boleh dipertaruhkan.
+
+## Isi
+- **Hitung kilat:** kali 5, 25, dan 11, hampir bulat, kuadrat, persen dibalik, kira-kira.
+- **Peluang cerdik:** hitung kebalikannya, dua dadu, info baru (Bayes dengan jumlah orang), bagi hadiah Pascal dan Fermat, pintu.
+- **Nilai harapan:** ikut atau jangan, titik impas, hak lempar ulang, asuransi.
+- **Risiko dan modal:** rugi lalu untung, aturan 72, batas rugi, menyebar uang, kalah beruntun, biaya kecil.
+- **Soal akal:** ayam dan kelinci, sisa bagi Sunzi, berpikir mundur, turnamen, pasti ketemu.
+- **Adu strategi:** ambil batu, balapan angka, tumpukan kembar, harga jual, pedagang perantara.
+- **Cara lain** di setiap soal: satu soal, dua jalan.
+
+## Asal ide
+- Satu soal banyak jalan (yi ti duo jie) umum di kelas matematika Tiongkok ([Cai dan Nie 2007](https://link.springer.com/doi/10.1007/s11858-007-0042-3)).
+- Menebak dengan nalar dan melihat lewat gambar: [Street-Fighting Mathematics, MIT](https://web.mit.edu/18.098/).
+- Peluang, nilai harapan, dan pedagang perantara: [Probability and Markets, Jane Street](https://www.janestreet.com/probability-markets/).
+- Hanya idenya yang dipakai. Semua soal dan kalimat dibuat sendiri.
+
+## Batas
+- Bukan saran investasi dan tidak menjanjikan kaya. Soal taruhan selalu menunjukkan rata-ratanya, dan tidak ada uang atau hadiah yang dipertaruhkan di game.
+- Otak kiri dan kanan tidak dijadikan klaim. Penelitian 1.011 pemindaian otak tidak menemukan orang yang dominan satu sisi ([University of Utah](https://uofuhealth.utah.edu/newsroom/news/2013/no-evidence-right-brained-vs-left-brained)).
+
+**Berikutnya:** cara lain untuk Kantin, Angkringan, dan Warkop. Setelah itu olimpiade.

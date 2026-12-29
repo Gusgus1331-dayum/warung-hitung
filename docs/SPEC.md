@@ -120,7 +120,7 @@ Sejak 2.5 level yang belum selesai disimpan, lihat Tambahan 2.5.
 ## Tambahan 2.5
 
 ### Tempat
-`MODE` di `level.js` memetakan tempat ke topik: `sd` (Kantin), `smp` (Angkringan), `sma` (Warkop). `MODE_KELAS` memetakan kelas ke tempat: 5 = `sd`, 4 = `smp`, 6 = `sma`. Nomor 4 tetap SMP supaya simpanan lama terbaca; urutan tampil ada di `URUT_KELAS`. Topik baru: tambah id di `MODE`, pembuat di `sd.js` atau `sma.js` (keduanya mengisi `BUAT`), dan kalimat di `teks-sd.js` atau `teks-sma.js` (keduanya mengisi `SOAL`).
+`MODE` di `level.js` memetakan tempat ke topik: `sd` (Kantin), `smp` (Angkringan), `sma` (Warkop), `bursa` (sejak 2.6). `MODE_KELAS` memetakan kelas ke tempat: 5 = `sd`, 4 = `smp`, 6 = `sma`. Nomor 4 tetap SMP supaya simpanan lama terbaca; urutan tampil ada di `URUT_KELAS`. Topik baru: tambah id di `MODE`, pembuat di `sd.js` atau `sma.js` (keduanya mengisi `BUAT`), dan kalimat di `teks-sd.js` atau `teks-sma.js` (keduanya mengisi `SOAL`).
 
 ### Alur
 - Semua level terbuka. "Mulai di sini" menandai level pertama yang belum punya bintang.
@@ -131,3 +131,12 @@ Sejak 2.5 level yang belum selesai disimpan, lihat Tambahan 2.5.
 
 ### Simpanan
 Tetap format versi 1. Bidang baru di profil, boleh tidak ada: `ulangTopik` (`[{"id":"fungsi-3","seed":7}]`, maksimal 30) dan `lanjutTopik` (`{"id","seed","ke","salah"}` atau `null`). `kelas` 5 = kelas 4 sampai 6, 6 = SMA ke atas.
+
+## Tambahan 2.6
+
+- Tempat `bursa`: soal di `bursa.js`, kalimat di `teks-bursa.js`. Tidak ada kelas yang langsung menuju ke sana, jadi pintunya selalu baris pendek.
+- `lain` di `SOAL`: jalan kedua ke jawaban yang sama, boleh tidak ada. Kalau ada, layar tidak lanjut sendiri setelah benar. Panelnya tampil dan pemain menekan Lanjut. Sebelum soalnya selesai panel itu tidak tampil. Semua soal Bursa wajib punya (dites).
+- Alat `pilih`: `soal.jawab = [nomor pilihan]`, tulisannya di `pilih` pada `SOAL` (tiga, tidak boleh kembar). Supaya soal beruntun tidak dianggap kembar, sidik jawabannya memakai seed.
+- Uang di Bursa dihitung dalam ribuan rupiah.
+- Pembanding di `tes/remaja.test.js` mendaftar semua kemungkinan (dadu, bola, batu, tumpukan), bukan mengulang rumus pembuatnya.
+- Simpanan tidak berubah.

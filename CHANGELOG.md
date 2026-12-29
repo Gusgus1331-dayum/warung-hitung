@@ -5,6 +5,18 @@ Mainkan versi terbaru: <https://gusgus1331-dayum.github.io/warung-hitung/>
 Semua perubahan penting Warung Hitung dicatat di sini. Nomor versi mengikuti [Semantic Versioning](https://semver.org/lang/id/):
 angka pertama untuk perubahan besar, kedua untuk fitur baru, ketiga untuk perbaikan.
 
+## [2.6.0] - 2026-12-29
+
+Progres dari versi sebelumnya tetap terbaca.
+
+### Ditambah
+- Bursa, tempat baru untuk SMP ke atas yang melatih peluang, risiko, dan strategi. 6 topik, 30 level, 55 jenis soal: hitung kilat, peluang cerdik, nilai harapan, risiko dan modal, soal akal, dan adu strategi.
+- Cara lain: setiap soal Bursa ditutup dengan jalan kedua ke jawaban yang sama. Muncul setelah soalnya selesai, dan di contoh.
+- Soal memilih, misalnya ikut atau jangan, A atau B, dan harga jual yang paling untung. Di laptop bisa dipilih dengan tombol 1 sampai 3.
+
+### Diubah
+- Papan angka hilang setelah soalnya selesai, supaya penjelasannya lebih lega di HP.
+
 ## [2.5.0] - 2026-12-29
 
 ### Ditambah

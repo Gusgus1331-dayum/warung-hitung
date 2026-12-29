@@ -1,1 +1,1 @@
-export const VERSI = '2.5.0';
+export const VERSI = '2.6.0';

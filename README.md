@@ -1,11 +1,12 @@
 # Warung Hitung
 
-Game matematika gratis untuk anak 5 tahun sampai dewasa muda, langsung di browser. Ada empat tempat:
+Game matematika gratis untuk anak 5 tahun sampai dewasa muda, langsung di browser. Ada lima tempat:
 
 - **Warung (TK sampai kelas 3):** pembeli memesan jajanan, lalu anak memecah dan menggabungkan kotak kue sampai jumlahnya pas.
 - **Kantin (kelas 4 sampai 6):** kali dan bagi, pecahan, desimal, jam, luas, dan uang belanja.
 - **Angkringan (SMP):** 8 topik, dari bilangan negatif sampai peluang. Jawabannya digeser, diketuk, atau diseimbangkan, dan tiap soal punya penjelasan dengan bahasa sehari-hari.
 - **Warkop (SMA ke atas):** mengatur uang (bunga, cicilan, paylater, gaji), fungsi, logaritma, barisan, trigonometri, dan statistik.
+- **Bursa (SMP ke atas):** hitung cepat, peluang, nilai harapan, risiko, teka-teki, dan strategi. Setiap soal ditutup dengan cara lain ke jawaban yang sama.
 
 Level baru dibuka dengan contoh yang sudah dikerjakan. Latihan campur mengacak topik dan mengulang soal yang pernah salah.
 
@@ -13,7 +14,7 @@ Level baru dibuka dengan contoh yang sudah dikerjakan. Latihan campur mengacak t
 
 Tidak perlu memasang apa pun atau membuat akun. Setelah dibuka sekali, game bisa dimainkan tanpa internet. Di HP, pilih "Tambahkan ke layar utama" dari menu browser supaya terbuka seperti aplikasi.
 
-Cara belajarnya mengikuti pendekatan matematika Singapura: benda dulu, lalu gambar, lalu angka. Dasarnya number bond (memecah angka) dan bar model (menggambar soal cerita sebagai balok). Topik kelas 4 ke atas dipilih dari materi yang umum di Kurikulum Merdeka, topik SMP juga dari Secondary 1–2 Singapura. Urutan materinya disusun sendiri dan bukan kurikulum resmi.
+Cara belajarnya mengikuti pendekatan matematika Singapura: benda dulu, lalu gambar, lalu angka. Dasarnya number bond (memecah angka) dan bar model (menggambar soal cerita sebagai balok). Topik kelas 4 ke atas dipilih dari materi yang umum di Kurikulum Merdeka, topik SMP juga dari Secondary 1–2 Singapura. Urutan materinya disusun sendiri dan bukan kurikulum resmi. Bursa melatih cara mengambil keputusan dengan angka. Isinya bukan saran investasi.
 
 ## Menjalankan di komputer sendiri
 
@@ -31,7 +32,7 @@ Butuh Python 3. Server file statis lain juga bisa. Membuka `index.html` dengan k
 npm test
 ```
 
-Butuh Node.js 22 atau lebih baru. Tes membuat 1.900 soal untuk setiap level, ditambah 10.800 soal Dapur Jenius, 200.000 soal kelas 4 sampai SMA, dan 14.400 jalur hitung, dan memastikan semuanya benar serta bisa diselesaikan.
+Butuh Node.js 22 atau lebih baru. Tes membuat 1.900 soal untuk setiap level, ditambah 10.800 soal Dapur Jenius, 260.000 soal kelas 4 ke atas, dan 14.400 jalur hitung, dan memastikan semuanya benar serta bisa diselesaikan.
 
 ## Merilis versi baru
 
@@ -49,12 +50,12 @@ Nomor versi wajib naik setiap ada perubahan file game. Kalau tidak, pemain lama 
 | `js/jenius.js` | Pembuat soal Dapur Jenius |
 | `js/level.js` | Data 56 level, soal cabai, dan harga hiasan |
 | `js/remaja.js` | Pembuat soal SMP, aturan jawaban, dan latihan campur |
-| `js/sd.js`, `js/sma.js` | Pembuat soal kelas 4 sampai 6 dan SMA |
+| `js/sd.js`, `js/sma.js`, `js/bursa.js` | Pembuat soal kelas 4 sampai 6, SMA, dan Bursa |
 | `js/jalur.js` | Pembuat Jalur hitung |
 | `js/teks.js`, `js/teks-*.js` | Semua teks |
 | `js/simpan.js` | Format dan pemeriksaan simpanan |
 | `js/main.js` | Menu dan layar mode anak |
-| `js/lembar.js` | Layar kelas 4 sampai SMA dan Jalur hitung |
+| `js/lembar.js` | Layar kelas 4 ke atas dan Jalur hitung |
 | `js/suara.js` | Efek suara, musik, dan pembaca soal |
 | `docs/` | PRD (rencana) dan SPEC (rincian teknis) |
 

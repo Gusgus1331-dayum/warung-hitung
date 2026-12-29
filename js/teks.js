@@ -144,7 +144,7 @@ export const T = {
   suaraTidakAda: 'Perangkat ini tidak punya suara Bahasa Indonesia, jadi soal tidak dibacakan. Efek suara tetap jalan.',
   tentang: (v) => `Versi ${v}`, privasi: 'Tanpa akun, iklan, atau pelacak.',
   // Isi daftar ini diganti tiap rilis. Muncul di menu utama dan halaman orang tua.
-  kelasnya: 'Kelasnya', yangBaru: ['Dua tempat baru: Kantin untuk kelas 4 sampai 6, dan Warkop untuk SMA dan dewasa muda', 'Latihan campur: topik diacak, dan soal yang pernah salah muncul lagi', 'Level baru dibuka dengan contoh soal yang sudah dikerjakan', 'Keluar di tengah level? Lanjutkan dari soal terakhir', 'Semua level SMP langsung terbuka, dan kelas bisa diganti di halaman orang tua'],
+  kelasnya: 'Kelasnya', yangBaru: ['Tempat baru: Bursa, untuk melatih peluang, risiko, dan strategi', 'Setiap soal Bursa punya cara lain: satu soal, dua jalan', 'Soal memilih: ikut atau jangan, A atau B', 'Teka-teki dari buku Sunzi di Tiongkok dan trik hitung cepat'],
   yangBaruJudul: 'Yang baru',
   rusak: 'Simpanan lama rusak, jadi mulai dari awal. Kalau punya file cadangan, pulihkan lewat halaman Orang tua.',
   diblokir: 'Browser ini tidak mengizinkan simpanan. Game tetap jalan, tapi progres hilang kalau ditutup.',

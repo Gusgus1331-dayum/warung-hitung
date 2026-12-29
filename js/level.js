@@ -127,6 +127,7 @@ export const MODE = {
   sd: ['kalibagi', 'pecahan', 'desimal', 'waktu', 'bangun', 'uang'],
   smp: ['negatif', 'urutan', 'persen', 'aljabar', 'persamaan', 'grafik', 'segitiga', 'data'],
   sma: ['keuangan', 'fungsi', 'pangkat', 'barisan', 'trigono', 'statistik'],
+  bursa: ['jurus', 'cerdik', 'harapan', 'risiko', 'akal', 'lawan'],
 };
 // Nomor kelas ikut tersimpan, jadi yang baru selalu ditambah di belakang. Urutan tampilnya terpisah.
 export const URUT_KELAS = [0, 1, 2, 3, 5, 4, 6];
