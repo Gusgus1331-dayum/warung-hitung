@@ -5,6 +5,21 @@ Mainkan versi terbaru: <https://gusgus1331-dayum.github.io/warung-hitung/>
 Semua perubahan penting Warung Hitung dicatat di sini. Nomor versi mengikuti [Semantic Versioning](https://semver.org/lang/id/):
 angka pertama untuk perubahan besar, kedua untuk fitur baru, ketiga untuk perbaikan.
 
+## [2.0.0] - 2026-12-29
+
+Progres dari versi 1.0 dan 1.1 tetap terbaca.
+
+### Ditambahkan
+- Angkringan, mode untuk SMP: 8 topik dan 40 level. Bilangan negatif, urutan hitung, persen dan rasio, aljabar, persamaan, grafik garis, segitiga, peluang dan data.
+- Soal remaja dikerjakan dengan alat: geser garis bilangan, ketuk operasi, seimbangkan timbangan, atur garis di grafik, dan warnai roda peluang.
+- Tombol "Maksudnya apa?" yang menjelaskan tiap soal dengan bahasa sehari-hari. Setelah salah, caranya muncul selangkah demi selangkah.
+- Jalur hitung: isi kotak berantai dari awal sampai garis akhir. Ada di setiap bab anak dan di Angkringan, makin panjang tiap naik tingkat.
+- Musik latar yang bertambah ramai kalau jawabannya benar, dan meredup sebentar kalau salah. Bisa dimatikan sendiri di menu utama.
+- Menu utama untuk memilih mode, lengkap dengan daftar yang baru.
+
+### Diubah
+- Halaman orang tua pindah ke menu utama dan ikut menampilkan progres SMP.
+
 ## [1.1.0] - 2026-12-29
 
 Progres dari versi 1.0 tetap terbaca.

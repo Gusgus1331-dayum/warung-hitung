@@ -1,4 +1,4 @@
-# SPEC: Warung Hitung 1.1
+# SPEC: Warung Hitung 2.0
 
 Rincian teknis untuk sesi kerja berikutnya. Keputusan produk ada di `PRD.md`.
 
@@ -6,7 +6,7 @@ Rincian teknis untuk sesi kerja berikutnya. Keputusan produk ada di `PRD.md`.
 `aturan.js` (murni, tanpa DOM dan teks) → `level.js` (data) → `teks.js` (bahasa) → `simpan.js` → `gambar.js`, `suara.js` → `main.js` (DOM). Tanpa build dan tanpa dependensi. `sw.js` menyimpan semua file untuk offline.
 
 ## Layar
-`pemain` → `baru` (hewan, lalu kelas) → langsung `main` level pertama. `pemain` → `rumah` → `bab` → `main` → `selesai` → level berikutnya. Dari `rumah`: `hias`, `ortu`. Dari `bab`: Mode Kilat → `kilatSelesai`.
+`pemain` → `baru` (hewan, lalu kelas) → langsung `main` level pertama. `pemain` → `rumah` → `bab` → `main` → `selesai` → level berikutnya. Dari `rumah`: `hias`. Sejak 2.0 lihat bagian Tambahan 2.0 untuk menu utama. Dari `bab`: Mode Kilat → `kilatSelesai`.
 Semua lewat `buka(nama, isi)`. `sesi` naik setiap pindah layar, dan setiap jeda (`await tunggu`) wajib memeriksanya.
 
 ## Soal
@@ -79,3 +79,32 @@ Masih format versi 1. Bidang baru di profil, semuanya boleh tidak ada: `ritme`, 
 
 ### Riwayat browser
 `DALAM` mencatat kedalaman layar. Masuk lebih dalam menambah riwayat, dan `popstate` menekan tombol `#balik` di layar. Layar baru wajib punya `#balik` dan nilai di `DALAM`.
+
+## Tambahan 2.0
+
+### Layar
+`pemain` → `menu` → `rumah` (anak) atau `remaja` (SMP). `ortu` dibuka dari `menu`. `remaja` → `topik` → `lembar` → `lembarSelesai`. `lembar` juga dipakai Jalur hitung, yang dibuka dari `bab` atau `remaja`.
+`lembar.js` mendaftarkan layar dan tombolnya ke `HALAMAN` dan `AKSI` milik `main.js` lewat `pasang()`. Nama aksi harus unik di kedua file.
+
+### Mode remaja
+`buatRemaja(topik, lv, seed)` → soal dengan `alat` dan `teks: [kunci, angka]`. Kalimatnya di `SOAL[kunci]` (`teks-remaja.js`): `tanya`, `cari`, `arti` (bahasa sehari-hari), dan dua `cara`. Lima soal per level.
+
+| alat | Cara menjawab | Benar kalau |
+|---|---|---|
+| `ketik` | Papan angka, satu atau dua kotak | `nilai` = `jawab` |
+| `garis`, `bar`, `roda`, `data`, `grafik` | Digeser atau diketuk | `nilai` = `jawab` |
+| `urut` | Ketuk operasi yang boleh dihitung (`bolehHitung`) | tinggal satu angka |
+| `suku` | Ketuk dua suku sejenis (`gabung`) | tiap jenis tinggal satu |
+| `timbang` | Operasi ke dua sisi (`keduaSisi`) | `jarak` = 0, x sendirian |
+
+Salah 1 dan 2 kali membuka satu baris `cara`. Salah ketiga membuka semuanya, lalu lanjut. Topik baru: tambah di `BUAT`, `TOPIK_ID`, `TOPIK_NAMA`, `LEVEL_TOPIK`, dan `SOAL`.
+
+### Jalur hitung
+`buatJalur(jenis, tk, seed)`, jenis `1`–`7` (bab) atau `r` (remaja, dengan bilangan negatif). Panjangnya 5 + tingkat, maksimal 16. Benar di percobaan pertama ≥ 80% = naik tingkat. Salah ketiga di satu kotak membuka jawabannya.
+
+### Musik
+Dibuat dari kode di `suara.js`, tanpa file audio. Lima nada berjarak sama, mirip slendro, tempo 92 (anak) dan 104 (lembar). `ubahIrama(true)` menambah satu lapis, sampai 3. `ubahIrama(false)` meredupkan musik sekitar satu detik dan menurunkan dua lapis. Berhenti di luar layar main, saat tab ditinggalkan, dan kalau `musik` atau `suara` mati.
+
+### Simpanan
+Masih format versi 1. Bidang baru, semuanya boleh tidak ada: `musik`, dan di profil `remaja` (`{"negatif-1": 3}`) serta `jalur` (`{"3": {"tk": 2, "rekor": 2}}`). `kelas` 4 = SMP.
+Level remaja yang belum selesai tidak disimpan, karena hanya lima soal.

@@ -72,6 +72,11 @@ const IKON = {
   kuas: '<path d="M4 20c4 0 6-1 6-4a2.6 2.6 0 0 0-5 0c0 2 0 3-1 4zM10 14L19 4l1.500 1.500L12 16"/>',
   orang: '<circle cx="9" cy="7" r="3.500"/><path d="M3 20c0-5 2.500-7 6-7s6 2 6 7M16.500 13.500c3 0 4.500 2 4.500 6.500"/><circle cx="17" cy="9" r="2.200"/>',
   tambah: '<path d="M12 5v14M5 12h14"/>',
+  tanya: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.600 2.600 0 1 1 3.600 2.400c-.8.400-1.100.9-1.100 1.800M12 16.800v.1"/>',
+  hapus: '<path d="M9 5h12v14H9l-6-7zM12.500 9.500l5 5M17.500 9.500l-5 5"/>',
+  jalur: '<path d="M3 5h6v5H3zM15 14h6v5h-6zM9 7.500h7a2 2 0 0 1 2 2V13"/>',
+  nada: '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>',
+  tanpaNada: '<path d="M9 18V6l10-2v12M3 3l18 18"/>',
   lompat: '<path d="M4 19V9M4 19h6M8 14c2-7 8-9 12-4M20 4v6h-6"/>',
 };
 export const ikon = (n) => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
@@ -117,3 +122,17 @@ export function warung(penjaga, punya = [], rasa = 'biasa') {
     ${h('sangkar')}${h('payung')}${h('pandan')}${h('bangku')}${h('sepeda')}${h('kucing')}
   </svg>`;
 }
+
+// Angkringan: gerobak malam dengan lampu teplok dan ceret.
+export const angkringan = (penjaga) => `<svg class="gerobak" viewBox="0 0 360 170" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Angkringan malam">
+  <rect x="-400" y="-200" width="1160" height="400" fill="#1d2a55"/><circle cx="306" cy="34" r="15" fill="#ffe9ae"/><circle cx="299" cy="30" r="13" fill="#1d2a55"/>
+  <path d="M-400 120l60-16 50 10 70-34 60 26 80-40 70 34 60-20 90 32 70-38 60 24 80-30 90 40 70-22 90 24v60h-1160z" fill="#16204a"/>
+  <rect x="-400" y="148" width="1160" height="40" fill="#3b3350"/><ellipse cx="180" cy="152" rx="170" ry="12" fill="#5b4a4e"/>
+  <path d="M74 44v104M286 44v104" stroke="#8b4a22" stroke-width="6"/><path d="M58 46l22-30h200l22 30z" fill="#e07a1f"/><path d="M58 46h244v9q-10 9-20 0-10 9-20 0-11 9-21 0-10 9-20 0-10 9-21 0-10 9-20 0-10 9-20 0-11 9-21 0-10 9-20 0-10 9-20 0-10 9-21 0-10 9-20 0z" fill="#c25e12"/>
+  <svg x="146" y="50" width="68" height="78" viewBox="0 0 100 120">${penjaga.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>
+  <circle cx="110" cy="74" r="26" fill="#ffd36b" opacity=".25"/><path d="M110 55v8M103 66h14l3 14a10 10 0 0 1-20 0z" stroke="#7a3d1c" stroke-width="2" fill="#ffd36b"/>
+  <circle cx="250" cy="74" r="26" fill="#ffd36b" opacity=".25"/><path d="M250 55v8M243 66h14l3 14a10 10 0 0 1-20 0z" stroke="#7a3d1c" stroke-width="2" fill="#ffd36b"/>
+  <rect x="66" y="112" width="228" height="34" rx="3" fill="#a4572a"/><rect x="60" y="106" width="240" height="9" rx="3" fill="#7a3d1c"/>
+  <path d="M84 106q-2-18 12-18t12 18zM108 98l9-7" fill="#b9c3cc" stroke="#7d8a96" stroke-width="2"/><path d="M92 88a5 5 0 0 1 8 0" fill="none" stroke="#7d8a96" stroke-width="2.500"/>
+  <path d="M244 106l3-9h8l3 9zM262 106l3-9h8l3 9z" fill="#4c9a55"/><circle cx="104" cy="148" r="13" fill="none" stroke="#2a1a14" stroke-width="4"/><circle cx="256" cy="148" r="13" fill="none" stroke="#2a1a14" stroke-width="4"/>
+</svg>`;

@@ -1,10 +1,12 @@
-import { LEVEL, HIASAN, BAB_AWAL, JENIUS, levelBab } from './level.js';
+import { LEVEL, HIASAN, BAB_AWAL, JENIUS, TOPIK_ID, levelBab } from './level.js';
 import { buatSoal, susunLevel, susunLompat, BATAS_LOMPAT, langkah, jalankan, keadaanAwal, pas, belumDisentuh, isiDi, bisaTukar, tukarKolom, ritme, ritmeBaru, pindah, pecahkan, pilihanPecah, isiPiring, jumlah, bintangLevel, cariLevel, SOAL_PER_LEVEL } from './aturan.js';
 import { buatJenius } from './jenius.js';
 import { baca, tulis, rapikan, profilBaru, saldo, totalBintang, babTamat, levelTerbuka } from './simpan.js';
 import { T, BAB, NAMA_LEVEL, PESAN, BANTU, JAJAN, HEWAN, KELAS, TOKOH, WAKTU, HIASAN_NAMA, KOLOM, JENIUS_NAMA, ucapan } from './teks.js';
-import { hewan, jajan, ikon, bel, bintang, tangan, hiasanKecil, warung, blok, cabai } from './gambar.js';
-import { aturSuara, bunyi, bacakan, adaPembaca, diam } from './suara.js';
+import { pasang, tombolLembar, sorotJalur } from './lembar.js';
+import { R, TOPIK_NAMA } from './teks-remaja.js';
+import { hewan, jajan, ikon, bel, bintang, tangan, hiasanKecil, warung, angkringan, blok, cabai } from './gambar.js';
+import { aturSuara, aturMusik, mulaiIrama, hentikanIrama, ubahIrama, bunyi, bacakan, adaPembaca, diam } from './suara.js';
 import { VERSI } from './versi.js';
 
 const $ = (s) => document.querySelector(s);
@@ -80,17 +82,21 @@ const deretBintang = (n) => `<span class="deret" role="img" aria-label="${n} dar
 function gambar() {
   const fokus = document.activeElement?.id;
   layar.className = 'hal-' + hal.nama;
-  layar.innerHTML = HALAMAN[hal.nama]();
+  layar.innerHTML = HALAMAN[hal.nama](hal);
   if (fokus) document.getElementById(fokus)?.focus({ preventScroll: true });
+  if (hal.nama === 'lembar') sorotJalur();
 }
 
 // Kedalaman layar menentukan jejak riwayat browser, supaya tombol kembali HP mundur satu layar.
-const DALAM = { pemain: 0, baru: 1, rumah: 1, bab: 2, hias: 2, ortu: 2, jenius: 2, main: 3, selesai: 3, kilatSelesai: 3, lompatSelesai: 3 };
+const DALAM = { pemain: 0, baru: 1, menu: 1, rumah: 2, remaja: 2, ortu: 2, bab: 3, topik: 3, hias: 3, jenius: 3, main: 4, lembar: 4, selesai: 4, kilatSelesai: 4, lompatSelesai: 4, lembarSelesai: 4 };
 function mundur() {
   if (!DALAM[hal.nama]) return history.back();
   document.getElementById('balik')?.click();
 }
 addEventListener('popstate', () => ($('#tanya').open ? ($('#tanya').close(), history.pushState(null, '')) : mundur()));
+
+const TEMPO = { main: 92, lembar: 104 };
+const iramaLayar = () => (TEMPO[hal.nama] ? mulaiIrama(TEMPO[hal.nama]) : hentikanIrama());
 
 function buka(nama, isi = {}) {
   try { for (let i = DALAM[hal.nama]; i < DALAM[nama]; i++) history.pushState(null, ''); } catch { /* riwayat dibatasi: tombol kembali di layar tetap jalan */ }
@@ -100,6 +106,7 @@ function buka(nama, isi = {}) {
   diam();
   if (nama !== 'main') main = null;
   hal = { nama, ...isi };
+  iramaLayar();
   gambar();
   scrollTo(0, 0);
 }
@@ -117,17 +124,27 @@ const HALAMAN = {
     ? `${kepala(T.pilihHewan, 'kePemain')}<div class="tiga pilih">${HEWAN.map((n, i) => `<button class="kartu-hewan" data-a="pilihHewan" data-i="${i}">${hewan(i)}<span>${n}</span></button>`).join('')}</div>`
     : `${kepala(T.pilihKelas, 'pemainBaru')}<div class="sapa">${hewan(hal.hewan, 'senang')}</div><div class="dua pilih">${KELAS.map((n, i) => `<button class="kelas k${i}" data-a="pilihKelas" data-i="${i}"><span class="tumpuk">${Array(i + 1).fill(jajan(i)).join('')}</span>${n}</button>`).join('')}</div>`,
 
+  menu() {
+    const p = profil(), anak = Object.values(p.bintang).reduce((a, b) => a + b, 0);
+    const pintu = [`<button class="pintu siang" data-a="keRumah">${warung(p.hewan, p.hiasan, 'senang')}<span><b>${T.modeAnak}</b><small>${T.modeAnakIsi}</small></span><em>${bintang()}${anak}</em></button>`,
+      `<button class="pintu malam" data-a="keRemaja">${angkringan(hewan(p.hewan, 'senang'))}<span><b>${R.judul}</b><small>${R.isi}</small></span><em>${bintang()}${totalBintang(p) - anak}</em></button>`];
+    return `${kepala(T.halo(HEWAN[p.hewan]), 'kePemain')}
+      <div class="pintu-pintu">${(p.kelas === 4 ? pintu.reverse() : pintu).join('')}</div>
+      <div class="baris bawah"><button class="tombol polos" data-a="musik" id="musik" aria-pressed="${data.musik}">${ikon(data.musik ? 'nada' : 'tanpaNada')}${data.musik ? T.musikNyala : T.musikMati}</button><button class="tombol polos" data-a="keOrtu">${ikon('orang')}${T.ortu}</button></div>
+      <details class="kabar-baru"><summary>${T.yangBaruJudul} di versi ${VERSI}</summary><ul>${T.yangBaru.map((x) => `<li>${x}</li>`).join('')}</ul></details>`;
+  },
+
   rumah() {
     const p = profil();
     return `<div class="pemandangan">${warung(p.hewan, p.hiasan, 'senang')}
-        <div class="atas"><button class="bulat" data-a="kePemain" id="balik" aria-label="${T.ganti}">${ikon('kembali')}</button><span class="saldo">${bintang()}${totalBintang(p)}</span>${tombolSuara()}</div>
+        <div class="atas"><button class="bulat" data-a="keMenu" id="balik" aria-label="${T.keMenu}">${ikon('kembali')}</button><span class="saldo">${bintang()}${totalBintang(p)}</span>${tombolSuara()}</div>
         <h1 class="sembunyi">${T.judul}</h1></div>
       ${p.lanjut ? `<button class="tombol utama terusan" data-a="mainLevel" data-i="${p.lanjut.id}">${T.lanjutkan(NAMA_LEVEL[p.lanjut.id], p.lanjut.ke + 1)}</button>` : ''}
       <nav class="lapis" aria-label="Bab">${BAB.map((b, i) => {
         const n = levelBab(i + 1).reduce((a, l) => a + (p.bintang[l.id] || 0), 0);
         return `<button class="l${i + 1}" data-a="keBab" data-i="${i + 1}"><span class="nomor">${i + 1}</span><span class="nama"><b>${b.nama}</b><small>${b.isi}</small></span>${BAB_AWAL[p.kelas] === i + 1 && !n ? `<span class="sini">${T.mulaiSini}</span>` : `<span class="dapat">${bintang(n > 0)}${n}/24</span>`}</button>`;
       }).join('')}<button class="l8" data-a="keJenius"><span class="nomor">${ikon('kilat')}</span><span class="nama"><b>${T.jenius}</b><small>${T.jeniusIsi}</small></span></button></nav>
-      <div class="baris bawah"><button class="tombol" data-a="keHias">${ikon('kuas')}${T.hias}</button><button class="tombol polos" data-a="keOrtu">${ikon('orang')}${T.ortu}</button></div>`;
+      <div class="baris bawah"><button class="tombol" data-a="keHias">${ikon('kuas')}${T.hias}</button></div>`;
   },
 
   bab() {
@@ -138,6 +155,7 @@ const HALAMAN = {
         const buka = levelTerbuka(p, l.id);
         return `<button data-a="mainLevel" data-i="${l.id}" ${buka ? '' : 'disabled'}><b>${i + 1}</b><span>${NAMA_LEVEL[l.id]}</span>${buka ? deretBintang(p.bintang[l.id] || 0) : ikon('gembok')}</button>`;
       }).join('')}</div>
+      <button class="kilat jalur-masuk" data-a="mainJalur" data-i="${n}">${ikon('jalur')}<span><b>${R.jalur}</b><small>${R.jalurIsi}</small></span><em>${T.tingkat(p.jalur[n]?.tk || 1)}</em></button>
       ${tamat ? '' : `<button class="kilat lompat" data-a="mainLompat">${ikon('lompat')}<span><b>${T.lompat}</b><small>${T.lompatIsi}</small></span></button>`}
       <button class="kilat" data-a="mainKilat" ${tamat ? '' : 'disabled'}>${ikon(tamat ? 'kilat' : 'gembok')}<span><b>${T.kilat}</b><small>${tamat ? T.kilatIsi : T.kilatKunci}</small></span>${p.kilat[n] ? `<em>${T.rekor(p.kilat[n])}</em>` : ''}</button>`;
   },
@@ -188,8 +206,10 @@ const HALAMAN = {
       if (!jadi && !c) return '';
       return `<li><b>${b.nama}, ${b.isi.toLowerCase()}</b><span class="ukur"><i style="width:${(jadi / 8) * 100}%"></i></span><small>${T.ortuBab(jadi, jumlah(lv.map((l) => p.bintang[l.id] || 0)))}${c ? `<br>${T.ortuTepat(Math.round((c.benar / c.total) * 100))}` : ''}</small></li>`;
     }).join('');
-    return `${kepala(T.ortu, 'keRumah')}<div class="ortu">
-      <section><div class="siapa">${hewan(p.hewan)}<div><h2>${HEWAN[p.hewan]}</h2><p>${KELAS[p.kelas]}</p></div></div>${maju ? `<ul class="maju">${maju}</ul>` : `<p>${T.ortuKosong}</p>`}</section>
+    const remaja = TOPIK_ID.map((t) => [t, [1, 2, 3, 4, 5].map((i) => p.remaja[`${t}-${i}`] || 0)]).filter(([, b]) => jumlah(b))
+      .map(([t, b]) => `<li><b>${TOPIK_NAMA[t][0]}</b><span class="ukur"><i style="width:${b.filter(Boolean).length * 20}%"></i></span><small>${b.filter(Boolean).length} dari 5 level, ${jumlah(b)} dari 15 bintang</small></li>`).join('');
+    return `${kepala(T.ortu, 'keMenu')}<div class="ortu">
+      <section><div class="siapa">${hewan(p.hewan)}<div><h2>${HEWAN[p.hewan]}</h2><p>${KELAS[p.kelas]}</p></div></div>${maju || remaja ? `<ul class="maju">${maju}${remaja}</ul>` : `<p>${T.ortuKosong}</p>`}</section>
       <section><h2>${T.ortuSulit}</h2>${daftar.length ? `<ul>${daftar.map(([id, n]) => `<li>${NAMA_LEVEL[id]} (${n} soal)</li>`).join('')}</ul>` : `<p>${T.ortuSulitKosong}</p>`}</section>
       <section><h2>${T.ortuCadangan}</h2><p>${T.ortuCadanganIsi}</p><div class="baris"><button class="tombol" data-a="ekspor">${T.simpanFile}</button><label class="tombol polos" for="impor">${T.pulihkan}</label><input type="file" id="impor" class="sembunyi" accept=".json,application/json"></div></section>
       <section><h2>${T.yangBaruJudul}</h2><ul>${T.yangBaru.map((x) => `<li>${x}</li>`).join('')}</ul><p>${T.tentang(VERSI)}. ${T.privasi}</p>${adaPembaca() ? '' : `<p>${T.suaraTidakAda}</p>`}
@@ -434,7 +454,8 @@ async function jawabBenar() {
   main.kunci = true;
   main.rasa = 'senang';
   main.pesan = T.benar[Math.floor(Math.random() * T.benar.length)];
-  bunyi('benar');
+  bunyi('benar', main.jenis === 'kilat' ? main.skor : main.ke);
+  if (!main.coba) ubahIrama(true);
   gambar();
   $('#siaran').textContent = main.pesan;
   if (main.jenis === 'kilat') {
@@ -522,6 +543,7 @@ async function jawabSalah() {
   main.rasa = 'bingung';
   main.pesan = null;
   bunyi('salah');
+  ubahIrama(false);
   if (main.coba >= 3) return peragakan();
   if (main.coba === 2) main.bantu = true;
   gambar();
@@ -564,9 +586,11 @@ async function peragakan() {
 /* ---------- Aksi tombol ---------- */
 
 const AKSI = {
-  suara() { data.suara = !data.suara; aturSuara(data.suara); simpan(); gambar(); bunyi('taruh'); },
+  suara() { data.suara = !data.suara; aturSuara(data.suara); simpan(); gambar(); bunyi('taruh'); iramaLayar(); },
+  musik() { data.musik = !data.musik; aturMusik(data.musik); simpan(); gambar(); },
+  keMenu: () => buka('menu'),
   kePemain: () => buka('pemain'),
-  pilihPemain(i) { data.aktif = +i; simpan(); buka('rumah'); },
+  pilihPemain(i) { data.aktif = +i; simpan(); buka('menu'); },
   pemainBaru: (i) => buka('baru', { slot: i === undefined ? hal.slot : +i }),
   pilihHewan: (i) => buka('baru', { slot: hal.slot, hewan: +i }),
   pilihKelas(i) {
@@ -574,7 +598,8 @@ const AKSI = {
     data.profil[hal.slot] = profilBaru(hal.hewan, +i);
     simpan();
     navigator.storage?.persist?.().catch(() => {});
-    mulaiLevel(BAB_AWAL[+i] + '-1');
+    if (+i === 4) buka('remaja');
+    else mulaiLevel(BAB_AWAL[+i] + '-1');
   },
   keRumah: () => buka('rumah'),
   keBab: (i) => buka('bab', { bab: +i }),
@@ -695,6 +720,7 @@ layar.addEventListener('change', async (e) => {
   tanya(T.pulihTanya, T.pulihTanyaIsi, T.ganti2, () => {
     data = baru;
     aturSuara(data.suara);
+    aturMusik(data.musik);
     simpan();
     buka('pemain');
     kabar(T.pulihOk);
@@ -703,7 +729,9 @@ layar.addEventListener('change', async (e) => {
 
 // Papan tik: angka 1-9 memilih kotak, S menyajikan, P memecah, Esc kembali dari mode pecah.
 addEventListener('keydown', (e) => {
-  if (!main || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $('#tanya').open) return;
+  if (hal.nama === 'lembar') { const b = tombolLembar(e); if (b) { e.preventDefault(); b.click(); } }
+  if (!main) return;
   const k = e.key.toLowerCase();
   const id = k === 's' ? 'sajikan' : k === 'p' || (k === 'escape' && main.mode === 'pecah') ? 'pecah' : /^[0-9]$/.test(k) ? (main.pilih !== null ? 'bagi-' + (k - 1) : main.soal.ubin ? 'ubin-' + main.soal.ubin.indexOf(+k) : 'kotak-' + (k - 1)) : null;
   const b = id && document.getElementById(id);
@@ -712,6 +740,7 @@ addEventListener('keydown', (e) => {
 
 let pergi = 0;
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hentikanIrama(); else iramaLayar();
   if (document.hidden) { diam(); pergi = performance.now(); }
   else if (main) main.mulai += performance.now() - pergi; // waktu saat ditinggal tidak dihitung lambat
 });
@@ -732,7 +761,11 @@ function pasangOffline() {
   }).catch(() => { /* tanpa offline pun game tetap jalan */ });
 }
 
+const lembar = pasang({ profil, simpan, buka, gambar, tombolSuara, kepala, deretBintang, hal: () => hal.nama });
+Object.assign(HALAMAN, lembar.HALAMAN);
+Object.assign(AKSI, lembar.AKSI);
 aturSuara(data.suara);
+aturMusik(data.musik);
 gambar();
 if (masalah) kabar(T[masalah]);
 else if (data.versi && data.versi !== VERSI) kabar(T.sudahBaru(VERSI));

@@ -2,7 +2,7 @@
 export const JAJAN = ['klepon', 'onde-onde', 'kue ku', 'kue lumpur', 'bolu kukus'];
 export const HEWAN = ['Anoa', 'Komodo', 'Orangutan', 'Jalak bali', 'Tarsius', 'Penyu'];
 export const TOKOH = ['Sari', 'Budi', 'Made', 'Dewi', 'Ucok', 'Ayu'];
-export const KELAS = ['TK', 'Kelas 1', 'Kelas 2', 'Kelas 3'];
+export const KELAS = ['TK', 'Kelas 1', 'Kelas 2', 'Kelas 3', 'SMP'];
 export const WAKTU = ['Pagi', 'Sore'];
 
 export const BAB = [
@@ -106,6 +106,7 @@ export const HIASAN_NAMA = {
 
 export const T = {
   judul: 'Warung Hitung',
+  halo: (n) => `Halo, ${n}!`, modeAnak: 'Warung', modeAnakIsi: 'TK sampai kelas 3', musikNyala: 'Musik nyala', musikMati: 'Musik mati', keMenu: 'Menu utama',
   siapa: 'Siapa yang jaga warung?', baru: 'Pemain baru', pilihHewan: 'Pilih penjaga warungmu', pilihKelas: 'Kamu kelas berapa?',
   kembali: 'Kembali', ganti: 'Ganti pemain', hias: 'Hias warung', ortu: 'Orang tua', mulaiSini: 'Mulai di sini',
   suaraNyala: 'Matikan suara', suaraMati: 'Nyalakan suara', bacakan: 'Bacakan lagi',
@@ -136,7 +137,8 @@ export const T = {
   hapus: 'Hapus pemain ini', hapusTanya: 'Hapus pemain ini?', hapusIsi: 'Bintang, hiasan, dan rekornya ikut hilang.', hapusYa: 'Hapus',
   suaraTidakAda: 'Perangkat ini tidak punya suara Bahasa Indonesia, jadi soal tidak dibacakan. Efek suara tetap jalan.',
   tentang: (v) => `Versi ${v}`, privasi: 'Tanpa akun, iklan, atau pelacak.',
-  yangBaru: ['Soal cabai: makin cepat dan tepat, soalnya makin menantang', 'Dapur Jenius dengan 3 permainan baru', 'Bab baru: Tukar 10 sampai 1.000', 'Ikatan bilangan di bab 2 dan 3', 'Tes lompat untuk yang sudah jago', 'Tampilan pas di laptop', 'Bisa lanjut dari tengah level'],
+  // Isi daftar ini diganti tiap rilis. Muncul di menu utama dan halaman orang tua.
+  yangBaru: ['Angkringan: mode SMP dengan 8 topik, dikerjakan dengan digeser dan diketuk', 'Jalur hitung: isi kotak dari awal sampai garis akhir, ada di setiap bab dan di Angkringan', 'Musik yang makin ramai kalau jawabanmu benar', 'Tombol "Maksudnya apa?" untuk menjelaskan soal dengan bahasa sehari-hari', 'Menu utama baru'],
   yangBaruJudul: 'Yang baru',
   rusak: 'Simpanan lama rusak, jadi mulai dari awal. Kalau punya file cadangan, pulihkan lewat halaman Orang tua.',
   diblokir: 'Browser ini tidak mengizinkan simpanan. Game tetap jalan, tapi progres hilang kalau ditutup.',

@@ -1,0 +1,102 @@
+/* Menu utama, Angkringan (mode remaja), dan Jalur hitung. */
+:root { --malam: #1d2a55; --malam2: #2b3b72; --lampu: #ffc94a; --merah: #d7263d; --hijau: #15803d; --biru: #1f4fa3; }
+
+.hal-menu { background: var(--tembok); }
+.pintu-pintu { display: grid; gap: 16px; padding: 8px 16px; flex: 1; }
+.pintu { position: relative; overflow: hidden; border-radius: 22px; padding: 0; min-height: 190px; text-align: left; box-shadow: var(--bayang); display: grid; align-items: end; background: var(--kelapa); }
+.pintu > svg { position: absolute; inset: 0; width: 100%; height: calc(100% - 20px); }
+.hal-menu .bawah .tombol { font-size: 16px; padding-inline: 10px; }
+.pintu span { position: relative; display: grid; padding: 8px 100px 10px 18px; min-height: 62px; line-height: 1.15; background: var(--kelapa); align-content: center; }
+.pintu b { font-size: 25px; } .pintu em { position: absolute; right: 16px; bottom: 18px; font-style: normal; font-weight: 800; font-size: 20px; display: flex; gap: 4px; align-items: center; }
+.pintu.malam span { background: var(--malam2); color: #fff; } .pintu.malam em { color: #fff; }
+.kabar-baru { margin: 0 16px 20px; background: #e4f4f2; border-radius: 16px; padding: 4px 16px; }
+.kabar-baru summary { font-weight: 800; min-height: 48px; display: flex; align-items: center; cursor: pointer; } .kabar-baru summary::after { content: '+'; margin-left: auto; font-size: 26px; } .kabar-baru[open] summary::after { content: '−'; }
+.kabar-baru ul { padding: 0 0 12px 20px; }
+
+/* Angkringan: topiknya ditulis di spanduk kain, seperti tenda kaki lima. */
+body:has(.hal-remaja, .hal-topik, .hal-lembar) { background: var(--malam); }
+#layar:is(.hal-topik, .hal-lembar) { color: #fff; background: var(--malam); } .hal-topik .bulat, .hal-lembar .bulat { color: var(--tinta); }
+:is(.hal-remaja, .hal-topik, .hal-lembar) :focus-visible { outline-color: var(--lampu); }
+.malam { position: relative; } .gerobak { width: 100%; height: clamp(170px, 27dvh, 250px); }
+.malam h1 { color: #fff; font-size: 30px; line-height: 1; }
+.daftar { flex: 1; background: #fff; border-top: 10px solid var(--merah); border-bottom: 10px solid var(--merah); padding: 6px 0; display: grid; grid-auto-rows: minmax(56px, 1fr); }
+.daftar button { background: none; display: grid; grid-template-columns: 1fr auto; text-align: left; align-content: center; align-items: center; padding: 4px 18px; column-gap: 12px; border-bottom: 2px dashed #d9dbe6; line-height: 1.12; }
+.daftar button:hover { background: #fff6d8; } .daftar b { font-size: 23px; color: var(--w); } .daftar small { font-size: 15px; grid-column: 1; color: #3d4258; } .daftar .dapat { grid-area: 1 / 2 / 3; }
+.daftar .w0 { --w: var(--merah); } .daftar .w1 { --w: var(--hijau); } .daftar .w2 { --w: var(--biru); } .daftar .w3 { --w: #a84300; }
+.daftar .jalur-masuk { grid-template-columns: auto 1fr auto; background: var(--lampu); border: 0; } .daftar .jalur-masuk .ikon { grid-row: 1 / 3; width: 34px; height: 34px; } .daftar .jalur-masuk b { color: var(--tinta); grid-column: 2; } .daftar .jalur-masuk small { grid-column: 2; color: var(--tinta); } .daftar .jalur-masuk .dapat { grid-area: 1 / 3 / 3; }
+.tangga { grid-template-columns: 1fr; --w: #fff; --t: var(--tinta); padding-bottom: 24px; }
+.tangga button { grid-template-columns: 40px 1fr auto; min-height: 72px; } .tangga button span { font-size: 19px; font-weight: 800; } .tangga .deret, .tangga .ikon { grid-column: 3; } .tangga b { color: var(--merah); }
+.tangga button:disabled { background: var(--malam2); color: #cfd6f2; } .tangga button:disabled b { color: inherit; }
+
+/* Lembar soal */
+.hal-lembar .tingkat { flex: 1; text-align: center; font-size: 19px; line-height: 1.15; }
+.hal-lembar .urutan i { background: #52619b; } .hal-lembar .urutan .jadi { background: #57c785; } .hal-lembar .urutan .kini { background: var(--lampu); }
+.beruntun { display: flex; align-items: center; background: var(--lampu); color: var(--tinta); font-weight: 800; border-radius: 99px; padding: 4px 12px 4px 6px; font-size: 19px; }
+.spanduk { background: #fff; color: var(--tinta); margin: 4px 0 0; padding: 12px 18px 8px; border-block: 7px solid var(--merah); display: grid; gap: 6px; }
+.spanduk.senang { border-color: #57c785; } .tanya { font-size: 20px; font-weight: 800; line-height: 1.25; text-wrap: pretty; } .tanya.besar { font-size: 32px; line-height: 1.1; }
+.cari { line-height: 1.25; } .cari b { color: var(--merah); }
+.arti { background: #fff2c9; border-radius: 12px; padding: 8px 12px; line-height: 1.35; } .cara { background: #e1f1e6; border-radius: 12px; padding: 8px 12px; line-height: 1.3; }
+.baris-soal { display: flex; justify-content: space-between; align-items: center; } .baris-soal .bulat { width: 48px; height: 48px; box-shadow: none; color: var(--hijau); }
+.tanya-arti { background: none; color: var(--biru); font-weight: 800; min-height: 48px; display: flex; align-items: center; gap: 6px; padding: 0; text-decoration: underline; text-underline-offset: 4px; }
+.alat { flex: 1; display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 0; }
+.hitung-kini { min-height: 25px; text-align: center; font-weight: 800; line-height: 1.25; } .hitung-kini.bingung { color: #ffc2ca; } .hitung-kini.senang { color: #a5efbf; font-size: 20px; }
+#alat-gambar { display: grid; justify-items: center; align-content: center; gap: 6px; flex: 1; } #alat-gambar > svg { width: 100%; max-width: 520px; }
+#alat-gambar text { font: 600 14px Baloo, sans-serif; fill: #fff; text-anchor: middle; } #alat-gambar .tebal { font-weight: 800; font-size: 18px; } #alat-gambar .kuning { font-weight: 800; font-size: 17px; fill: var(--lampu); } #alat-gambar .kecil { font-weight: 800; font-size: 14px; fill: var(--tinta); } #alat-gambar .angka { font-size: 10px; fill: #c4cdf0; }
+#alat-gambar output { font-weight: 800; font-size: 24px; text-align: center; display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; line-height: 1.2; min-height: 29px; }
+#alat-gambar output span { font-size: 16px; background: #52619b; border-radius: 99px; padding: 5px 12px; } #alat-gambar output .cocok { background: #1a7a45; }
+.garis { stroke: #dfe5ff; stroke-width: 2; } .garis.nol { stroke-width: 5; } .kisi { stroke: #41528f; } .lompatan { fill: none; stroke: var(--lampu); stroke-width: 4; stroke-linecap: round; }
+.asal { fill: #fff; } .lampion { fill: var(--lampu); stroke: #fff; stroke-width: 2; } .tujuan { fill: #ff8fa0; stroke: #fff; stroke-width: 1.500; } .target { stroke: var(--lampu); stroke-width: 3; stroke-dasharray: 8 6; }
+.merah { fill: var(--merah); } .putih { fill: #fff; } .biru { fill: #7fa4f0; } .poros { fill: var(--lampu); } .roda path[data-a] { stroke: var(--malam); stroke-width: 2; cursor: pointer; }
+.bidang { fill: #3c4f93; stroke: #fff; stroke-width: 3; stroke-linejoin: round; } .siku { fill: none; stroke: #fff; stroke-width: 2; }
+#alat-gambar > .roda { max-width: 210px; } #alat-gambar > .grafik { max-width: 300px; touch-action: manipulation; }
+.batang-besar { position: relative; width: 100%; max-width: 520px; height: 60px; border-radius: 12px; overflow: hidden; background: #52619b; } .batang-besar i { position: absolute; inset: 0; width: var(--isi); background: var(--merah); } .batang-besar u { position: absolute; top: 0; bottom: 0; width: 2px; background: rgb(255 255 255 / .7); }
+.ujung { width: 100%; max-width: 520px; display: flex; justify-content: space-between; font-size: 15px; }
+
+.geseran { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 2px 10px; max-width: 520px; margin: 0 auto 6px; } .geseran label { grid-column: 1 / -1; text-align: center; line-height: 1.2; } .geseran .bulat { width: 48px; height: 48px; font-size: 28px; font-weight: 800; line-height: 1; }
+/* Titik cukup diketuk di gambarnya. Gesernya tetap ada untuk papan tik. */
+.kendali.jenis-titik { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.kendali.jenis-garis { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .kendali.jenis-garis .geseran { grid-template-columns: 48px 1fr 48px; margin: 0; } .kendali.jenis-garis label b { color: var(--lampu); font-size: 20px; }
+@media (max-width: 480px) { .kendali.jenis-garis input { display: none; } .kendali.jenis-garis .geseran { justify-content: center; grid-template-columns: 56px 56px; } }
+.geseran input { width: 100%; height: 48px; margin: 0; accent-color: var(--lampu); touch-action: pan-y; }
+.isian { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 14px; font-weight: 800; font-size: 22px; margin-bottom: 8px; } .isian span { display: flex; align-items: center; gap: 8px; }
+.isian button { min-width: 84px; height: 50px; border-radius: 12px; background: #fff; color: var(--tinta); font-weight: 800; font-size: 26px; padding: 0 10px; } .isian .aktif { box-shadow: 0 0 0 4px var(--lampu); }
+.papan-angka { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; width: 100%; max-width: 420px; margin: auto; } .papan-angka button { height: 48px; border-radius: 12px; background: #dfe5ff; color: var(--tinta); font-weight: 800; font-size: 25px; display: grid; place-items: center; } .papan-angka button:active { background: var(--lampu); }
+.urut { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; font-weight: 800; font-size: 32px; } .urut button { width: 50px; height: 50px; border-radius: 50%; background: var(--lampu); color: var(--tinta); font-weight: 800; font-size: 28px; line-height: 1; } .urut .aktif { box-shadow: 0 0 0 4px #fff; }
+.ajakan { text-align: center; min-height: 24px; } .persamaan { font-weight: 800; font-size: 30px; line-height: 1.2; text-align: center; } .ketikan { display: inline-block; min-width: 70px; border-bottom: 5px solid var(--lampu); }
+.keping, .langkah { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; } .keping button { min-width: 76px; height: 60px; border-radius: 14px; font-weight: 800; font-size: 26px; background: var(--w); color: var(--tinta); } .v-x { --w: var(--lampu); } .v-y { --w: #9be0b4; } .v-n { --w: #fff; border-radius: 30px !important; } .keping .aktif { box-shadow: 0 0 0 5px var(--merah), 0 0 0 7px #fff; }
+.langkah .tombol { min-width: 84px; font-size: 24px; color: var(--tinta); }
+.neraca { width: 100%; max-width: 460px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; border-bottom: 8px solid var(--lampu); position: relative; } .neraca::after { content: ''; position: absolute; left: 50%; top: calc(100% + 8px); translate: -50% 0; border: 14px solid transparent; border-top: 0; border-bottom: 18px solid var(--lampu); } .neraca + p { margin-top: 24px; }
+.neraca > div { border-bottom: 6px solid #fff; border-radius: 0 0 18px 18px; margin-bottom: 8px; min-height: 84px; display: grid; align-items: end; } .beban { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 4px; padding: 0 6px 3px; } .beban b { background: #dfe5ff; color: var(--tinta); border-radius: 8px; padding: 4px 10px; font-size: 20px; } .beban .minus { background: #ffc2ca; } .gelas-x { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; } .gelas { width: 25px; }
+.hal-lembar .aksi, .hal-lembar .alat > .aksi { position: sticky; bottom: 0; display: flex; gap: 12px; padding: 8px 0 max(14px, env(safe-area-inset-bottom)); margin-top: auto; background: var(--malam); } .hal-lembar .aksi > * { flex: 1; } .hal-lembar .aksi .tombol:not(.utama) { color: var(--tinta); } .hal-lembar .aksi .tombol:disabled { opacity: .55; }
+
+/* Jalur hitung */
+.hal-bab .jalur-masuk { background: var(--kelapa); margin-bottom: 0; }
+.soal-jalur { max-height: calc(100dvh - 380px); min-height: 200px; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px; align-content: start !important; flex: 1 1 200px !important; }
+.jalur { flex: none; } .panah { stroke: #8fa0dc; stroke-width: 3; } .panah.lewat { stroke: #57c785; } .mata { fill: #dfe5ff; } #alat-gambar .operasi { font-weight: 800; font-size: 17px; }
+.kotak-jalur rect { fill: #2b3b72; stroke: #8fa0dc; stroke-width: 2.500; } #alat-gambar .kotak-jalur text { font-weight: 800; font-size: 21px; } .kotak-jalur.jadi rect { fill: #1a7a45; stroke: #a5efbf; } .kotak-jalur.meleset.jadi rect { fill: #8a5a12; stroke: var(--lampu); }
+.kotak-jalur.kini rect { fill: #fff; stroke: var(--lampu); stroke-width: 5; } #alat-gambar .kotak-jalur.kini text { fill: var(--tinta); } .kotak-jalur.ujung:not(.kini) rect { fill: var(--merah); stroke: #fff; }
+
+@media (orientation: landscape) and (min-width: 640px) {
+  .pintu-pintu { grid-template-columns: 1fr 1fr; } .hal-menu, .hal-topik { max-width: 1040px !important; width: 100%; }
+  .hal-baru .dua { grid-template-columns: repeat(5, 1fr); }
+  .hal-remaja { display: grid !important; grid-template-columns: 5fr 6fr; max-width: none !important; height: 100dvh; min-height: 520px !important; } .malam .gerobak { position: absolute; inset: 0; height: 100%; } .hal-remaja .daftar { border-block: 0; border-left: 10px solid var(--merah); }
+  .hal-lembar { display: grid !important; grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 6fr); max-width: 1240px !important; column-gap: 8px; height: 100dvh; } .hal-lembar > .kepala { grid-column: 1; } .hal-lembar .alat { grid-area: 1 / 2 / 3; padding-top: 12px; overflow-y: auto; } .spanduk { align-self: center; margin: 0 0 16px 16px; border-block: 0; border-left: 9px solid var(--merah); padding-block: 16px; max-height: calc(100dvh - 90px); overflow-y: auto; }
+  .soal-jalur { max-height: none; } .tangga { grid-template-columns: 1fr; }
+}
+@media (orientation: landscape) and (min-width: 960px) and (min-height: 620px) {
+  .tanya { font-size: 27px; } .tanya.besar { font-size: 46px; } .cari, .arti, .cara, .tanya-arti { font-size: 20px; } .daftar b { font-size: 28px; } .daftar small { font-size: 17px; } .pintu { min-height: 380px; }
+  .papan-angka button { height: 64px; font-size: 30px; } .urut { font-size: 50px; } .urut button { width: 68px; height: 68px; font-size: 38px; } .persamaan { font-size: 42px; } .keping button { height: 80px; min-width: 110px; font-size: 36px; } .gelas { width: 40px; } .neraca > div { min-height: 150px; } .beban b { font-size: 30px; }
+  #alat-gambar > .roda { max-width: 320px; } #alat-gambar > .grafik { max-width: min(480px, 54vh); } .isian { font-size: 30px; } .isian button { height: 64px; font-size: 34px; } .hitung-kini { font-size: 22px; }
+}
+/* Layar pendek: papan angka jadi dua baris dan gambarnya mengecil, supaya semua tombol terlihat. */
+@media (max-height: 760px) and (orientation: portrait), (max-height: 480px) {
+  .papan-angka { grid-template-columns: repeat(6, 1fr); gap: 6px; } .papan-angka i { display: none; } .papan-angka [data-i="hapus"] { order: 1; } .papan-angka :is([data-i="6"], [data-i="7"], [data-i="8"], [data-i="9"], [data-i="0"]) { order: 2; } .papan-angka [data-i="-"] { order: 3; }
+  .alat { gap: 5px; } .spanduk { gap: 2px; padding-block: 8px 2px; } .isian { gap: 6px 10px; font-size: 18px; margin-bottom: 6px; } .isian span { gap: 8px; } .isian button { min-width: 64px; height: 48px; }
+  #alat-gambar > svg { max-height: 122px; } #alat-gambar > .grafik { max-height: 260px; } .jenis-garis > .grafik { max-height: 170px !important; } #alat-gambar > .roda { max-height: 190px; } #alat-gambar > .jalur { max-height: none; }
+  .neraca > div { min-height: 56px; } .persamaan { font-size: 26px; } .neraca + p { margin-top: 18px; } .langkah { gap: 7px; } .langkah .tombol { min-height: 48px; min-width: 80px; font-size: 20px; padding-inline: 8px; } .gelas { width: 14px; } .gelas-x { gap: 2px; } .ajakan { min-height: 0; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .hal-lembar .alat { padding-top: 6px; } .hal-lembar .aksi .tombol { min-height: 48px; } .hal-lembar .alat > .aksi { padding-block: 5px 8px; } .hal-lembar .spanduk { padding-block: 8px 2px; }
+  #alat-gambar > svg { max-height: 95px; } #alat-gambar > .grafik { max-height: 200px; } .jenis-garis > .grafik { max-height: 150px !important; } #alat-gambar > .roda { max-height: 130px; } .urut { font-size: 25px; gap: 2px; } .urut button { width: 44px; height: 44px; font-size: 23px; }
+  .langkah .tombol { min-width: 0; flex: 1; font-size: 17px; } .neraca + p { margin-top: 14px; font-size: 22px; } .neraca > div { min-height: 44px; } .gelas { width: 16px; }
+}

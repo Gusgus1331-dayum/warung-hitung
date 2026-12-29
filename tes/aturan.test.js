@@ -121,6 +121,7 @@ test('lanjutan level dan jenius: yang sah disimpan, yang diutak-atik dibuang', (
   const buat = (x) => rapikan({ v: 1, profil: [{ hewan: 1, kelas: 1, ...x }] }).profil[0];
   assert.deepEqual(buat({ lanjut: { id: '2-3', urutan, ke: 3, salah: 1 } }).lanjut, { id: '2-3', urutan, ke: 3, salah: 1 });
   assert.equal(buat({ lanjut: { id: '2-3', urutan: [...urutan.slice(1), { lv: '<b>', seed: 1 }], ke: 3 } }).lanjut, null);
+  assert.deepEqual(buat({ kelas: 4, remaja: { 'negatif-1': 3, 'negatif-6': 3, 'data-5': 9, '<b>': 1 }, jalur: { r: { tk: 9, rekor: 4 }, 3: { tk: 2, rekor: 2 }, 8: { tk: 1, rekor: 1 } } }), { ...profilBaru(1, 4), remaja: { 'negatif-1': 3 }, jalur: { r: { tk: 1, rekor: 4 }, 3: { tk: 2, rekor: 2 } } });
   assert.deepEqual(buat({ jenius: { mesin: { tk: 5, rekor: 4 }, x: { tk: 1 } } }).jenius, { mesin: { tk: 1, rekor: 4 } });
 });
 

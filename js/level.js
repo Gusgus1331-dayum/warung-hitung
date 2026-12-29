@@ -121,3 +121,7 @@ export const HIASAN = [
   { id: 'lampu', harga: 9 }, { id: 'bangku', harga: 10 }, { id: 'layangan', harga: 11 }, { id: 'radio', harga: 12 },
   { id: 'lukisan', harga: 13 }, { id: 'payung', harga: 15 }, { id: 'sangkar', harga: 17 }, { id: 'sepeda', harga: 20 },
 ];
+
+// Kunci simpanan mode remaja dan jalur hitung. Jangan diubah setelah dirilis.
+export const TOPIK_ID = ['negatif', 'urutan', 'persen', 'aljabar', 'persamaan', 'grafik', 'segitiga', 'data'];
+export const JALUR = ['1', '2', '3', '4', '5', '6', '7', 'r'];

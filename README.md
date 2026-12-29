@@ -1,12 +1,15 @@
 # Warung Hitung
 
-Game matematika gratis untuk anak 5 sampai 9 tahun, langsung di browser. Pembeli memesan jajanan, lalu anak memecah dan menggabungkan kotak kue sampai jumlahnya pas.
+Game matematika gratis untuk anak 5 tahun sampai remaja SMP, langsung di browser. Ada dua mode:
+
+- **Warung (TK sampai kelas 3):** pembeli memesan jajanan, lalu anak memecah dan menggabungkan kotak kue sampai jumlahnya pas.
+- **Angkringan (SMP):** 8 topik, dari bilangan negatif sampai peluang. Jawabannya digeser, diketuk, atau diseimbangkan, dan tiap soal punya penjelasan dengan bahasa sehari-hari.
 
 **[Mainkan sekarang](https://gusgus1331-dayum.github.io/warung-hitung/)**
 
 Tidak perlu memasang apa pun atau membuat akun. Setelah dibuka sekali, game bisa dimainkan tanpa internet. Di HP, pilih "Tambahkan ke layar utama" dari menu browser supaya terbuka seperti aplikasi.
 
-Cara belajarnya mengikuti pendekatan matematika Singapura: benda dulu, lalu gambar, lalu angka. Dasarnya number bond (memecah angka) dan bar model (menggambar soal cerita sebagai balok). Urutan materinya disusun sendiri dan bukan kurikulum resmi.
+Cara belajarnya mengikuti pendekatan matematika Singapura: benda dulu, lalu gambar, lalu angka. Dasarnya number bond (memecah angka) dan bar model (menggambar soal cerita sebagai balok). Topik SMP dipilih dari daftar materi yang umum di Kurikulum Merdeka dan Secondary 1–2 Singapura. Urutan materinya disusun sendiri dan bukan kurikulum resmi.
 
 ## Menjalankan di komputer sendiri
 
@@ -24,7 +27,7 @@ Butuh Python 3. Server file statis lain juga bisa. Membuka `index.html` dengan k
 npm test
 ```
 
-Butuh Node.js 22 atau lebih baru. Tes membuat 1.900 soal untuk setiap level, ditambah 10.800 soal Dapur Jenius, dan memastikan semuanya benar serta bisa diselesaikan.
+Butuh Node.js 22 atau lebih baru. Tes membuat 1.900 soal untuk setiap level, ditambah 10.800 soal Dapur Jenius, 80.000 soal SMP, dan 14.400 jalur hitung, dan memastikan semuanya benar serta bisa diselesaikan.
 
 ## Merilis versi baru
 
@@ -41,11 +44,15 @@ Nomor versi wajib naik setiap ada perubahan file game. Kalau tidak, pemain lama 
 | `js/aturan.js` | Pembuat soal dan aturan main |
 | `js/jenius.js` | Pembuat soal Dapur Jenius |
 | `js/level.js` | Data 56 level, soal cabai, dan harga hiasan |
-| `js/teks.js` | Semua teks |
+| `js/remaja.js` | Pembuat soal dan aturan mode SMP |
+| `js/jalur.js` | Pembuat Jalur hitung |
+| `js/teks.js`, `js/teks-remaja.js` | Semua teks |
 | `js/simpan.js` | Format dan pemeriksaan simpanan |
-| `js/main.js` | Layar dan tombol |
+| `js/main.js` | Menu dan layar mode anak |
+| `js/lembar.js` | Layar mode SMP dan Jalur hitung |
+| `js/suara.js` | Efek suara, musik, dan pembaca soal |
 | `docs/` | PRD (rencana) dan SPEC (rincian teknis) |
 
 ## Data dan lisensi
 
-Tanpa akun, iklan, atau pelacak. Progres hanya disimpan di browser, jadi orang yang paham bisa mengubah progresnya sendiri di perangkatnya. Itu tidak memengaruhi pemain lain. Font Baloo 2 berlisensi SIL OFL 1.1 (`aset/LISENSI-FONT-Baloo2.txt`). Gambar dan efek suara dibuat dari kode di repo ini.
+Tanpa akun, iklan, atau pelacak. Progres hanya disimpan di browser, jadi orang yang paham bisa mengubah progresnya sendiri di perangkatnya. Itu tidak memengaruhi pemain lain. Font Baloo 2 berlisensi SIL OFL 1.1 (`aset/LISENSI-FONT-Baloo2.txt`). Gambar, musik, dan efek suara dibuat dari kode di repo ini.

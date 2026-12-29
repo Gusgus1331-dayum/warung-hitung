@@ -53,3 +53,17 @@ Disetujui 29 Desember 2026. Fokus: mode anak yang lebih menantang, terutama untu
 - **Simpanan dan keamanan:** lanjut di tengah level, halaman orang tua dikunci soal hitungan, hanya kode sendiri yang boleh jalan, tombol kembali HP mundur satu layar.
 
 **Berikutnya:** 1.2 uang dan kembalian, jam, bentuk dan pola, membandingkan, pecahan, kali 6–9. 1.3 ukuran, grafik, keliling dan luas, mode cerita keliling Nusantara. Setelah itu remaja, dewasa, olimpiade. Lomba dengan peringkat butuh server.
+
+---
+
+# Versi 2.0 "Angkringan"
+
+Diminta 29 Desember 2026.
+
+- **Jalur hitung:** rantai operasi yang diisi dari awal sampai akhir, sebagai tes biasa di setiap bab. Idenya dari lembar kerja yang diberikan pemilik. Hanya cara mainnya yang dipakai, gambarnya buatan sendiri.
+- **Mode remaja (SMP):** 8 topik yang muncul di Kurikulum Merdeka dan Secondary 1–2 Singapura. Jawabannya dikerjakan dengan alat, bukan pilihan ganda.
+- **Bahasa mudah:** setiap soal menulis apa yang dicari dan punya tombol "Maksudnya apa?".
+- **Menu utama** untuk memilih mode dan melihat yang baru.
+- **Musik** yang ikut jawaban: benar makin ramai, salah meredup sebentar dan tidak menghukum.
+
+**Berikutnya:** uang, jam, bentuk, dan pecahan untuk mode anak. Setelah itu SMA, dewasa, dan olimpiade.

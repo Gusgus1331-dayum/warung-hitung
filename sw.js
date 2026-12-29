@@ -1,14 +1,19 @@
 // Cache per versi: file lama tidak pernah tercampur dengan file baru.
-const VERSI = '1.1.0';
+const VERSI = '2.0.0';
 const CACHE = 'warung-hitung-' + VERSI;
 const FILE = [
   './',
   'index.html',
   'manifest.webmanifest',
   'css/gaya.css',
+  'css/remaja.css',
   'js/main.js',
   'js/aturan.js',
   'js/jenius.js',
+  'js/jalur.js',
+  'js/remaja.js',
+  'js/lembar.js',
+  'js/teks-remaja.js',
   'js/level.js',
   'js/teks.js',
   'js/simpan.js',
