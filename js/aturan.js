@@ -95,10 +95,16 @@ function tukar(r, p, operasi) {
       cara: 'tukar', operasi, target, tetap: 0, kotak: [], blok: !p.polos, lebar: a > 99 || b > 99 || target > 99 ? 3 : 2,
       kol: operasi === '+' ? A.map((x, j) => x + B[j]) : A, ambilKol: operasi === '+' ? [0, 0, 0] : B, isian, ubin: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
       pesan: [operasi === '+' ? 'tambah' : 'kurang', { a, b }], rumus: `${a} ${operasi === '+' ? '+' : '−'} ${b}`,
-      bantu: [operasi === '+' ? 'tukarTambah' : 'tukarKurang', { k: k ?? 0, x: A[k ?? 2], y: B[k ?? 2] }],
+      bantu: [operasi === '+' ? 'tukarTambah' : 'tukarKurang', { k: k ?? 0, x: A[k ?? 2], y: B[k ?? 2], kosong: operasi === '-' && k === 2 && !A[1] }],
     };
   }
   throw new Error('Syarat level mustahil: ' + JSON.stringify(p));
+}
+
+// p.satu: kotak isi satu. Selain itu: satu kotak yang pas ditambah pengecoh, atau dirakit kalau lebih dari 10.
+function kotakPas(r, p, n) {
+  if (p.satu) return lepas(Array(Math.min(10, Math.max(5, n + 2))).fill(1));
+  return n > 10 ? rakit(r, n) : r.kocok(lepas([n, ...pengecoh(r, 2, 1, Math.max(5, Math.min(10, n + 2)), [n])]));
 }
 
 const PEMBUAT = {
@@ -135,7 +141,7 @@ const PEMBUAT = {
   belah(r, p) {
     // Semua kotak lebih besar dari yang dibutuhkan, jadi harus dipecah dulu.
     const target = p.target;
-    const butuh = r.int(1, 5) * (p.kali || 1);
+    const butuh = r.int(1, 9 - p.kotak) * (p.kali || 1);
     const kali = p.kali || 1;
     const maks = Math.min(9, butuh / kali + 4);
     const kotak = pengecoh(r, p.kotak, butuh / kali + 1, maks, []).map((n) => n * kali);
@@ -188,15 +194,15 @@ const PEMBUAT = {
   },
   kelompok(r, p) {
     const k = r.pilih(p.tabel);
-    const n = r.int(2, k === 10 ? 3 : 4);
+    const n = r.int(2, 5);
     return {
       target: n * k, tetap: 0, kotak: lepas(Array(n + 2).fill(k)), pesan: ['kelompok', { n, k }], rumus: `${n} × ${k}`,
       gambar: { jenis: 'kali', n, k }, bantu: ['kali', { n, k }],
     };
   },
   kali(r, p) {
-    const k = r.pilih(p.tabel);
-    const n = r.int(2, 10);
+    let k = r.pilih(p.tabel), n = r.int(2, 10);
+    if (k <= 10 && r.int(0, 1)) [n, k] = [k, n]; // 2 × 7 dan 7 × 2
     return {
       target: n * k, tetap: 0, kotak: rakit(r, n * k), pesan: ['kali', { n, k }], rumus: `${n} × ${k}`,
       bantu: ['kali', { n, k }], gambarBantu: { jenis: 'kali', n, k },
@@ -223,6 +229,24 @@ const PEMBUAT = {
       pesan: ['ikatan', { ...nilai, gambar: !!p.gambar, kosong: kosong[0] }], gambar: p.gambar ? { jenis: 'ikatan', a, b: t - a } : null,
       bantu: ['ikatan', { ...nilai, kosong: kosong[0], semua: kosong.length > 1 }],
     };
+  },
+  // Hitung gambar, lalu sajikan sebanyak itu.
+  sebanyak(r, p) {
+    const n = r.int(p.min, p.maks);
+    return { target: n, tetap: 0, kotak: kotakPas(r, p, n), pesan: ['sebanyak', { n }], rumus: String(n), gambar: { jenis: 'hitung', n }, bantu: ['hitungSatu', { butuh: n }] };
+  },
+  // Lebih banyak atau lebih sedikit dari pesanan teman.
+  beda(r, p) {
+    const target = r.int(p.min, p.maks), b = r.int(...p.b), tambah = target - b < 1 || target + b > p.maks ? target - b >= 1 : !!r.int(0, 1);
+    const a = tambah ? target - b : target + b;
+    return {
+      target, tetap: 0, kotak: kotakPas(r, p, target), pesan: ['beda', { a, b, tambah }], rumus: `${a} ${tambah ? '+' : '−'} ${b}`,
+      gambar: a <= 10 ? { jenis: 'hitung', n: a } : null, bantu: [tambah ? 'tambah' : 'kurang', { a, b }],
+    };
+  },
+  ganda(r, p) {
+    const k = r.int(p.min, p.maks);
+    return { target: 2 * k, tetap: 0, kotak: rakit(r, 2 * k), pesan: ['ganda', { k }], rumus: `${k} + ${k}`, gambar: { jenis: 'tambah', a: k, b: k }, bantu: ['tambah', { a: k, b: k }] };
   },
   tukarTambah: (r, p) => tukar(r, p, '+'),
   tukarKurang: (r, p) => tukar(r, p, '-'),
@@ -275,10 +299,11 @@ export function buatSoal(idLevel, seed, cabai = 0) {
   const r = acakan(seed);
   const p = r.pilih(sumber.buat);
   const s = PEMBUAT[p.g](r, p);
+  const jajan = r.int(0, 4), pembeli = r.int(0, 5);
+  s.pesan[1].v = r.int(0, 11); // memilih kalimat di teks.js
   return {
     ...DASAR, ...s,
-    level: idLevel, seed, cabai,
-    jajan: r.int(0, 4), pembeli: r.int(0, 5),
+    level: idLevel, seed, cabai, jajan, pembeli,
     // rupa isi kotak: titik (benda), dua (gambar + angka), angka
     rupa: sumber.rupa || 'dua',
     papan: !s.cara && s.target <= 20 && jumlah(s.kotak.map((k) => k.n)) + s.tetap <= 40 && level.bab <= 3,
@@ -422,27 +447,44 @@ export function ritme({ cabai, runtun, tempo }, salah, ms) {
   return baru.runtun < 3 ? baru : { ...baru, cabai: Math.min(3, cabai + 1), runtun: 0 };
 }
 
+/* ---------- Pencegah soal kembar, dipakai semua mode ---------- */
+
+// Memilih yang paling berbeda dari `lama` (urut dari yang terlama): angka soal dulu, lalu jawaban, lalu cerita.
+// Kalau stok soalnya habis, yang dipilih soal yang paling lama tidak muncul.
+export function pilihSegar(buat, sidik, lama, dekat = lama.slice(-5)) {
+  const angka = lama.map((x) => x.angka);
+  let terbaik = null, nilai = Infinity;
+  for (let i = 0; i < 60 && nilai; i++) {
+    const x = buat(), k = sidik(x), di = angka.lastIndexOf(k.angka);
+    const n = (di < 0 ? 0 : 1000 + di) + 100 * dekat.some((y) => y.jawab === k.jawab) + 5 * dekat.filter((y) => y.cerita === k.cerita).length + 2 * (lama.at(-1)?.kunci === k.kunci);
+    if (n < nilai) [terbaik, nilai] = [x, n];
+  }
+  lama.push(sidik(terbaik));
+  if (lama.length > 40) lama.shift();
+  return terbaik;
+}
+
+export function sidikSoal(s) {
+  const [jenis, { v, tokoh, ...p }] = s.pesan, kunci = jenis + (p.jenis || '');
+  return { angka: JSON.stringify([kunci, p, s.tetap, s.bond, s.timbang, s.mesin]), jawab: JSON.stringify(s.isian && s.cara === 'ikatan' ? s.isian.map((x) => x.n) : s.tetap ? s.target - s.tetap : s.target), kunci, cerita: kunci + (v % 3 || 0) };
+}
+// Seed yang soalnya segar untuk satu level (c = cabai).
+export const seedSegar = (lv, lama, seedBaru, c = 0) => pilihSegar(() => seedBaru(), (seed) => sidikSoal(buatSoal(lv, seed, c)), lama);
+const deret = (seed) => () => (seed = (seed + 7919) >>> 0);
+
 // Tes lompat: soal dari paruh akhir bab, boleh salah sekali.
-export const susunLompat = (bab, seed) => [4, 5, 6, 7, 8, 8].map((n, i) => ({ lv: `${bab}-${n}`, seed: (seed + i * 7919) >>> 0 }));
+export function susunLompat(bab, seedAwal) {
+  const lama = [], seed = deret(seedAwal);
+  return [4, 5, 6, 7, 8, 8].map((n) => ({ lv: `${bab}-${n}`, seed: seedSegar(`${bab}-${n}`, lama, seed) }));
+}
 export const BATAS_LOMPAT = 1;
 
 export const bintangLevel = (salah) => (salah <= 1 ? 3 : salah <= 4 ? 2 : 1);
 
 // Satu level = 6 seed baru. Soal yang dulu salah diselipkan di urutan ketiga.
-export function susunLevel(idLevel, ulangan, seedAwal) {
-  const bab = cariLevel(idLevel).bab;
-  const urutan = [];
-  const pernah = new Set();
-  let seed = seedAwal >>> 0;
-  for (let coba = 0; urutan.length < SOAL_PER_LEVEL; coba++) {
-    seed = (seed + 7919) >>> 0;
-    const s = buatSoal(idLevel, seed);
-    const sidik = JSON.stringify([s.pesan, s.tetap]);
-    if (pernah.has(sidik) && coba < 60) continue;
-    pernah.add(sidik);
-    urutan.push({ lv: idLevel, seed });
-  }
-  const lama = ulangan.find((u) => cariLevel(u.lv)?.bab <= bab);
-  if (lama) urutan[2] = { ...lama, ulang: true };
-  return urutan;
+export function susunLevel(idLevel, ulangan, seedAwal, lama = []) {
+  const bab = cariLevel(idLevel).bab, seed = deret(seedAwal);
+  const ulang = ulangan.find((u) => cariLevel(u.lv)?.bab <= bab);
+  if (ulang) lama.push(sidikSoal(buatSoal(ulang.lv, ulang.seed, ulang.c)));
+  return Array.from({ length: SOAL_PER_LEVEL }, (_, i) => (ulang && i === 2 ? { ...ulang, ulang: true } : { lv: idLevel, seed: seedSegar(idLevel, lama, seed) }));
 }

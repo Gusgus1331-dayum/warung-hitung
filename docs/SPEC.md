@@ -108,3 +108,11 @@ Dibuat dari kode di `suara.js`, tanpa file audio. Lima nada berjarak sama, mirip
 ### Simpanan
 Masih format versi 1. Bidang baru, semuanya boleh tidak ada: `musik`, dan di profil `remaja` (`{"negatif-1": 3}`) serta `jalur` (`{"3": {"tk": 2, "rekor": 2}}`). `kelas` 4 = SMP.
 Level remaja yang belum selesai tidak disimpan, karena hanya lima soal.
+
+## Variasi soal (2.1)
+
+- `pilihSegar(buat, sidik, lama)` di `aturan.js` dipakai semua mode. Urutan syaratnya: angka soal belum keluar di 40 soal terakhir, jawabannya beda dari 5 soal terakhir, lalu cerita dan jenisnya berganti. Kalau stok habis, soal yang paling lama tidak muncul dipakai lagi.
+- Riwayat per level hanya di memori (`RIWAYAT` di `main.js` dan `lembar.js`), tidak ikut simpanan.
+- `pesan[1].v` memilih kalimat (`ragam` di `teks.js`, daftar berindeks `[v]` di `teks-remaja.js`). Angka soal tidak bergantung pada `v`.
+- Tes menjaga stok: tiap level SMP minimal 100 soal, 20 sesi beruntun tanpa soal atau jawaban kembar. Tiap level anak 6 soal berbeda.
+- Jenis soal SMP baru = satu fungsi di `BUAT` (`remaja.js`), satu kalimat di `SOAL` (`teks-remaja.js`), satu rumus pembanding di `HITUNG` (`tes/remaja.test.js`).

@@ -92,7 +92,7 @@ body:has(.hal-remaja, .hal-topik, .hal-lembar) { background: var(--malam); }
 @media (max-height: 760px) and (orientation: portrait), (max-height: 480px) {
   .papan-angka { grid-template-columns: repeat(6, 1fr); gap: 6px; } .papan-angka i { display: none; } .papan-angka [data-i="hapus"] { order: 1; } .papan-angka :is([data-i="6"], [data-i="7"], [data-i="8"], [data-i="9"], [data-i="0"]) { order: 2; } .papan-angka [data-i="-"] { order: 3; }
   .alat { gap: 5px; } .spanduk { gap: 2px; padding-block: 8px 2px; } .isian { gap: 6px 10px; font-size: 18px; margin-bottom: 6px; } .isian span { gap: 8px; } .isian button { min-width: 64px; height: 48px; }
-  #alat-gambar > svg { max-height: 122px; } #alat-gambar > .grafik { max-height: 260px; } .jenis-garis > .grafik { max-height: 170px !important; } #alat-gambar > .roda { max-height: 190px; } #alat-gambar > .jalur { max-height: none; }
+  #alat-gambar > svg { max-height: 104px; } #alat-gambar > .grafik { max-height: 250px; } .jenis-garis > .grafik { max-height: 170px !important; } #alat-gambar > .roda { max-height: 190px; } #alat-gambar > .jalur { max-height: none; }
   .neraca > div { min-height: 56px; } .persamaan { font-size: 26px; } .neraca + p { margin-top: 18px; } .langkah { gap: 7px; } .langkah .tombol { min-height: 48px; min-width: 80px; font-size: 20px; padding-inline: 8px; } .gelas { width: 14px; } .gelas-x { gap: 2px; } .ajakan { min-height: 0; }
 }
 @media (orientation: landscape) and (max-height: 480px) {

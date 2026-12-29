@@ -5,6 +5,19 @@ Mainkan versi terbaru: <https://gusgus1331-dayum.github.io/warung-hitung/>
 Semua perubahan penting Warung Hitung dicatat di sini. Nomor versi mengikuti [Semantic Versioning](https://semver.org/lang/id/):
 angka pertama untuk perubahan besar, kedua untuk fitur baru, ketiga untuk perbaikan.
 
+## [2.1.0] - 2026-12-29
+
+Progres dari versi sebelumnya tetap terbaca.
+
+### Ditambahkan
+- Angkringan: puluhan jenis soal baru, misalnya mencari angka awal, berapa persen, untung, skala peta, tebak angka rahasia, geser dan cermin titik, sudut segi empat, luas dan keliling segitiga, pecahan senilai, median, dan rata-rata gabungan.
+- Warung: pesanan hitung gambar, lebih banyak atau lebih sedikit dari teman, dan pesanan kembar.
+- Tiap jenis pesanan dan soal cerita punya beberapa kalimat.
+
+### Diperbaiki
+- Soal yang sama tidak lagi muncul dua kali dalam satu level. Main lagi mendahulukan soal yang belum keluar, dan jawaban yang sama dihindari kalau bisa.
+- Level "Pecah kotak" dulu hanya punya 5 soal, jadi selalu ada yang berulang.
+
 ## [2.0.0] - 2026-12-29
 
 Progres dari versi 1.0 dan 1.1 tetap terbaca.

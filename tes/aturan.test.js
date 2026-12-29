@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { LEVEL, JUMLAH_BAB, levelBab, HIASAN, JENIUS } from '../js/level.js';
 import { buatJenius } from '../js/jenius.js';
-import { buatSoal, langkah, jalankan, keadaanAwal, pas, ritme, ritmeBaru, susunLompat, pilihanPecah, susunLevel, bintangLevel, SOAL_PER_LEVEL } from '../js/aturan.js';
+import { buatSoal, langkah, jalankan, keadaanAwal, pas, ritme, ritmeBaru, susunLompat, sidikSoal, pilihanPecah, susunLevel, bintangLevel, SOAL_PER_LEVEL } from '../js/aturan.js';
 import { NAMA_LEVEL, PESAN, BANTU, JAJAN, HIASAN_NAMA } from '../js/teks.js';
 import { rapikan, baca, tulis, dataBaru, profilBaru, saldo, levelTerbuka, babTamat } from '../js/simpan.js';
 import { VERSI } from '../js/versi.js';
@@ -22,7 +22,7 @@ function jawabanBebas([jenis, p]) {
     gabung: () => p.a + p.b, bagian: () => p.t - p.a, lebih: () => p.a + p.b, selisih: () => p.t - p.a,
     kali: () => p.n * p.k, bagi: () => p.t / p.n, duaTambah: () => p.a + (p.a + p.d), duaSisa: () => p.n * p.k - p.c,
   };
-  return { mau: () => p.n, tambah: () => p.a + p.b, kurang: () => p.a - p.b, ambil: () => p.a - p.b, kelompok: () => p.n * p.k, kali: () => p.n * p.k, bagi: () => p.t / p.n, cerita: () => c[p.jenis](), ikatan: () => p.a + p.b, dua: () => [p.a, p.b] }[jenis]?.();
+  return { sebanyak: () => p.n, beda: () => (p.tambah ? p.a + p.b : p.a - p.b), ganda: () => p.k * 2, mau: () => p.n, tambah: () => p.a + p.b, kurang: () => p.a - p.b, ambil: () => p.a - p.b, kelompok: () => p.n * p.k, kali: () => p.n * p.k, bagi: () => p.t / p.n, cerita: () => c[p.jenis](), ikatan: () => p.a + p.b, dua: () => [p.a, p.b] }[jenis]?.();
 }
 
 function periksa(s, info) {
@@ -60,6 +60,16 @@ for (const g of JENIUS) {
     }
   });
 }
+
+test('soal warung tidak kembar dalam satu level, dan main lagi memakai soal lain selama stoknya ada', () => {
+  for (const l of LEVEL) for (let i = 1; i <= 60; i++) {
+    const lama = [], sesi = [1, 2].map((n) => susunLevel(l.id, [], i * n * 104729, lama).map((u) => sidikSoal(buatSoal(u.lv, u.seed)).angka));
+    assert.equal(new Set(sesi[0]).size, SOAL_PER_LEVEL, l.id);
+    const stok = new Set(Array.from({ length: 1500 }, (_, k) => sidikSoal(buatSoal(l.id, k * 7919)).angka)).size;
+    if (i === 1 && stok >= 40) assert.equal(new Set(sesi.flat()).size, SOAL_PER_LEVEL * 2, l.id + ' sesi kedua');
+  }
+  for (let b = 1; b <= 7; b++) for (let i = 1; i <= 100; i++) assert.equal(new Set(susunLompat(b, i * 104729).map((u) => sidikSoal(buatSoal(u.lv, u.seed)).angka)).size, SOAL_PER_LEVEL);
+});
 
 test('ikatan bilangan: bagian boleh tertukar, jumlah tidak', () => {
   const s = { cara: 'ikatan', nilai: { a: 5, b: 3, t: 8 }, isian: [{ tempat: 'a', n: 5 }, { tempat: 'b', n: 3 }, { tempat: 't', n: 8 }] };

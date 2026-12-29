@@ -108,7 +108,7 @@ svg { display: block; }
 .jejer { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; padding: 2px 16px 10px; }
 .jejer span { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 132px; }
 .jejer span:only-child { max-width: 290px; }
-.jejer .jajan { width: 22px; } .jejer .lain { filter: saturate(.55) brightness(1.12); }
+.jejer .jajan { width: 22px; } .jejer.hitung .jajan { width: 32px; } .jejer .lain { filter: saturate(.55) brightness(1.12); }
 .jejer .wadah { background: #fff; border-radius: 24px; padding: 6px 8px; min-width: 52px; max-width: 74px; } .jejer .wadah .jajan { width: 18px; }
 
 .bar { background: #fff; margin: 0 16px 12px; border-radius: 16px; padding: 12px 14px 10px; display: grid; gap: 8px; }
@@ -197,6 +197,7 @@ dialog:modal { overscroll-behavior: contain; }
   .kotak { width: 84px; height: 84px; }
 }
 @media (max-height: 700px) {
+  .jejer { padding-bottom: 5px; gap: 6px; } .jejer.kelompok span { min-height: 48px; }
   .pembeli { width: 84px; height: 94px; } .balon { margin-bottom: 10px; }
 }
 

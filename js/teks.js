@@ -18,7 +18,7 @@ export const BAB = [
 export const NAMA_LEVEL = {
   '1-1': 'Satu sampai tiga', '1-2': 'Sampai lima', '1-3': 'Empat sampai tujuh', '1-4': 'Sampai sepuluh',
   '1-5': 'Cari kotaknya', '1-6': 'Tambah lagi', '1-7': 'Baca angkanya', '1-8': 'Campuran',
-  '2-1': 'Pasangan 5', '2-2': 'Pasangan 6 sampai 9', '2-3': 'Pasangan 10', '2-4': 'Pasangan 10 pakai angka',
+  '2-1': 'Pasangan 3 sampai 5', '2-2': 'Pasangan 6 sampai 9', '2-3': 'Pasangan 10', '2-4': 'Pasangan 10 pakai angka',
   '2-5': 'Gabung kotak', '2-6': 'Pecah kotak', '2-7': 'Pilih, lalu pecah', '2-8': 'Pasangan 10 di kepala',
   '3-1': 'Sepuluh dan sisanya', '3-2': 'Tambah sampai 10', '3-3': 'Ambil dari piring', '3-4': 'Tambah lewat 10',
   '3-5': 'Tambah lewat 10 pakai angka', '3-6': 'Ambil lewat 10', '3-7': 'Kurang lewat 10', '3-8': 'Campuran sampai 20',
@@ -32,25 +32,31 @@ export const NAMA_LEVEL = {
   '7-5': 'Tukar dua kali', '7-6': 'Buka kotak', '7-7': 'Kurang sampai 1.000', '7-8': 'Campuran tanpa gambar',
 };
 
+// Beberapa kalimat untuk soal yang sama. v datang dari seed soal.
+const ragam = (v = 0, ...kalimat) => kalimat[v % kalimat.length];
+
 const CERITA = {
-  gabung: (p, j, x) => `${x} membuat ${p.a} ${j} pagi hari dan ${p.b} ${j} sore hari. Berapa ${j} semuanya?`,
-  bagian: (p, j, x) => `${x} punya ${p.t} ${j}. ${p.a} sudah dibungkus. Berapa yang belum dibungkus?`,
-  lebih: (p, j, x, y) => `${x} punya ${p.a} ${j}. ${y} punya ${p.b} lebih banyak dari ${x}. Berapa ${j} punya ${y}?`,
-  selisih: (p, j, x, y) => `${x} punya ${p.a} ${j}. ${y} punya ${p.t}. Berapa lebih banyak punya ${y}?`,
-  kali: (p, j, x) => `${x} menyiapkan ${p.n} piring. Tiap piring berisi ${p.k} ${j}. Berapa ${j} semuanya?`,
-  bagi: (p, j, x) => `${x} membagi rata ${p.t} ${j} ke ${p.n} piring. Berapa ${j} di tiap piring?`,
-  duaTambah: (p, j, x) => `Pagi, ${x} menjual ${p.a} ${j}. Sore, terjual ${p.d} lebih banyak dari pagi. Berapa yang terjual seharian?`,
-  duaSisa: (p, j, x) => `${x} punya ${p.n} kotak. Tiap kotak berisi ${p.k} ${j}. Terjual ${p.c}. Berapa sisanya?`,
+  gabung: (p, j, x) => ragam(p.v, `${x} membuat ${p.a} ${j} pagi hari dan ${p.b} ${j} sore hari. Berapa ${j} semuanya?`, `Di meja ada ${p.a} ${j}. ${x} menaruh ${p.b} lagi. Berapa ${j} di meja sekarang?`, `${x} menjual ${p.a} ${j} kemarin dan ${p.b} hari ini. Berapa ${j} yang terjual?`),
+  bagian: (p, j, x) => ragam(p.v, `${x} punya ${p.t} ${j}. ${p.a} sudah dibungkus. Berapa yang belum dibungkus?`, `${x} membawa ${p.t} ${j}. ${p.a} dibagikan ke teman. Berapa sisanya?`, `Ada ${p.t} ${j}. ${p.a} di piring, yang lain di kotak. Berapa yang di kotak?`),
+  lebih: (p, j, x, y) => ragam(p.v, `${x} punya ${p.a} ${j}. ${y} punya ${p.b} lebih banyak dari ${x}. Berapa ${j} punya ${y}?`, `${x} menjual ${p.a} ${j}. ${y} menjual ${p.b} lebih banyak dari ${x}. Berapa ${j} yang dijual ${y}?`, `${x} memesan ${p.a} ${j}. Pesanan ${y} lebih banyak ${p.b}. Berapa pesanan ${y}?`),
+  selisih: (p, j, x, y) => ragam(p.v, `${x} punya ${p.a} ${j}. ${y} punya ${p.t} ${j}. Punya ${y} lebih banyak berapa?`, `${x} baru membuat ${p.a} ${j}. ${y} sudah membuat ${p.t}. ${x} harus membuat berapa lagi supaya sama banyak?`, `${y} menjual ${p.t} ${j}, ${x} menjual ${p.a}. Berapa selisihnya?`),
+  kali: (p, j, x) => ragam(p.v, `${x} menyiapkan ${p.n} piring. Tiap piring berisi ${p.k} ${j}. Berapa ${j} semuanya?`, `${p.n} teman ${x} datang. Tiap teman membawa ${p.k} ${j}. Berapa ${j} yang dibawa?`, `Selama ${p.n} hari, ${x} membuat ${p.k} ${j} tiap hari. Berapa ${j} semuanya?`),
+  bagi: (p, j, x) => ragam(p.v, `${x} membagi rata ${p.t} ${j} ke ${p.n} piring. Berapa ${j} di tiap piring?`, `${p.t} ${j} dibagi rata untuk ${p.n} teman ${x}. Tiap teman dapat berapa?`, `${x} menata ${p.t} ${j} jadi ${p.n} baris sama banyak. Berapa ${j} di tiap baris?`),
+  duaTambah: (p, j, x) => ragam(p.v, `Pagi, ${x} menjual ${p.a} ${j}. Sore, ${p.d} lebih banyak dari pagi. Berapa yang terjual seharian?`, `Pagi, ${x} membuat ${p.a} ${j}. Sore, ${x} membuat ${p.d} lebih banyak dari pagi. Berapa semuanya?`, `Pagi datang ${p.a} pembeli. Sore datang ${p.d} lebih banyak dari pagi. Berapa pembeli seharian?`),
+  duaSisa: (p, j, x) => ragam(p.v, `${x} punya ${p.n} kotak. Tiap kotak berisi ${p.k} ${j}. Terjual ${p.c} ${j}. Berapa ${j} yang tersisa?`, `${x} mengisi ${p.n} piring, masing-masing ${p.k} ${j}. ${p.c} sudah dimakan. Berapa yang masih ada?`, `Ada ${p.n} bungkus, tiap bungkus isi ${p.k} ${j}. ${x} memberikan ${p.c} ${j} ke tetangga. Berapa sisanya?`),
 };
 
 export const PESAN = {
-  mau: (p, j) => `Aku mau ${p.n} ${j}!`,
-  tambah: (p, j) => `Aku mau ${p.a} + ${p.b} ${j}!`,
-  kurang: (p, j) => `Aku mau ${p.a} − ${p.b} ${j}!`,
-  ambil: (p, j) => `Ada ${p.a} ${j}. Tolong ambil ${p.b}!`,
-  kelompok: (p, j) => `Aku mau ${p.n} kotak, tiap kotak isi ${p.k} ${j}!`,
-  kali: (p, j) => `${p.n} piring, tiap piring isi ${p.k} ${j}. Berapa semuanya?`,
-  bagi: (p, j) => `${p.t} ${j} dibagi rata ke ${p.n} piring. Satu piring isi berapa?`,
+  mau: (p, j) => ragam(p.v, `Aku mau ${p.n} ${j}!`, `Tolong siapkan ${p.n} ${j}!`, `Boleh minta ${p.n} ${j}?`, `Bungkus ${p.n} ${j}, ya!`),
+  sebanyak: (p, j) => ragam(p.v, `Aku mau ${j} sebanyak di gambar!`, `Hitung gambarnya, lalu siapkan sebanyak itu!`, `Samakan banyaknya dengan gambar, ya!`),
+  beda: (p, j) => ragam(p.v, `Temanku pesan ${p.a} ${j}. Aku mau ${p.b} lebih ${p.tambah ? 'banyak' : 'sedikit'}!`, `Kemarin aku beli ${p.a} ${j}. Hari ini ${p.b} lebih ${p.tambah ? 'banyak' : 'sedikit'}, ya!`),
+  ganda: (p, j) => ragam(p.v, `Kami kembar! Masing-masing mau ${p.k} ${j}.`, `Aku mau ${p.k} ${j}, adikku juga ${p.k}!`),
+  tambah: (p, j) => ragam(p.v, `Aku mau ${p.a} + ${p.b} ${j}!`, `Aku mau ${p.a} ${j}, lalu tambah ${p.b} lagi!`, `Kakakku mau ${p.a}, aku mau ${p.b}. Siapkan semuanya!`),
+  kurang: (p, j) => ragam(p.v, `Aku mau ${p.a} − ${p.b} ${j}!`, `Ada ${p.a} ${j}, sudah laku ${p.b}. Aku mau sisanya!`, `Tadi aku pesan ${p.a}. Kurangi ${p.b}, ya!`),
+  ambil: (p, j) => ragam(p.v, `Ada ${p.a} ${j} di piring. Keluarkan ${p.b}, ya!`, `Dari ${p.a} ${j}, keluarkan ${p.b}!`, `Di piring ada ${p.a} ${j}. Aku tidak jadi ${p.b}. Keluarkan, ya!`),
+  kelompok: (p, j) => ragam(p.v, `Aku mau ${p.n} kotak, tiap kotak isi ${p.k} ${j}!`, `Kami ${p.n} orang. Tiap orang satu kotak isi ${p.k}!`),
+  kali: (p, j) => ragam(p.v, `${p.n} piring, tiap piring isi ${p.k} ${j}. Berapa semuanya?`, `${p.n} anak, masing-masing minta ${p.k} ${j}. Berapa semuanya?`, `${p.n} kotak, tiap kotak isi ${p.k} ${j}. Berapa semuanya?`),
+  bagi: (p, j) => ragam(p.v, `${p.t} ${j} dibagi rata ke ${p.n} piring. Satu piring isi berapa?`, `${p.t} ${j} untuk ${p.n} anak, sama banyak. Satu anak dapat berapa?`, `${p.t} ${j} dimasukkan ke ${p.n} kotak, sama banyak. Satu kotak isi berapa?`),
   ikatan: (p, j, j2) => (p.gambar ? `Ada ${p.a} ${j} dan ${p.b} ${j2}. Isi bulatannya!` : 'Isi bulatan yang kosong!'),
   timbangan: () => 'Buat timbangannya seimbang!',
   dua: (p) => `Kami pesan bareng! Piring kiri ${p.a}, piring kanan ${p.b}.`,
@@ -62,7 +68,7 @@ export const BANTU = {
   hitungSatu: (p) => `Hitung pelan-pelan. Butuh ${p.butuh}.`,
   pasangan: (p) => `${p.t} itu ${p.a} dan ${p.b}.`,
   butuhLagi: (p) => `Butuh ${p.butuh} lagi supaya jadi ${p.t}. Pecah kotaknya!`,
-  rakit: (p) => (p.n > 10 && p.n % 10 ? `${p.n} itu ${p.n - (p.n % 10)} dan ${p.n % 10}.` : `Kumpulkan sampai ${p.n}.`),
+  rakit: (p) => (p.n > 100 && p.n % 100 ? `${p.n} itu ${[p.n - (p.n % 100), (p.n % 100) - (p.n % 10), p.n % 10].filter(Boolean).join(' dan ')}.` : p.n > 10 && p.n % 10 ? `${p.n} itu ${p.n - (p.n % 10)} dan ${p.n % 10}.` : `Kumpulkan sampai ${p.n}.`),
   tambah: (p) => {
     const puluh = p.b - (p.b % 10);
     return puluh && p.b % 10 ? `${p.a} + ${puluh} = ${p.a + puluh}, lalu tambah ${p.b % 10}.` : `Mulai dari ${p.a}, lalu tambah ${p.b}.`;
@@ -87,7 +93,7 @@ const URUTAN = { a: (p) => `${p.t} − ${p.b} = ${p.a}`, b: (p) => `${p.t} − $
 Object.assign(BANTU, {
   ikatan: (p) => (p.semua ? `Hitung tiap kelompok, lalu gabungkan semuanya: ${p.a} + ${p.b}.` : `Coba hitung: ${URUTAN[p.kosong](p).split(' = ')[0]}.`),
   tukarTambah: (p) => (p.k ? `${p.x} + ${p.y} = ${p.x + p.y}. Kemas 10, sisanya ${p.x + p.y - 10}.` : 'Tambahkan tiap kolom, mulai dari satuan.'),
-  tukarKurang: (p) => (p.k ? `${p.x} tidak cukup diambil ${p.y}. Buka 1 dari kolom kirinya jadi 10: ${p.x + 10} − ${p.y}.` : 'Kurangi tiap kolom, mulai dari satuan.'),
+  tukarKurang: (p) => (p.kosong ? `${p.x} tidak cukup diambil ${p.y}, dan kolom Kotak kosong. Buka 1 Peti dulu, lalu buka 1 Kotak jadi 10: ${p.x + 10} − ${p.y}.` : p.k ? `${p.x} tidak cukup diambil ${p.y}. Buka 1 dari kolom kirinya jadi 10: ${p.x + 10} − ${p.y}.` : 'Kurangi tiap kolom, mulai dari satuan.'),
   timbangan: (p) => `Kanan: ${p.b} ${p.jenis} ${p.c} = ${p.t}. Kiri sudah ${p.a}, jadi butuh ${p.butuh} lagi.`,
   dua: (p) => `Piring kiri: ${p.bagian} = ${p.a}.${p.pecah ? ' Ada kotak yang perlu dipecah.' : ''}`,
   mesin: (p) => ({ '+': `Mesin ini selalu menambah ${p.n}.`, '−': `Mesin ini selalu mengurangi ${p.n}.`, '×': `Mesin ini mengalikan dengan ${p.k}.`, '×+': `Mesin ini mengalikan dengan ${p.k}, lalu menambah ${p.n}.` })[p.jenis],
@@ -138,7 +144,7 @@ export const T = {
   suaraTidakAda: 'Perangkat ini tidak punya suara Bahasa Indonesia, jadi soal tidak dibacakan. Efek suara tetap jalan.',
   tentang: (v) => `Versi ${v}`, privasi: 'Tanpa akun, iklan, atau pelacak.',
   // Isi daftar ini diganti tiap rilis. Muncul di menu utama dan halaman orang tua.
-  yangBaru: ['Angkringan: mode SMP dengan 8 topik, dikerjakan dengan digeser dan diketuk', 'Jalur hitung: isi kotak dari awal sampai garis akhir, ada di setiap bab dan di Angkringan', 'Musik yang makin ramai kalau jawabanmu benar', 'Tombol "Maksudnya apa?" untuk menjelaskan soal dengan bahasa sehari-hari', 'Menu utama baru'],
+  yangBaru: ['Soal SMP jauh lebih banyak: puluhan jenis soal baru di 8 topik', 'Soal dan jawaban tidak lagi berulang dalam satu level', 'Warung: pesanan baru seperti hitung gambar, lebih banyak atau lebih sedikit, dan pesanan kembar', 'Kalimat pesanan dan soal cerita lebih beragam'],
   yangBaruJudul: 'Yang baru',
   rusak: 'Simpanan lama rusak, jadi mulai dari awal. Kalau punya file cadangan, pulihkan lewat halaman Orang tua.',
   diblokir: 'Browser ini tidak mengizinkan simpanan. Game tetap jalan, tapi progres hilang kalau ditutup.',

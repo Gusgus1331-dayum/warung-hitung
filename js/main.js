@@ -1,5 +1,5 @@
 import { LEVEL, HIASAN, BAB_AWAL, JENIUS, TOPIK_ID, levelBab } from './level.js';
-import { buatSoal, susunLevel, susunLompat, BATAS_LOMPAT, langkah, jalankan, keadaanAwal, pas, belumDisentuh, isiDi, bisaTukar, tukarKolom, ritme, ritmeBaru, pindah, pecahkan, pilihanPecah, isiPiring, jumlah, bintangLevel, cariLevel, SOAL_PER_LEVEL } from './aturan.js';
+import { buatSoal, pilihSegar, sidikSoal, seedSegar, susunLevel, susunLompat, BATAS_LOMPAT, langkah, jalankan, keadaanAwal, pas, belumDisentuh, isiDi, bisaTukar, tukarKolom, ritme, ritmeBaru, pindah, pecahkan, pilihanPecah, isiPiring, jumlah, bintangLevel, cariLevel, SOAL_PER_LEVEL } from './aturan.js';
 import { buatJenius } from './jenius.js';
 import { baca, tulis, rapikan, profilBaru, saldo, totalBintang, babTamat, levelTerbuka } from './simpan.js';
 import { T, BAB, NAMA_LEVEL, PESAN, BANTU, JAJAN, HEWAN, KELAS, TOKOH, WAKTU, HIASAN_NAMA, KOLOM, JENIUS_NAMA, ucapan } from './teks.js';
@@ -219,9 +219,13 @@ const HALAMAN = {
 
 /* ---------- Layar main ---------- */
 
+// Soal yang baru keluar, supaya main lagi pun tidak ketemu soal yang sama. Hilang saat halaman ditutup.
+const RIWAYAT = {};
+const riwayat = (id) => (RIWAYAT[`${data.aktif}/${id}`] ??= []);
+
 function mulaiLevel(id) {
   const p = profil();
-  const l = p.lanjut?.id === id ? p.lanjut : { id, urutan: susunLevel(id, p.salah, seedBaru()), ke: 0, salah: 0 };
+  const l = p.lanjut?.id === id ? p.lanjut : { id, urutan: susunLevel(id, p.salah, seedBaru(), riwayat(id)), ke: 0, salah: 0 };
   buka('main');
   main = { jenis: 'level', id, bab: cariLevel(id).bab, urutan: [...l.urutan], ke: l.ke, salah: l.salah, cabaiDapat: 0, dipandu: new Set() };
   soalBaru();
@@ -243,7 +247,7 @@ function mulaiJenius(permainan) {
 function pasangCabai() {
   const p = profil(), u = main.urutan[main.ke];
   const c = p.ritme[main.bab]?.cabai || 0;
-  if (c && !u.c && !u.ulang && (main.ke > 0 || p.bintang[main.id])) main.urutan[main.ke] = { ...u, c };
+  if (c && !u.c && !u.ulang && (main.ke > 0 || p.bintang[main.id])) main.urutan[main.ke] = { ...u, c, seed: seedSegar(u.lv, riwayat(main.id), seedBaru, c) };
   p.lanjut = { id: main.id, urutan: main.urutan, ke: main.ke, salah: main.salah };
   simpan();
 }
@@ -282,13 +286,13 @@ function soalBaru() {
   let u;
   if (main.jenis === 'kilat') {
     const lv = levelBab(main.bab);
-    u = { lv: lv[Math.floor(Math.random() * lv.length)].id, seed: seedBaru() };
+    u = pilihSegar(() => ({ lv: lv[Math.floor(Math.random() * lv.length)].id, seed: seedBaru() }), (x) => sidikSoal(buatSoal(x.lv, x.seed)), riwayat('kilat' + main.bab));
   } else if (main.jenis !== 'jenius') {
     if (main.jenis === 'level') pasangCabai();
     u = main.urutan[main.ke];
   }
   main.asal = u;
-  main.soal = u ? buatSoal(u.lv, u.seed, u.c) : buatJenius(main.permainan, main.tk, seedBaru());
+  main.soal = u ? buatSoal(u.lv, u.seed, u.c) : pilihSegar(() => buatJenius(main.permainan, main.tk, seedBaru()), sidikSoal, riwayat(main.permainan));
   main.pandu = perluPandu();
   main.wajar = langkah(main.soal).length + 1;
   Object.assign(main, keadaanAwal(main.soal), { mulai: performance.now(), slot: 0, aktif: 1, mode: 'pindah', pilih: null, coba: 0, bantu: false, rasa: 'biasa', pesan: null, kunci: false, selesaiPeraga: false, anim: null });
@@ -299,7 +303,7 @@ function soalBaru() {
 }
 
 const teksPesan = () => PESAN[main.soal.pesan[0]](main.soal.pesan[1], JAJAN[main.soal.jajan], JAJAN[(main.soal.jajan + 1) % JAJAN.length]);
-const teksTarget = () => [main.soal.target].flat().join(' dan ');
+const teksTarget = () => (main.soal.cara === 'ikatan' && main.soal.isian.length === 1 ? main.soal.isian[0].n : [main.soal.target].flat().join(' dan '));
 
 const LEVEL_PECAH = LEVEL.filter((l) => l.buat.some((b) => b.g === 'belah' || b.g === 'ambil')).map((l) => l.id);
 // Tangan penunjuk muncul sekali untuk tiap cara main yang belum pernah dilewati anak ini.
@@ -365,6 +369,7 @@ function rak(s, kue) {
 
 function gambarBantu(g, kue) {
   if (!g) return '';
+  if (g.jenis === 'hitung') return `<div class="jejer hitung" role="img" aria-label="${g.n}"><span>${kue.repeat(g.n)}</span></div>`;
   if (g.jenis === 'ikatan') return `<div class="jejer kelompok" role="img" aria-label="${g.a} dan ${g.b}"><span>${kue.repeat(g.a)}</span><span>${jajan((main.soal.jajan + 1) % JAJAN.length).repeat(g.b)}</span></div>`;
   if (g.jenis === 'tambah') return `<div class="jejer" aria-hidden="true"><span>${kue.repeat(g.a)}</span><b>+</b><span class="lain">${kue.repeat(g.b)}</span></div>`;
   if (g.jenis === 'kali') return `<div class="jejer" aria-hidden="true">${Array(g.n).fill(`<span class="wadah">${g.k > 5 ? `<b>${g.k}</b>` : kue.repeat(g.k)}</span>`).join('')}</div>`;
@@ -675,7 +680,7 @@ const AKSI = {
   },
   lanjutPeraga() {
     if (main.permainan || main.peragaKe > 1) return soalLanjut();
-    main.urutan[main.ke] = { ...main.asal, seed: seedBaru() };
+    main.urutan[main.ke] = { ...main.asal, seed: seedSegar(main.asal.lv, [...riwayat(main.id), sidikSoal(main.soal)], seedBaru, main.asal.c) };
     soalBaru();
   },
 
