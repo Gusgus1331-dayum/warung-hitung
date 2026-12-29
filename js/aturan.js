@@ -1,5 +1,5 @@
 // Aturan game murni: tanpa DOM, tanpa teks bahasa. Semua soal bisa dibuat ulang dari level + seed.
-import { LEVEL } from './level.js';
+import { LEVEL, EKSTRA } from './level.js';
 
 export const SOAL_PER_LEVEL = 6;
 
@@ -43,6 +43,12 @@ export function rakit(r, n) {
     return r.kocok(lepas([...bagian, ...pengecoh(r, 4 - bagian.length, 1, 9, [...bagian, n])]));
   }
   const s = satuan(n);
+  if (n > 100) {
+    const ratus = Math.floor(n / 100), sisa = n - ratus * 100 - s;
+    const p = ratus > 1 ? r.int(1, ratus - 1) : 0;
+    const besar = p ? [p * 100, (ratus - p) * 100] : [100];
+    return r.kocok(lepas([...besar, ...(sisa ? [sisa] : []), ...(s ? [s] : []), ...pengecoh(r, 1, 1, 9, [sisa / 10]).map((x) => x * 10), ...pengecoh(r, 1, 1, 9, [s])]));
+  }
   const puluh = (n - s) / 10;
   const p = puluh > 2 ? r.int(1, puluh - 1) : 0;
   const besar = p ? [p * 10, (puluh - p) * 10] : Array(puluh).fill(10);
@@ -65,6 +71,35 @@ function pasanganAngka(r, p, operasi) {
 }
 
 const bondPuluhan = (n) => (n > 10 && satuan(n) ? [n, n - satuan(n), satuan(n)] : null);
+
+const angka = (n) => [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10];
+
+// Tambah kurang bersusun: kolom peti (100), kotak (10), satuan (1). p.tukar = berapa kali harus menukar.
+function tukar(r, p, operasi) {
+  for (let i = 0; i < 5000; i++) {
+    const a = r.int(...p.a), b = r.int(...p.b);
+    const target = operasi === '+' ? a + b : a - b;
+    if (target < (p.min ?? 1) || target > (p.maks ?? 999)) continue;
+    const A = angka(a), B = angka(b);
+    let simpan = 0, kali = 0;
+    for (const k of [2, 1, 0]) {
+      simpan = operasi === '+' ? +(A[k] + B[k] + simpan >= 10) : +(A[k] - simpan < B[k]);
+      kali += simpan;
+    }
+    if (kali !== p.tukar) continue;
+    const hasil = angka(target);
+    const mulai = hasil.findIndex((x) => x > 0);
+    const isian = hasil.map((n, tempat) => ({ tempat, n })).slice(mulai).reverse();
+    const k = [2, 1].find((x) => (operasi === '+' ? A[x] + B[x] >= 10 : A[x] < B[x]));
+    return {
+      cara: 'tukar', operasi, target, tetap: 0, kotak: [], blok: !p.polos, lebar: a > 99 || b > 99 || target > 99 ? 3 : 2,
+      kol: operasi === '+' ? A.map((x, j) => x + B[j]) : A, ambilKol: operasi === '+' ? [0, 0, 0] : B, isian, ubin: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+      pesan: [operasi === '+' ? 'tambah' : 'kurang', { a, b }], rumus: `${a} ${operasi === '+' ? '+' : '−'} ${b}`,
+      bantu: [operasi === '+' ? 'tukarTambah' : 'tukarKurang', { k: k ?? 0, x: A[k ?? 2], y: B[k ?? 2] }],
+    };
+  }
+  throw new Error('Syarat level mustahil: ' + JSON.stringify(p));
+}
 
 const PEMBUAT = {
   satuan(r, p) {
@@ -175,6 +210,22 @@ const PEMBUAT = {
       gambar: p.gambar ? { jenis: 'bagi', t: n * k, n } : null, bantu: ['bagi', { t: n * k, n }],
     };
   },
+  ikatan(r, p) {
+    const t = r.int(p.min, p.maks);
+    const a = r.int(Math.max(1, t - 9), Math.min(9, t - 1));
+    const nilai = { a, b: t - a, t };
+    const kosong = p.gambar ? ['a', 'b', 't'] : [r.pilih(['a', 'b', 't'])];
+    const isian = kosong.map((tempat) => ({ tempat, n: nilai[tempat] }));
+    const perlu = [...new Set(isian.map((x) => x.n))];
+    return {
+      cara: 'ikatan', target: t, tetap: 0, kotak: [], nilai, isian,
+      ubin: [...perlu, ...pengecoh(r, 5 - perlu.length, 1, Math.max(6, p.maks), perlu)].sort((x, y) => x - y),
+      pesan: ['ikatan', { ...nilai, gambar: !!p.gambar, kosong: kosong[0] }], gambar: p.gambar ? { jenis: 'ikatan', a, b: t - a } : null,
+      bantu: ['ikatan', { ...nilai, kosong: kosong[0], semua: kosong.length > 1 }],
+    };
+  },
+  tukarTambah: (r, p) => tukar(r, p, '+'),
+  tukarKurang: (r, p) => tukar(r, p, '-'),
   cerita(r, p) {
     const m = p.maks;
     const tokoh = r.kocok([0, 1, 2, 3, 4, 5]).slice(0, 2);
@@ -190,11 +241,11 @@ const PEMBUAT = {
       case 'lebih': return buat(a + b, 'lebih', { a, b }, { baris: [{ siapa: tokoh[0], bagian: [seg(a)] }, { siapa: tokoh[1], bagian: [seg(a), seg(b)], akhir: '?' }] }, 'ceritaTambah');
       case 'selisih': return buat(b, 'selisih', { a, t: a + b }, { baris: [{ siapa: tokoh[0], bagian: [seg(a)] }, { siapa: tokoh[1], bagian: [seg(a), seg(b, true)], akhir: a + b }] }, 'ceritaKurang');
       case 'kali': {
-        const n = r.int(2, 5), k = r.int(2, 10);
+        const n = r.int(2, p.n || 5), k = r.int(2, 10);
         return buat(n * k, 'kali', { n, k }, { baris: [{ bagian: Array(n).fill(seg(k)) }], total: '?' }, 'kali');
       }
       case 'bagi': {
-        const n = r.int(2, 5), k = r.int(2, 10);
+        const n = r.int(2, p.n || 5), k = r.int(2, 10);
         return buat(k, 'bagi', { n, t: n * k }, { baris: [{ bagian: Array(n).fill(seg(k, true)) }], total: n * k }, 'bagi');
       }
       case 'duaTambah': {
@@ -202,7 +253,7 @@ const PEMBUAT = {
         return buat(2 * x + d, 'duaTambah', { a: x, d }, { baris: [{ waktu: 0, bagian: [seg(x)] }, { waktu: 1, bagian: [seg(x), seg(d)] }], total: '?' }, 'duaTambah');
       }
       case 'duaSisa': {
-        const n = r.int(2, 5), k = r.int(4, 10), c = r.int(2, n * k - 2);
+        const n = r.int(2, p.n || 5), k = r.int(4, 10), c = r.int(2, n * k - 2);
         return buat(n * k - c, 'duaSisa', { n, k, c }, { baris: [{ bagian: Array(n).fill(seg(k)) }, { bagian: [{ n: c, terjual: true }, seg(n * k - c, true)] }] }, 'duaSisa');
       }
     }
@@ -213,20 +264,25 @@ export function cariLevel(id) {
   return LEVEL.find((l) => l.id === id);
 }
 
-export function buatSoal(idLevel, seed) {
+export const DASAR = {
+  cara: 'kotak', pecah: false, ambil: false, gambar: null, gambarBantu: null, bond: null, bar: null, rumus: '', kol: null, isian: null, ubin: null, papan: false, hitung: false, rupa: 'angka',
+};
+
+export function buatSoal(idLevel, seed, cabai = 0) {
   const level = cariLevel(idLevel);
+  const anak = +idLevel.split('-')[1] + cabai * 2;
+  const sumber = anak > 8 ? { buat: EKSTRA[level.bab][anak - 9], rupa: 'angka', hitung: false } : cariLevel(`${level.bab}-${anak}`);
   const r = acakan(seed);
-  const p = r.pilih(level.buat);
+  const p = r.pilih(sumber.buat);
   const s = PEMBUAT[p.g](r, p);
   return {
-    pecah: false, ambil: false, gambar: null, gambarBantu: null, bond: null, bar: null, rumus: '',
-    ...s,
-    level: idLevel, seed,
+    ...DASAR, ...s,
+    level: idLevel, seed, cabai,
     jajan: r.int(0, 4), pembeli: r.int(0, 5),
     // rupa isi kotak: titik (benda), dua (gambar + angka), angka
-    rupa: p.rupa || level.rupa || 'dua',
-    papan: s.target <= 20 && jumlah(s.kotak.map((k) => k.n)) + s.tetap <= 40 && level.bab <= 3,
-    hitung: p.hitung ?? level.hitung ?? true,
+    rupa: sumber.rupa || 'dua',
+    papan: !s.cara && s.target <= 20 && jumlah(s.kotak.map((k) => k.n)) + s.tetap <= 40 && level.bab <= 3,
+    hitung: sumber.hitung ?? true,
   };
 }
 
@@ -245,8 +301,7 @@ export function pilihanPecah(n) {
 
 export const pecahkan = (kotak, i, [a, b]) => kotak.flatMap((k, j) => (j === i ? [{ n: a, on: k.on }, { n: b, on: k.on }] : [k]));
 
-// Cari langkah dari keadaan sekarang sampai pas. Dipakai untuk tangan penunjuk, peragaan, dan tes.
-export function langkah(soal, kotakAwal = soal.kotak) {
+function langkahKotak(soal, kotakAwal) {
   let kotak = kotakAwal;
   const hasil = [];
   const butuh = soal.target - soal.tetap;
@@ -280,6 +335,96 @@ export function langkah(soal, kotakAwal = soal.kotak) {
   }
   return null;
 }
+
+/* ---------- Empat cara menjawab: kotak, dua, ikatan, tukar ---------- */
+
+export const keadaanAwal = (s) => ({ kotak: s.kotak, isian: s.isian ? s.isian.map(() => null) : [], kol: s.kol });
+export const isiDi = (kotak, ke) => jumlah(kotak.filter((k) => k.on === ke).map((k) => k.n));
+
+export function pas(s, k) {
+  if (s.cara === 'kotak') return isiPiring(s.tetap, k.kotak) === s.target;
+  if (s.cara === 'dua') return s.target.every((t, i) => isiDi(k.kotak, i + 1) === t);
+  if (s.cara === 'tukar') return s.isian.every((x, i) => k.isian[i] === x.n);
+  const v = { ...s.nilai };
+  s.isian.forEach((x, i) => (v[x.tempat] = k.isian[i]));
+  // Bagian boleh tertukar tempat: 5 dan 3 sama benarnya dengan 3 dan 5.
+  return v.t === s.nilai.t && v.a + v.b === v.t && [v.a, v.b].includes(s.nilai.a);
+}
+
+export const belumDisentuh = (s, k) => (s.isian ? k.isian.some((x) => x === null) : s.cara === 'dua' ? k.kotak.every((x) => !x.on) : k.kotak.every((x) => x.on === s.ambil));
+
+// Kolom tukar. Tambah: 10 di kolom i dikemas jadi 1 di kirinya. Kurang: 1 di kolom i dibuka jadi 10 di kanannya.
+// Kalau kolom kotak kosong dan satuan kurang (401 − 108), peti dibuka dulu.
+const kurangDiKanan = (s, kol, i) => kol[i + 1] < s.ambilKol[i + 1] || (i === 0 && kol[1] === 0 && kol[2] < s.ambilKol[2]);
+export const bisaTukar = (s, kol, i) => s.blok && (s.operasi === '+' ? i > 0 && kol[i] >= 10 : i < 2 && kol[i] > 0 && kurangDiKanan(s, kol, i));
+export const tukarKolom = (s, kol, i) => kol.map((x, j) => (s.operasi === '+' ? x - (j === i ? 10 : 0) + (j === i - 1 ? 1 : 0) : x - (j === i ? 1 : 0) + (j === i + 1 ? 10 : 0)));
+
+export function jalankan(s, k, l) {
+  switch (l.aksi) {
+    case 'pindah': return { ...k, kotak: pindah(k.kotak, l.i) };
+    case 'taruh': return { ...k, kotak: k.kotak.map((x, j) => (j === l.i ? { ...x, on: l.ke } : x)) };
+    case 'pecah': return { ...k, kotak: pecahkan(k.kotak, l.i, l.bagi) };
+    case 'isi': return { ...k, isian: k.isian.map((x, j) => (j === l.i ? l.n : x)) };
+    case 'tukar': return { ...k, kol: tukarKolom(s, k.kol, l.i) };
+  }
+}
+
+function langkahDua(s, kotak) {
+  const cari = (kt) => {
+    const tuju = [];
+    const coba = (i, a, b) => {
+      if (a < 0 || b < 0) return false;
+      if (i === kt.length) return a === 0 && b === 0;
+      for (const ke of [kt[i].on, 0, 1, 2]) {
+        tuju[i] = ke;
+        if (coba(i + 1, a - (ke === 1 ? kt[i].n : 0), b - (ke === 2 ? kt[i].n : 0))) return true;
+      }
+      return false;
+    };
+    return coba(0, ...s.target) ? tuju.flatMap((ke, i) => (ke !== kt[i].on ? [{ aksi: 'taruh', i, ke }] : [])) : null;
+  };
+  const langsung = cari(kotak);
+  if (langsung || !s.pecah) return langsung;
+  for (let i = 0; i < kotak.length; i++) for (const bagi of pilihanPecah(kotak[i].n)) {
+    const l = cari(pecahkan(kotak, i, bagi));
+    if (l) return [{ aksi: 'pecah', i, bagi }, ...l];
+  }
+  return null;
+}
+
+function langkahIsian(s, k) {
+  const hasil = [];
+  if (s.cara === 'tukar' && s.blok) {
+    let kol = k.kol;
+    for (let n = 0; n < 9; n++) {
+      const i = [2, 1, 0].find((x) => bisaTukar(s, kol, x));
+      if (i === undefined) break;
+      hasil.push({ aksi: 'tukar', i });
+      kol = tukarKolom(s, kol, i);
+    }
+  }
+  s.isian.forEach((x, i) => k.isian[i] !== x.n && hasil.push({ aksi: 'isi', i, n: x.n }));
+  return hasil;
+}
+
+// Langkah dari keadaan sekarang sampai pas. Dipakai tangan penunjuk, peragaan, dan tes.
+export const langkah = (s, k = keadaanAwal(s)) => (s.cara === 'kotak' ? langkahKotak(s, k.kotak) : s.cara === 'dua' ? langkahDua(s, k.kotak) : langkahIsian(s, k));
+
+/* ---------- Tingkat cabai ---------- */
+
+export const ritmeBaru = { cabai: 0, runtun: 0, tempo: 0 };
+// ms = waktu per langkah. "Cepat" dibandingkan dengan kebiasaan anak itu sendiri.
+// shortcut: 2500, 4000, dan 1.25 masih tebakan, ubah setelah dicoba ke anak asli.
+export function ritme({ cabai, runtun, tempo }, salah, ms) {
+  if (salah) return { cabai: Math.max(0, cabai - (salah > 1 ? 1 : 0)), runtun: 0, tempo };
+  const cepat = ms <= Math.max(2500, (tempo || 4000) * 1.25);
+  const baru = { cabai, runtun: cepat ? runtun + 1 : 0, tempo: Math.round(tempo ? tempo * 0.8 + ms * 0.2 : ms) };
+  return baru.runtun < 3 ? baru : { ...baru, cabai: Math.min(3, cabai + 1), runtun: 0 };
+}
+
+// Tes lompat: soal dari paruh akhir bab, boleh salah sekali.
+export const susunLompat = (bab, seed) => [4, 5, 6, 7, 8, 8].map((n, i) => ({ lv: `${bab}-${n}`, seed: (seed + i * 7919) >>> 0 }));
+export const BATAS_LOMPAT = 1;
 
 export const bintangLevel = (salah) => (salah <= 1 ? 3 : salah <= 4 ? 2 : 1);
 

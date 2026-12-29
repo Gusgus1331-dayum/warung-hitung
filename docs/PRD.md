@@ -38,3 +38,18 @@ Web statis tanpa server dan tanpa library, bisa offline setelah dibuka sekali. S
 - Progres aman setelah dimuat ulang, dan game tetap jalan kalau simpanannya rusak.
 - Jalan offline, di layar 360px, dengan sentuhan dan keyboard.
 - Target ukuran dan kecepatan tercapai.
+
+---
+
+# Versi 1.1 "Dapur Jenius"
+
+Disetujui 29 Desember 2026. Fokus: mode anak yang lebih menantang, terutama untuk anak yang cepat paham.
+
+- **Kesulitan naik sendiri:** tiga soal beruntun benar di percobaan pertama dan cepat = naik satu cabai, maksimal 3. Salah dua kali = turun satu. "Cepat" dibandingkan dengan kecepatan anak itu sendiri, tanpa timer di layar.
+- **Tes lompat:** lolos 6 soal sulit, satu bab dianggap selesai.
+- **Dapur Jenius:** Timbangan, Dua pembeli, Mesin kue. Semua memakai pecah dan gabung kotak, tanpa batas tingkat.
+- **Ikatan bilangan** di bab 2 dan 3, dan **bab 7 Tukar 10** sampai 1.000. Idenya dari contoh lembar kerja yang diberikan pemilik. Hanya cara belajarnya yang dipakai, gambarnya buatan sendiri.
+- **Layar:** tegak di HP, dua kolom di laptop.
+- **Simpanan dan keamanan:** lanjut di tengah level, halaman orang tua dikunci soal hitungan, hanya kode sendiri yang boleh jalan, tombol kembali HP mundur satu layar.
+
+**Berikutnya:** 1.2 uang dan kembalian, jam, bentuk dan pola, membandingkan, pecahan, kali 6–9. 1.3 ukuran, grafik, keliling dan luas, mode cerita keliling Nusantara. Setelah itu remaja, dewasa, olimpiade. Lomba dengan peringkat butuh server.

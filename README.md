@@ -24,7 +24,7 @@ Butuh Python 3. Server file statis lain juga bisa. Membuka `index.html` dengan k
 npm test
 ```
 
-Butuh Node.js 22 atau lebih baru. Tes membuat 1.000 soal untuk setiap level dan memastikan semuanya benar serta bisa diselesaikan.
+Butuh Node.js 22 atau lebih baru. Tes membuat 1.900 soal untuk setiap level, ditambah 10.800 soal Dapur Jenius, dan memastikan semuanya benar serta bisa diselesaikan.
 
 ## Merilis versi baru
 
@@ -39,7 +39,8 @@ Nomor versi wajib naik setiap ada perubahan file game. Kalau tidak, pemain lama 
 | Tempat | Isi |
 |---|---|
 | `js/aturan.js` | Pembuat soal dan aturan main |
-| `js/level.js` | Data 48 level dan harga hiasan |
+| `js/jenius.js` | Pembuat soal Dapur Jenius |
+| `js/level.js` | Data 56 level, soal cabai, dan harga hiasan |
 | `js/teks.js` | Semua teks |
 | `js/simpan.js` | Format dan pemeriksaan simpanan |
 | `js/main.js` | Layar dan tombol |
@@ -47,4 +48,4 @@ Nomor versi wajib naik setiap ada perubahan file game. Kalau tidak, pemain lama 
 
 ## Data dan lisensi
 
-Tanpa akun, iklan, atau pelacak. Progres hanya disimpan di browser. Font Baloo 2 berlisensi SIL OFL 1.1 (`aset/LISENSI-FONT-Baloo2.txt`). Gambar dan efek suara dibuat dari kode di repo ini.
+Tanpa akun, iklan, atau pelacak. Progres hanya disimpan di browser, jadi orang yang paham bisa mengubah progresnya sendiri di perangkatnya. Itu tidak memengaruhi pemain lain. Font Baloo 2 berlisensi SIL OFL 1.1 (`aset/LISENSI-FONT-Baloo2.txt`). Gambar dan efek suara dibuat dari kode di repo ini.

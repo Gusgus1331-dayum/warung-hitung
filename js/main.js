@@ -1,8 +1,9 @@
-import { LEVEL, HIASAN, JUMLAH_BAB, BAB_AWAL, levelBab } from './level.js';
-import { buatSoal, susunLevel, langkah, pindah, pecahkan, pilihanPecah, isiPiring, jumlah, bintangLevel, cariLevel, SOAL_PER_LEVEL } from './aturan.js';
+import { LEVEL, HIASAN, BAB_AWAL, JENIUS, levelBab } from './level.js';
+import { buatSoal, susunLevel, susunLompat, BATAS_LOMPAT, langkah, jalankan, keadaanAwal, pas, belumDisentuh, isiDi, bisaTukar, tukarKolom, ritme, ritmeBaru, pindah, pecahkan, pilihanPecah, isiPiring, jumlah, bintangLevel, cariLevel, SOAL_PER_LEVEL } from './aturan.js';
+import { buatJenius } from './jenius.js';
 import { baca, tulis, rapikan, profilBaru, saldo, totalBintang, babTamat, levelTerbuka } from './simpan.js';
-import { T, BAB, NAMA_LEVEL, PESAN, BANTU, JAJAN, HEWAN, KELAS, TOKOH, WAKTU, HIASAN_NAMA, ucapan } from './teks.js';
-import { hewan, jajan, ikon, bel, bintang, tangan, hiasanKecil, warung } from './gambar.js';
+import { T, BAB, NAMA_LEVEL, PESAN, BANTU, JAJAN, HEWAN, KELAS, TOKOH, WAKTU, HIASAN_NAMA, KOLOM, JENIUS_NAMA, ucapan } from './teks.js';
+import { hewan, jajan, ikon, bel, bintang, tangan, hiasanKecil, warung, blok, cabai } from './gambar.js';
 import { aturSuara, bunyi, bacakan, adaPembaca, diam } from './suara.js';
 import { VERSI } from './versi.js';
 
@@ -48,8 +49,17 @@ function kabar(teks, tombol) {
   k.append(x);
 }
 
-function tanya(judul, isi, ya, aksi) {
+// Kunci ringan supaya anak kecil tidak menghapus progres tanpa sengaja. Bukan pengaman rahasia.
+function gerbang() {
+  const a = 12 + Math.floor(Math.random() * 7), b = 6 + Math.floor(Math.random() * 4);
+  tanya(T.gerbang, T.gerbangIsi(a, b), T.gerbangBuka, () => (+$('#tanya-isian').value === a * b ? buka('ortu') : kabar(T.gerbangSalah)), true);
+}
+
+function tanya(judul, isi, ya, aksi, isian = false) {
   const d = $('#tanya');
+  $('#tanya-isian').hidden = !isian;
+  $('#tanya-isian').value = '';
+  $('#tanya-ya').className = isian ? 'tombol utama' : 'tombol bahaya';
   $('#tanya-judul').textContent = judul;
   $('#tanya-isi').textContent = isi;
   $('#tanya-ya').textContent = ya;
@@ -57,12 +67,14 @@ function tanya(judul, isi, ya, aksi) {
   d.returnValue = '';
   d.onclose = () => d.returnValue === 'ya' && aksi();
   d.showModal();
+  if (isian) $('#tanya-isian').focus();
 }
 
 /* ---------- Kerangka layar ---------- */
 
 const tombolSuara = () => `<button class="bulat" id="suara" data-a="suara" aria-label="${data.suara ? T.suaraNyala : T.suaraMati}">${ikon(data.suara ? 'suara' : 'bisu')}</button>`;
 const kepala = (judul, balik) => `<header class="kepala"><button class="bulat" id="balik" data-a="${balik}" aria-label="${T.kembali}">${ikon('kembali')}</button><h1>${judul}</h1>${tombolSuara()}</header>`;
+const tombolBalik = (aksi, i) => `<button class="bulat pojok" id="balik" data-a="${aksi}" data-i="${i}" aria-label="${T.kembali}">${ikon('kembali')}</button>`;
 const deretBintang = (n) => `<span class="deret" role="img" aria-label="${n} dari 3 bintang">${[1, 2, 3].map((i) => bintang(i <= n)).join('')}</span>`;
 
 function gambar() {
@@ -72,7 +84,18 @@ function gambar() {
   if (fokus) document.getElementById(fokus)?.focus({ preventScroll: true });
 }
 
+// Kedalaman layar menentukan jejak riwayat browser, supaya tombol kembali HP mundur satu layar.
+const DALAM = { pemain: 0, baru: 1, rumah: 1, bab: 2, hias: 2, ortu: 2, jenius: 2, main: 3, selesai: 3, kilatSelesai: 3, lompatSelesai: 3 };
+function mundur() {
+  if (!DALAM[hal.nama]) return history.back();
+  document.getElementById('balik')?.click();
+}
+addEventListener('popstate', () => ($('#tanya').open ? ($('#tanya').close(), history.pushState(null, '')) : mundur()));
+
 function buka(nama, isi = {}) {
+  try { for (let i = DALAM[hal.nama]; i < DALAM[nama]; i++) history.pushState(null, ''); } catch { /* riwayat dibatasi: tombol kembali di layar tetap jalan */ }
+  // Pemberitahuan biasa hilang saat pindah layar. Yang bertombol, atau yang tertahan selama main, tetap ada.
+  if (hal.nama !== 'main' && !$('#kabar .utama')) $('#kabar').innerHTML = '';
   sesi++;
   diam();
   if (nama !== 'main') main = null;
@@ -99,10 +122,11 @@ const HALAMAN = {
     return `<div class="pemandangan">${warung(p.hewan, p.hiasan, 'senang')}
         <div class="atas"><button class="bulat" data-a="kePemain" id="balik" aria-label="${T.ganti}">${ikon('kembali')}</button><span class="saldo">${bintang()}${totalBintang(p)}</span>${tombolSuara()}</div>
         <h1 class="sembunyi">${T.judul}</h1></div>
+      ${p.lanjut ? `<button class="tombol utama terusan" data-a="mainLevel" data-i="${p.lanjut.id}">${T.lanjutkan(NAMA_LEVEL[p.lanjut.id], p.lanjut.ke + 1)}</button>` : ''}
       <nav class="lapis" aria-label="Bab">${BAB.map((b, i) => {
         const n = levelBab(i + 1).reduce((a, l) => a + (p.bintang[l.id] || 0), 0);
         return `<button class="l${i + 1}" data-a="keBab" data-i="${i + 1}"><span class="nomor">${i + 1}</span><span class="nama"><b>${b.nama}</b><small>${b.isi}</small></span>${BAB_AWAL[p.kelas] === i + 1 && !n ? `<span class="sini">${T.mulaiSini}</span>` : `<span class="dapat">${bintang(n > 0)}${n}/24</span>`}</button>`;
-      }).join('')}</nav>
+      }).join('')}<button class="l8" data-a="keJenius"><span class="nomor">${ikon('kilat')}</span><span class="nama"><b>${T.jenius}</b><small>${T.jeniusIsi}</small></span></button></nav>
       <div class="baris bawah"><button class="tombol" data-a="keHias">${ikon('kuas')}${T.hias}</button><button class="tombol polos" data-a="keOrtu">${ikon('orang')}${T.ortu}</button></div>`;
   },
 
@@ -114,8 +138,17 @@ const HALAMAN = {
         const buka = levelTerbuka(p, l.id);
         return `<button data-a="mainLevel" data-i="${l.id}" ${buka ? '' : 'disabled'}><b>${i + 1}</b><span>${NAMA_LEVEL[l.id]}</span>${buka ? deretBintang(p.bintang[l.id] || 0) : ikon('gembok')}</button>`;
       }).join('')}</div>
+      ${tamat ? '' : `<button class="kilat lompat" data-a="mainLompat">${ikon('lompat')}<span><b>${T.lompat}</b><small>${T.lompatIsi}</small></span></button>`}
       <button class="kilat" data-a="mainKilat" ${tamat ? '' : 'disabled'}>${ikon(tamat ? 'kilat' : 'gembok')}<span><b>${T.kilat}</b><small>${tamat ? T.kilatIsi : T.kilatKunci}</small></span>${p.kilat[n] ? `<em>${T.rekor(p.kilat[n])}</em>` : ''}</button>`;
   },
+
+  jenius: () => `${kepala(T.jenius, 'keRumah')}<p class="sub">${T.jeniusIsi}</p><div class="dapur">${JENIUS.map((g) => {
+    const j = profil().jenius[g];
+    return `<button data-a="mainJenius" data-i="${g}"><span class="lambang">${LAMBANG[g]}</span><span class="nama"><b>${JENIUS_NAMA[g][0]}</b><small>${JENIUS_NAMA[g][1]}</small></span><em>${T.tingkat(j?.tk || 1)}${j ? `<small>${T.tertinggi(j.rekor)}</small>` : ''}</em></button>`;
+  }).join('')}</div>`,
+
+  lompatSelesai: () => `<div class="selesai">${tombolBalik('keBab', hal.bab)}<div class="sorak">${hewan(profil().hewan, hal.lolos ? 'senang' : 'biasa')}</div><h1>${hal.lolos ? T.lompatLolos : T.lompatGagal}</h1><p>${hal.lolos ? T.lompatLolosIsi : T.lompatGagalIsi}</p>
+      <div class="tumpukan"><button class="tombol utama" data-a="keBab" data-i="${hal.bab}">${T.keBab}</button></div></div>`,
 
   main: halamanMain,
 
@@ -123,14 +156,14 @@ const HALAMAN = {
     const p = profil();
     const i = LEVEL.findIndex((l) => l.id === hal.level);
     const berikut = LEVEL[i + 1];
-    return `<div class="selesai"><div class="sorak">${hewan(p.hewan, 'senang')}</div><h1>${T.selesai[hal.dapat % 3]}</h1>
-      <div class="besar">${deretBintang(hal.dapat)}</div><p>${NAMA_LEVEL[hal.level]}</p>
+    return `<div class="selesai">${tombolBalik('keBab', hal.level[0])}<div class="sorak">${hewan(p.hewan, 'senang')}</div><h1>${T.selesai[hal.dapat % 3]}</h1>
+      <div class="besar">${deretBintang(hal.dapat)}</div><p>${NAMA_LEVEL[hal.level]}</p>${hal.cabai ? `<p class="dapat-cabai">${cabai}${T.cabaiDapat(hal.cabai)}</p>` : ''}
       <div class="tumpukan">${berikut ? `<button class="tombol utama" data-a="mainLevel" data-i="${berikut.id}">${T.levelBerikut}</button>` : ''}
       <button class="tombol" data-a="keHias">${ikon('kuas')}${T.hias}</button>
       <div class="baris"><button class="tombol polos" data-a="mainLevel" data-i="${hal.level}">${T.mainLagi}</button><button class="tombol polos" data-a="keBab" data-i="${hal.level[0]}">${T.keBab}</button></div></div></div>`;
   },
 
-  kilatSelesai: () => `<div class="selesai"><div class="sorak">${hewan(profil().hewan, 'senang')}</div><h1>${hal.baru ? T.rekorBaru : T.kilatHabis}</h1>
+  kilatSelesai: () => `<div class="selesai">${tombolBalik('keBab', hal.bab)}<div class="sorak">${hewan(profil().hewan, 'senang')}</div><h1>${hal.baru ? T.rekorBaru : T.kilatHabis}</h1>
       <p class="skor">${hal.skor}</p><p>${T.kilatHasil(hal.skor)}</p><p>${T.rekor(profil().kilat[hal.bab] || 0)}</p>
       <div class="tumpukan"><button class="tombol utama" data-a="mainKilat">${T.mainLagi}</button><button class="tombol polos" data-a="keBab" data-i="${hal.bab}">${T.keBab}</button></div></div>`,
 
@@ -168,9 +201,31 @@ const HALAMAN = {
 
 function mulaiLevel(id) {
   const p = profil();
+  const l = p.lanjut?.id === id ? p.lanjut : { id, urutan: susunLevel(id, p.salah, seedBaru()), ke: 0, salah: 0 };
   buka('main');
-  main = { jenis: 'level', id, bab: cariLevel(id).bab, urutan: susunLevel(id, p.salah, seedBaru()), ke: 0, salah: 0, pandu: !!cariLevel(id).pandu && !p.bintang[id] };
+  main = { jenis: 'level', id, bab: cariLevel(id).bab, urutan: [...l.urutan], ke: l.ke, salah: l.salah, cabaiDapat: 0, dipandu: new Set() };
   soalBaru();
+}
+
+function mulaiLompat(bab) {
+  buka('main', { bab });
+  main = { jenis: 'lompat', bab, urutan: susunLompat(bab, seedBaru()), ke: 0, salah: 0 };
+  soalBaru();
+}
+
+function mulaiJenius(permainan) {
+  buka('main');
+  main = { jenis: 'jenius', permainan, tk: profil().jenius[permainan]?.tk || 1, runtun: 0, dipandu: new Set() };
+  soalBaru();
+}
+
+// Soal cabai menyusul kemampuan anak. Soal pertama di level baru dan soal ulangan tetap apa adanya.
+function pasangCabai() {
+  const p = profil(), u = main.urutan[main.ke];
+  const c = p.ritme[main.bab]?.cabai || 0;
+  if (c && !u.c && !u.ulang && (main.ke > 0 || p.bintang[main.id])) main.urutan[main.ke] = { ...u, c };
+  p.lanjut = { id: main.id, urutan: main.urutan, ke: main.ke, salah: main.salah };
+  simpan();
 }
 
 function mulaiKilat(bab) {
@@ -208,24 +263,46 @@ function soalBaru() {
   if (main.jenis === 'kilat') {
     const lv = levelBab(main.bab);
     u = { lv: lv[Math.floor(Math.random() * lv.length)].id, seed: seedBaru() };
-  } else u = main.urutan[main.ke];
+  } else if (main.jenis !== 'jenius') {
+    if (main.jenis === 'level') pasangCabai();
+    u = main.urutan[main.ke];
+  }
   main.asal = u;
-  main.soal = buatSoal(u.lv, u.seed);
-  Object.assign(main, { kotak: main.soal.kotak, mode: 'pindah', pilih: null, coba: 0, bantu: false, rasa: 'biasa', pesan: null, kunci: false, selesaiPeraga: false, anim: null });
+  main.soal = u ? buatSoal(u.lv, u.seed, u.c) : buatJenius(main.permainan, main.tk, seedBaru());
+  main.pandu = perluPandu();
+  main.wajar = langkah(main.soal).length + 1;
+  Object.assign(main, keadaanAwal(main.soal), { mulai: performance.now(), slot: 0, aktif: 1, mode: 'pindah', pilih: null, coba: 0, bantu: false, rasa: 'biasa', pesan: null, kunci: false, selesaiPeraga: false, anim: null });
   gambar();
   const teks = teksPesan();
-  if (main.jenis === 'level') bacakan(ucapan(teks));
+  if (main.jenis === 'level' || main.jenis === 'jenius') bacakan(ucapan(teks));
   $('#siaran').textContent = teks;
 }
 
-const teksPesan = () => PESAN[main.soal.pesan[0]](main.soal.pesan[1], JAJAN[main.soal.jajan]);
+const teksPesan = () => PESAN[main.soal.pesan[0]](main.soal.pesan[1], JAJAN[main.soal.jajan], JAJAN[(main.soal.jajan + 1) % JAJAN.length]);
+const teksTarget = () => [main.soal.target].flat().join(' dan ');
+
+const LEVEL_PECAH = LEVEL.filter((l) => l.buat.some((b) => b.g === 'belah' || b.g === 'ambil')).map((l) => l.id);
+// Tangan penunjuk muncul sekali untuk tiap cara main yang belum pernah dilewati anak ini.
+function perluPandu() {
+  const p = profil(), s = main.soal;
+  if (!main.dipandu) return false;
+  const jenis = s.permainan || (s.pecah ? 'pecah' : s.cara + (s.operasi || ''));
+  if (main.dipandu.has(jenis)) return false;
+  main.dipandu.add(jenis);
+  if (main.jenis === 'jenius') return !p.jenius[main.permainan];
+  if (p.bintang[main.id]) return false;
+  return s.pecah ? !LEVEL_PECAH.some((id) => p.bintang[id]) : !!cariLevel(main.id).pandu || s.cara === 'ikatan';
+}
 
 // Langkah berikutnya yang ditunjuk tangan. Null kalau tidak perlu dipandu.
 function petunjuk() {
-  if (!main.pandu || main.ke > 0 || main.kunci || main.jenis !== 'level') return null;
-  const l = langkah(main.soal, main.kotak);
+  if (!main.pandu || main.kunci) return null;
+  const l = langkah(main.soal, main);
   if (!l) return 'ulang';
   if (!l.length) return 'sajikan';
+  if (l[0].aksi === 'tukar') return 'tukar-' + l[0].i;
+  if (l[0].aksi === 'isi') return main.slot === l[0].i ? 'ubin-' + main.soal.ubin.indexOf(l[0].n) : 'slot-' + l[0].i;
+  if (l[0].aksi === 'taruh') return main.mode === 'pecah' ? 'pecah' : main.kotak[l[0].i].on || main.aktif === l[0].ke ? 'kotak-' + l[0].i : 'piring-' + l[0].ke;
   if (l[0].aksi === 'pindah') return main.mode === 'pecah' ? 'pecah' : 'kotak-' + l[0].i;
   if (main.pilih !== null) return 'bagi-' + Math.max(0, pilihanPecah(main.kotak[main.pilih].n).findIndex((x) => x[0] === l[0].bagi[0]));
   return main.mode === 'pecah' ? 'kotak-' + l[0].i : 'pecah';
@@ -260,14 +337,15 @@ function rak(s, kue) {
     const n = main.kotak[main.pilih].n;
     return `<div class="rak pilih-pecah"><p>${T.pecahJadi(n)}</p><div class="pasangan">${pilihanPecah(n).map(([a, b], i) => `<button id="bagi-${i}" data-a="bagi" data-i="${i}" aria-label="${a} dan ${b}"><span>${a}</span><span>${b}</span></button>`).join('')}</div></div>`;
   }
-  const taruh = !s.papan || s.ambil; // kotak yang di piring sudah tampil sebagai tombol di piring
-  return `<div class="rak ${s.kotak.length > 6 ? 'padat' : (s.bar || main.bantu) && s.kotak.length > 4 ? 'sebaris' : ''} ${main.mode === 'pecah' ? 'mode-pecah' : ''}">${main.mode === 'pecah' ? `<p>${T.pecahMana}</p>` : ''}${main.kotak.map((k, i) => !k.on
+  const taruh = s.cara === 'dua' || !s.papan || s.ambil; // kotak yang di piring sudah tampil sebagai tombol di piring
+  return `<div class="rak ${s.kotak.length > 6 && s.cara === 'kotak' ? 'padat' : (s.bar || main.bantu) && s.kotak.length > 4 && s.kotak.length < 7 ? 'sebaris' : ''} ${main.mode === 'pecah' ? 'mode-pecah' : ''}">${main.mode === 'pecah' ? `<p>${T.pecahMana}</p>` : ''}${main.kotak.map((k, i) => !k.on
     ? tombolKotak(k, i, s, kue)
     : taruh ? '<span class="kotak lubang"></span>' : `<button class="kotak lubang" id="kotak-${i}" data-a="kotak" data-i="${i}" ${main.kunci || main.mode === 'pecah' ? 'disabled' : ''} aria-label="Kembalikan kotak isi ${k.n}">${ikon('ulang')}</button>`).join('')}</div>`;
 }
 
 function gambarBantu(g, kue) {
   if (!g) return '';
+  if (g.jenis === 'ikatan') return `<div class="jejer kelompok" role="img" aria-label="${g.a} dan ${g.b}"><span>${kue.repeat(g.a)}</span><span>${jajan((main.soal.jajan + 1) % JAJAN.length).repeat(g.b)}</span></div>`;
   if (g.jenis === 'tambah') return `<div class="jejer" aria-hidden="true"><span>${kue.repeat(g.a)}</span><b>+</b><span class="lain">${kue.repeat(g.b)}</span></div>`;
   if (g.jenis === 'kali') return `<div class="jejer" aria-hidden="true">${Array(g.n).fill(`<span class="wadah">${g.k > 5 ? `<b>${g.k}</b>` : kue.repeat(g.k)}</span>`).join('')}</div>`;
   return `<div class="jejer" aria-hidden="true"><span>${kue.repeat(g.t)}</span></div><div class="jejer" aria-hidden="true">${Array(g.n).fill('<span class="wadah"><b>?</b></span>').join('')}</div>`;
@@ -282,32 +360,74 @@ function balok(bar) {
 
 const bond = ([t, a, b]) => `<svg class="bond" viewBox="0 0 150 84" role="img" aria-label="${t} adalah ${a} dan ${b}"><path d="M75 24L36 60M75 24l39 36" stroke="#5b2f1d" stroke-width="4"/>${[[75, 22, t, '#f5b82e'], [34, 60, a, '#fff'], [116, 60, b, '#fff']].map(([x, y, n, w]) => `<circle cx="${x}" cy="${y}" r="21" fill="${w}"/><text x="${x}" y="${y + 7}">${n}</text>`).join('')}</svg>`;
 
+const LAMBANG = {
+  timbangan: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 8v32M14 42h20M6 16l36-4" stroke="#5b2f1d" stroke-width="4" stroke-linecap="round"/><path d="M0 28h14l-2 6H2zM34 24h14l-2 6H36z" fill="#c22f51"/><path d="M7 16v12M41 12v12" stroke="#5b2f1d" stroke-width="2"/></svg>',
+  dua: '<svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="13" cy="32" rx="12" ry="7" fill="#fff"/><ellipse cx="36" cy="32" rx="12" ry="7" fill="#fff"/><circle cx="13" cy="24" r="8" fill="#4f9e45"/><circle cx="36" cy="24" r="8" fill="#d63b5c"/></svg>',
+  mesin: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 4h20l-6 12h-8z" fill="#5b2f1d"/><rect x="4" y="16" width="36" height="26" rx="5" fill="#1c7fc4"/><circle cx="17" cy="28" r="7" fill="#fff"/><path d="M17 28l4-4" stroke="#c22f51" stroke-width="3" stroke-linecap="round"/><path d="M32 34h14v8H32z" fill="#0e4f7d"/></svg>',
+};
+
+function gambarTimbang(s) {
+  const { a, b, c, jenis, miring } = s.timbang;
+  const kiri = isiPiring(s.tetap, main.kotak), seimbang = kiri === s.target;
+  const m = !miring && !main.bantu && !seimbang ? 0 : Math.max(-7, Math.min(7, (s.target - kiri) * 0.9 || 0));
+  const isi = main.kotak.filter((k) => k.on).map((k) => k.n);
+  return `<div class="timbang" style="--m:${m}deg" role="img" aria-label="Kiri ${[a, ...isi].join(' + ')}, kanan ${b} ${jenis} ${c}"><div class="lengan"><span>${[a, ...(isi.length ? isi : ['?'])].join(' + ')}</span><span>${b} ${jenis} ${c}</span></div><i></i></div>`;
+}
+
+const gambarMesin = ({ contoh, masuk }) => `<div class="mesin"><table><tr><th>${T.masuk}</th><th></th><th>${T.keluar}</th></tr>${[...contoh, [masuk, '?']].map(([x, y], i) => `<tr class="${i === 2 ? 'soal' : ''}"><td>${x}</td>${i ? '' : `<td rowspan="3">${LAMBANG.mesin}</td>`}<td>${y}</td></tr>`).join('')}</table></div>`;
+
+const duaPiring = (s, kue) => `<div class="dua-piring">${[1, 2].map((ke) => {
+  const isi = isiDi(main.kotak, ke), aktif = main.aktif === ke;
+  return `<div class="piring ${aktif ? 'aktif' : ''}"><button class="judul-piring" id="piring-${ke}" data-a="piring" data-i="${ke}" aria-pressed="${aktif}">${jajan((s.jajan + ke - 1) % JAJAN.length)}<b>${s.target[ke - 1]}</b><span>${T.piringKe[ke - 1]}</span></button><div class="tumpuk-kotak">${main.kotak.map((k, i) => (k.on === ke ? tombolKotak(k, i, s, kue) : '')).join('')}</div>${s.tk < 5 || main.bantu ? `<output>${isi}</output>` : ''}</div>`;
+}).join('')}</div>`;
+
+const tombolSlot = (i, kelas = '') => `<button class="slot ${kelas} ${main.slot === i ? 'aktif' : ''}" id="slot-${i}" data-a="slot" data-i="${i}" ${main.kunci ? 'disabled' : ''} aria-label="Isian ${i + 1}: ${main.isian[i] ?? T.kosong}">${main.isian[i] ?? ''}</button>`;
+const rakUbin = (s) => `<div class="rak ubin n${s.ubin.length}">${s.ubin.map((n, i) => `<button class="kotak w${i % 2}" id="ubin-${i}" data-a="ubin" data-i="${i}" ${main.kunci ? 'disabled' : ''}><b>${n}</b></button>`).join('')}</div>`;
+
+function papanIkatan(s) {
+  const di = (t) => s.isian.findIndex((x) => x.tempat === t);
+  const bulat = (t) => (di(t) < 0 ? `<span class="slot diberi s-${t}">${s.nilai[t]}</span>` : tombolSlot(di(t), 's-' + t));
+  const kata = (t) => (di(t) < 0 ? s.nilai[t] : main.isian[di(t)] ?? '<i></i>');
+  return `<div class="ikatan"><svg viewBox="0 0 200 130" aria-hidden="true"><path d="M50 32l100 33M50 98l100-33" stroke="#5b2f1d" stroke-width="5"/></svg>${bulat('a')}${bulat('b')}${bulat('t')}</div><p class="kalimat">${kata('a')} + ${kata('b')} = ${kata('t')}</p>`;
+}
+
+function papanTukar(s) {
+  return `<div class="kolom-tukar k${s.lebar}">${[0, 1, 2].slice(3 - s.lebar).map((i) => {
+    const n = main.kol[i], ambil = s.ambilKol[i], bisa = bisaTukar(s, main.kol, i), di = s.isian.findIndex((x) => x.tempat === i);
+    // Tambah: yang bisa dikemas ditandai. Kurang: yang diambil dicoret.
+    return `<div class="kolom"><h2>${KOLOM[i]}</h2>${s.blok ? `<div class="blok" role="img" aria-label="${n}${ambil ? `, diambil ${ambil}` : ''}">${Array.from({ length: n }, (_, j) => `<span class="${s.operasi === '+' ? (n >= 10 && i && j < 10 ? 'kemas' : '') : j >= n - ambil ? 'coret' : ''}">${blok(i, s.jajan)}</span>`).join('')}</div>
+      ${bisa ? `<button class="tombol" id="tukar-${i}" data-a="tukar" data-i="${i}" ${main.kunci ? 'disabled' : ''}>${s.operasi === '+' ? T.kemas : T.buka}</button>` : `<p class="hitungan">${n}${s.operasi === '-' ? ` − ${ambil}` : ''}</p>`}` : ''}${di < 0 ? '' : tombolSlot(di)}</div>`;
+  }).join('')}</div>`;
+}
+
+const papanMain = (s, kue) => (s.cara === 'ikatan' ? `<div class="piring polosan">${papanIkatan(s)}</div>${rakUbin(s)}`
+  : s.cara === 'tukar' ? `<div class="piring polosan">${papanTukar(s)}</div>${rakUbin(s)}`
+  : (s.cara === 'dua' ? duaPiring(s, kue) : piring(s, kue)) + rak(s, kue));
+
 function halamanMain() {
   if (!main?.soal) return '';
   const s = main.soal, kue = jajan(s.jajan), kilat = main.jenis === 'kilat';
-  const pendek = !['kelompok', 'kali', 'bagi', 'cerita'].includes(s.pesan[0]);
-  const tunjuk = petunjuk();
+  const pendek = ['mau', 'tambah', 'kurang', 'ambil'].includes(s.pesan[0]);
   // Tangan penunjuk ditaruh lewat atribut supaya tombolnya tidak perlu tahu soal panduan.
   queueMicrotask(() => {
+    const tunjuk = main && petunjuk();
     const t = tunjuk && document.getElementById(tunjuk);
     if (t) { t.classList.add('ditunjuk'); t.insertAdjacentHTML('beforeend', tangan); }
   });
-  return `<header class="kepala"><button class="bulat" id="balik" data-a="keBab" data-i="${main.bab}" aria-label="${T.kembali}">${ikon('kembali')}</button>
-      ${kilat ? `<div class="jam" id="jam" style="--sisa:${main.sisa / 60000}"><b>${Math.ceil(main.sisa / 1000)}</b></div><b class="skor-kecil">${main.skor}</b>`
+  return `<header class="kepala"><button class="bulat" id="balik" data-a="${main.permainan ? 'keJenius' : 'keBab'}" data-i="${main.bab}" aria-label="${T.kembali}">${ikon('kembali')}</button>
+      ${main.permainan ? `<b class="tingkat">${T.tingkat(main.tk)}</b>` : kilat ? `<div class="jam" id="jam" style="--sisa:${main.sisa / 60000}"><b>${Math.ceil(main.sisa / 1000)}</b></div><b class="skor-kecil">${main.skor}</b>`
         : `<div class="urutan" role="img" aria-label="Pesanan ${main.ke + 1} dari ${SOAL_PER_LEVEL}">${Array.from({ length: SOAL_PER_LEVEL }, (_, i) => `<i class="${i < main.ke ? 'jadi' : i === main.ke ? 'kini' : ''}"></i>`).join('')}</div>`}${tombolSuara()}</header>
-    <section class="pesanan ${main.rasa} ${s.bar ? 'cerita' : ''}"><div class="pembeli">${hewan(s.pembeli, main.rasa)}</div>
-      <div class="balon">${main.pesan ? `<p class="kata">${main.pesan}</p>` : pendek && s.rumus ? `<p class="rumus">${s.rumus}${kue}</p>${s.ambil || s.pesan[0] !== 'mau' ? `<p class="kecil">${teksPesan()}</p>` : ''}` : `<p class="kata">${teksPesan()}</p>`}
+    <div class="kiri"><section class="pesanan ${main.rasa} ${s.bar ? 'cerita' : ''}"><div class="pembeli">${hewan(s.pembeli, main.rasa)}</div>
+      <div class="balon">${s.cabai ? `<span class="pedas" role="img" aria-label="${T.cabai(s.cabai)}">${cabai.repeat(s.cabai)}</span>` : ''}${main.pesan ? `<p class="kata">${main.pesan}</p>` : pendek && s.rumus ? `<p class="rumus ${s.rumus.length > 7 ? 'panjang' : ''}">${s.rumus}${kue}</p>${s.ambil || (s.pesan[0] !== 'mau' && s.cara !== 'tukar') ? `<p class="kecil">${teksPesan()}</p>` : ''}` : `<p class="kata">${teksPesan()}</p>`}
       <button class="baca" id="baca" data-a="baca" aria-label="${T.bacakan}">${ikon('baca')}</button></div></section>
-    ${s.bar ? balok(s.bar) : gambarBantu(s.gambar || (main.bantu ? s.gambarBantu : null), kue)}
-    ${main.bantu ? `<aside class="bantuan">${s.bond ? bond(s.bond) : ''}<p>${BANTU[s.bantu[0]](s.bantu[1])}</p></aside>` : ''}
-    <div class="meja">${piring(s, kue)}${rak(s, kue)}
+    ${s.timbang ? gambarTimbang(s) : s.mesin ? gambarMesin(s.mesin) : s.bar ? balok(s.bar) : gambarBantu(s.gambar || (main.bantu ? s.gambarBantu : null), kue)}
+    ${main.bantu ? `<aside class="bantuan">${s.bond ? bond(s.bond) : ''}<p>${BANTU[s.bantu[0]](s.bantu[1])}</p></aside>` : ''}</div>
+    <div class="meja cara-${s.cara}">${papanMain(s, kue)}
     <div class="aksi">${main.selesaiPeraga ? `<button class="tombol utama" id="lanjut" data-a="lanjutPeraga">${T.lanjut}</button>` : `
       ${main.mode === 'pecah' ? `<button class="tombol polos" id="pecah" data-a="batalPecah">${T.batal}</button>` : `${s.pecah ? `<button class="tombol" id="pecah" data-a="modePecah" ${main.kunci ? 'disabled' : ''}>${ikon('pecah')}${T.pecah}</button>` : ''}
       <button class="bulat" id="ulang" data-a="ulang" ${main.kunci ? 'disabled' : ''} aria-label="${T.ulang}">${ikon('ulang')}</button>
       ${kilat ? `<button class="tombol polos" data-a="lewati" id="lewati" ${main.kunci ? 'disabled' : ''}>${T.lewati}</button>` : `<button class="tombol utama sajikan" id="sajikan" data-a="sajikan" ${main.kunci ? 'disabled' : ''}>${bel}${T.sajikan}</button>`}`}`}</div></div>`;
 }
-
-const pas = () => isiPiring(main.soal.tetap, main.kotak) === main.soal.target;
 
 async function jawabBenar() {
   const milik = sesi;
@@ -323,71 +443,119 @@ async function jawabBenar() {
     if (sesi === milik) soalBaru();
     return;
   }
-  if (!main.peragaKe) catat(main.coba === 0);
+  if (main.permainan) {
+    main.runtun = main.coba ? 0 : main.runtun + 1;
+    if (main.runtun === 2) {
+      main.runtun = 0;
+      main.tk = Math.min(999, main.tk + 1);
+      main.pesan = T.naik;
+      gambar();
+    }
+    catatJenius();
+  } else if (!main.peragaKe) catat(main.coba === 0);
   await tunggu(1100);
   if (sesi === milik) soalLanjut();
 }
 
+function catatJenius() {
+  const j = profil().jenius;
+  j[main.permainan] = { tk: main.tk, rekor: Math.max(main.tk, j[main.permainan]?.rekor || 1) };
+  simpan();
+}
+
 function catat(benar) {
-  const p = profil(), { lv, seed } = main.asal;
+  if (main.jenis !== 'level') return;
+  const c0 = main.asal.c || 0;
+  if (!main.asal.ulang) {
+    const ms = Math.min(600000, (performance.now() - main.mulai) / main.wajar);
+    profil().ritme[main.bab] = ritme(profil().ritme[main.bab] || ritmeBaru, main.coba, ms);
+  }
+  if (benar && c0) main.cabaiDapat++;
+  const p = profil(), { lv, seed, c: pedas } = main.asal;
   const c = (p.catatan[main.bab] ??= { total: 0, benar: 0 });
   c.total++;
   if (benar) {
     c.benar++;
     p.salah = p.salah.filter((x) => x.lv !== lv || x.seed !== seed);
-  } else if (main.coba >= 2 && !p.salah.some((x) => x.lv === lv && x.seed === seed)) p.salah = [...p.salah, { lv, seed }].slice(-20);
+  } else if (main.coba >= 2 && !p.salah.some((x) => x.lv === lv && x.seed === seed)) p.salah = [...p.salah, { lv, seed, ...(pedas && { c: pedas }) }].slice(-20);
   simpan();
 }
 
 function soalLanjut() {
-  main.ke++;
   main.peragaKe = 0;
+  if (main.permainan) return soalBaru();
+  main.ke++;
   if (main.ke < SOAL_PER_LEVEL) return soalBaru();
+  if (main.jenis === 'lompat') return lompatHabis(true);
   const p = profil(), id = main.id, dapat = bintangLevel(main.salah);
   p.bintang[id] = Math.max(p.bintang[id] || 0, dapat);
+  p.lanjut = null;
   simpan();
   bunyi('menang');
-  buka('selesai', { level: id, dapat });
+  buka('selesai', { level: id, dapat, cabai: main.cabaiDapat });
+}
+
+function lompatHabis(lolos) {
+  const p = profil(), { bab } = main;
+  if (lolos) for (const l of levelBab(bab)) p.bintang[l.id] ||= 2;
+  if (lolos && p.lanjut?.id[0] === String(bab)) p.lanjut = null;
+  simpan();
+  bunyi(lolos ? 'menang' : 'salah');
+  buka('lompatSelesai', { bab, lolos });
+}
+
+// Kalimat koreksi sesuai cara menjawab.
+function koreksi(s) {
+  if (s.isian) return T.belumPas;
+  if (s.cara === 'dua') {
+    const i = s.target.findIndex((t, j) => isiDi(main.kotak, j + 1) !== t);
+    return `${T.piringKe[i]} ${isiDi(main.kotak, i + 1) > s.target[i] ? T.masihLebih : T.masihKurang}`;
+  }
+  return isiPiring(s.tetap, main.kotak) > s.target ? T.lebih : T.kurang;
 }
 
 async function jawabSalah() {
-  const s = main.soal, lebih = isiPiring(s.tetap, main.kotak) > s.target;
+  const s = main.soal, kata = koreksi(s);
   main.coba++;
-  main.salah++;
+  if (!main.asal?.c) main.salah++; // soal cabai tidak mengurangi bintang
+  if (main.jenis === 'lompat' && main.salah > BATAS_LOMPAT) return lompatHabis(false);
   main.rasa = 'bingung';
   main.pesan = null;
   bunyi('salah');
   if (main.coba >= 3) return peragakan();
   if (main.coba === 2) main.bantu = true;
   gambar();
-  const kata = lebih ? T.lebih : T.kurang;
   const p = document.createElement('p');
   p.className = 'kata koreksi';
   p.textContent = kata;
   $('.balon').prepend(p);
-  $('.piring').classList.add('goyang');
+  $('.meja > :first-child').classList.add('goyang');
   $('#siaran').textContent = kata;
   bacakan(ucapan(main.bantu ? kata + ' ' + BANTU[s.bantu[0]](s.bantu[1]) : kata));
 }
 
 async function peragakan() {
   const milik = sesi, s = main.soal;
-  if (!main.peragaKe) catat(false);
+  if (main.permainan) {
+    main.runtun = 0;
+    main.tk = Math.max(1, main.tk - 1);
+    catatJenius();
+  } else if (!main.peragaKe) catat(false);
   main.peragaKe = (main.peragaKe || 0) + 1;
-  Object.assign(main, { kunci: true, bantu: true, kotak: s.kotak, mode: 'pindah', pilih: null, pesan: T.peraga, rasa: 'biasa' });
+  Object.assign(main, keadaanAwal(s), { kunci: true, bantu: true, slot: -1, mode: 'pindah', pilih: null, pesan: T.peraga, rasa: 'biasa' });
   gambar();
   bacakan(T.peraga + ' ' + ucapan(BANTU[s.bantu[0]](s.bantu[1])));
   for (const l of langkah(s)) {
     await tunggu(1000);
     if (sesi !== milik) return;
-    main.kotak = l.aksi === 'pindah' ? pindah(main.kotak, l.i) : pecahkan(main.kotak, l.i, l.bagi);
+    Object.assign(main, jalankan(s, { kotak: main.kotak, isian: main.isian, kol: main.kol }, l));
     main.anim = l.i;
-    bunyi(l.aksi === 'pindah' ? 'taruh' : 'pecah');
+    bunyi(l.aksi === 'pecah' || l.aksi === 'tukar' ? 'pecah' : 'taruh');
     gambar();
   }
   await tunggu(700);
   if (sesi !== milik) return;
-  Object.assign(main, { selesaiPeraga: true, rasa: 'senang', anim: null, pesan: main.peragaKe > 1 ? T.peragaLanjut(s.target) : T.peragaSelesai(s.target) });
+  Object.assign(main, { selesaiPeraga: true, rasa: 'senang', anim: null, pesan: main.peragaKe > 1 ? T.peragaLanjut(teksTarget()) : T.peragaSelesai(teksTarget()) });
   gambar();
   $('#siaran').textContent = main.pesan;
   $('#lanjut').focus({ preventScroll: true });
@@ -411,7 +579,10 @@ const AKSI = {
   keRumah: () => buka('rumah'),
   keBab: (i) => buka('bab', { bab: +i }),
   keHias: () => buka('hias'),
-  keOrtu: () => buka('ortu'),
+  keOrtu: () => gerbang(),
+  keJenius: () => buka('jenius'),
+  mainJenius: (g) => mulaiJenius(g),
+  mainLompat: () => mulaiLompat(hal.bab),
   mainLevel: (id) => mulaiLevel(id),
   mainKilat: () => mulaiKilat(hal.bab),
   baca: () => bacakan(ucapan(teksPesan())),
@@ -424,26 +595,53 @@ const AKSI = {
       main.pilih = i;
       return gambar();
     }
-    main.kotak = pindah(main.kotak, i);
+    if (main.soal.cara === 'dua') main.kotak = main.kotak.map((k, j) => (j === i ? { ...k, on: k.on ? 0 : main.aktif } : k));
+    else main.kotak = pindah(main.kotak, i);
     main.anim = i;
     main.pesan = null;
     main.rasa = 'biasa';
     bunyi(main.kotak[i].on ? 'taruh' : 'angkat');
     gambar();
     main.anim = null;
-    $('#siaran').textContent = main.soal.hitung ? `Piring isi ${isiPiring(main.soal.tetap, main.kotak)}` : '';
-    if (main.jenis === 'kilat' && pas()) jawabBenar();
+    $('#siaran').textContent = main.soal.hitung && main.soal.cara === 'kotak' ? `Piring isi ${isiPiring(main.soal.tetap, main.kotak)}` : '';
+    if (main.jenis === 'kilat' && pas(main.soal, main)) jawabBenar();
+  },
+  piring(i) { if (!main.kunci) { main.aktif = +i; gambar(); } },
+  slot(i) { if (!main.kunci) { main.slot = +i; main.isian = main.isian.map((x, j) => (j === +i ? null : x)); gambar(); } },
+  ubin(i) {
+    if (main.kunci) return;
+    const kosong = (x) => x === null;
+    if (main.slot < 0) main.slot = main.isian.findIndex(kosong);
+    if (main.slot < 0) return;
+    main.isian = main.isian.map((x, j) => (j === main.slot ? main.soal.ubin[i] : x));
+    main.slot = main.isian.findIndex(kosong);
+    main.pesan = null;
+    main.rasa = 'biasa';
+    bunyi('taruh');
+    const penuh = main.slot < 0;
+    if (main.jenis === 'kilat' && penuh) {
+      if (pas(main.soal, main)) return jawabBenar();
+      bunyi('salah');
+      Object.assign(main, { isian: main.isian.map(() => null), slot: 0 });
+    }
+    gambar();
+  },
+  tukar(i) {
+    if (main.kunci || !bisaTukar(main.soal, main.kol, +i)) return;
+    main.kol = tukarKolom(main.soal, main.kol, +i);
+    bunyi('pecah');
+    gambar();
   },
   modePecah() { main.mode = 'pecah'; main.pilih = null; gambar(); },
   batalPecah() { main.pilih === null ? (main.mode = 'pindah') : (main.pilih = null); gambar(); },
   bagi: (i) => bagi(main.pilih, +i),
-  ulang() { if (main.kunci) return; Object.assign(main, { kotak: main.soal.kotak, mode: 'pindah', pilih: null }); bunyi('angkat'); gambar(); },
+  ulang() { if (main.kunci) return; Object.assign(main, keadaanAwal(main.soal), { mode: 'pindah', pilih: null, slot: 0 }); bunyi('angkat'); gambar(); },
   lewati: () => !main.kunci && soalBaru(),
   sajikan() {
     if (main.kunci) return;
-    if (pas()) return jawabBenar();
-    if (main.kotak.every((k) => k.on === main.soal.ambil)) {
-      main.pesan = main.soal.ambil ? T.ambilDulu : T.isiDulu;
+    if (pas(main.soal, main)) return jawabBenar();
+    if (belumDisentuh(main.soal, main)) {
+      main.pesan = main.soal.isian ? T.isiSemua : main.soal.ambil ? T.ambilDulu : T.isiDulu;
       gambar();
       main.pesan = null;
       return;
@@ -451,8 +649,8 @@ const AKSI = {
     jawabSalah();
   },
   lanjutPeraga() {
-    if (main.peragaKe > 1) return soalLanjut();
-    main.urutan[main.ke] = { lv: main.asal.lv, seed: seedBaru() };
+    if (main.permainan || main.peragaKe > 1) return soalLanjut();
+    main.urutan[main.ke] = { ...main.asal, seed: seedBaru() };
     soalBaru();
   },
 
@@ -507,12 +705,16 @@ layar.addEventListener('change', async (e) => {
 addEventListener('keydown', (e) => {
   if (!main || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
   const k = e.key.toLowerCase();
-  const id = k === 's' ? 'sajikan' : k === 'p' || (k === 'escape' && main.mode === 'pecah') ? 'pecah' : /^[1-9]$/.test(k) ? (main.pilih !== null ? 'bagi-' : 'kotak-') + (k - 1) : null;
+  const id = k === 's' ? 'sajikan' : k === 'p' || (k === 'escape' && main.mode === 'pecah') ? 'pecah' : /^[0-9]$/.test(k) ? (main.pilih !== null ? 'bagi-' + (k - 1) : main.soal.ubin ? 'ubin-' + main.soal.ubin.indexOf(+k) : 'kotak-' + (k - 1)) : null;
   const b = id && document.getElementById(id);
   if (b) { e.preventDefault(); b.click(); }
 });
 
-document.addEventListener('visibilitychange', () => document.hidden && diam());
+let pergi = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { diam(); pergi = performance.now(); }
+  else if (main) main.mulai += performance.now() - pergi; // waktu saat ditinggal tidak dihitung lambat
+});
 
 /* ---------- Versi baru dan mode offline ---------- */
 

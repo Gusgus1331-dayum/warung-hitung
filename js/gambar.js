@@ -52,6 +52,14 @@ const JAJAN = [
 ];
 export const jajan = (i) => `<svg class="jajan" viewBox="0 0 40 40" aria-hidden="true">${JAJAN[i]}</svg>`;
 
+// Satuan, kotak isi 10, dan peti isi 100 untuk bab Tukar 10.
+const BLOK = [
+  '<rect x="2" y="6" width="36" height="30" rx="3" fill="#7a3d1c"/><path d="M2 16h36M2 26h36" stroke="#a4572a" stroke-width="3"/><path d="M14 11h12" stroke="#ffe6a8" stroke-width="3" stroke-linecap="round"/>',
+  '<path d="M4 14h32l-3 20H7z" fill="#f5b82e"/><rect x="2" y="8" width="36" height="8" rx="2" fill="#c98b12"/><path d="M20 8v26" stroke="#c22f51" stroke-width="5"/>',
+];
+export const blok = (i, kue) => (i === 2 ? jajan(kue) : `<svg class="jajan" viewBox="0 0 40 40" aria-hidden="true">${BLOK[i]}</svg>`);
+export const cabai = '<svg class="cabai" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6q6 1 5 6-2 9-17 10 9-4 9-11 0-4 3-5z" fill="#d6202f"/><path d="M12.500 7.500Q15 4 20 7q-1-4 1-6-4 0-5 3-3 0-3.500 3.500z" fill="#2f8a4e"/></svg>';
+
 const IKON = {
   kembali: '<path d="M15 5l-7 7 7 7"/>',
   suara: '<path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
@@ -64,6 +72,7 @@ const IKON = {
   kuas: '<path d="M4 20c4 0 6-1 6-4a2.6 2.6 0 0 0-5 0c0 2 0 3-1 4zM10 14L19 4l1.500 1.500L12 16"/>',
   orang: '<circle cx="9" cy="7" r="3.500"/><path d="M3 20c0-5 2.500-7 6-7s6 2 6 7M16.500 13.500c3 0 4.500 2 4.500 6.500"/><circle cx="17" cy="9" r="2.200"/>',
   tambah: '<path d="M12 5v14M5 12h14"/>',
+  lompat: '<path d="M4 19V9M4 19h6M8 14c2-7 8-9 12-4M20 4v6h-6"/>',
 };
 export const ikon = (n) => `<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
 export const bel = '<svg class="bel" viewBox="0 0 64 48" aria-hidden="true"><path d="M8 36a24 24 0 0 1 48 0z" fill="#f5b82e"/><path d="M18 32a15 15 0 0 1 12-12" stroke="#fff3c9" stroke-width="4" stroke-linecap="round" fill="none"/><rect x="28" y="5" width="8" height="9" rx="3" fill="#8f5e0b"/><rect x="4" y="36" width="56" height="8" rx="4" fill="#5b2f1d"/></svg>';

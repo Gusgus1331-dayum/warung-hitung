@@ -1,4 +1,4 @@
-# SPEC: Warung Hitung 1.0
+# SPEC: Warung Hitung 1.1
 
 Rincian teknis untuk sesi kerja berikutnya. Keputusan produk ada di `PRD.md`.
 
@@ -51,6 +51,31 @@ Ketuk atau klik. Keyboard: Tab dan Enter, `1`–`9` kotak, `P` pecah, `S` sajika
 `npm test`: jawaban tiap soal dihitung ulang terpisah dari pembuatnya, 1.000 soal per level, simpanan rusak dan diutak-atik, nomor versi sama di semua tempat.
 
 ## Batas yang diketahui
-- Tombol kembali Android menutup game, bukan mundur satu layar.
-- Muat ulang di tengah level mengulang level itu. Level yang sudah selesai aman.
+- Batas "cepat" di `ritme()` masih tebakan, belum dicoba ke anak asli.
+- Simpanan bisa diubah pemiliknya lewat alat pengembang browser. Tidak bisa dicegah tanpa server.
+- Muat ulang di tengah level kembali ke awal soal yang sedang dikerjakan.
 - Tanpa suara Indonesia di perangkat, soal tidak dibacakan.
+
+## Tambahan 1.1
+
+### Cara menjawab
+`soal.cara` menentukan aturan dan papan. Semua lewat `keadaanAwal`, `pas`, `langkah`, dan `jalankan` di `aturan.js`:
+
+| cara | Keadaan | Benar kalau |
+|---|---|---|
+| `kotak` | `kotak[].on` true/false | tetap + isi piring = target |
+| `dua` | `kotak[].on` 0/1/2 (nomor piring) | tiap piring = target[i] |
+| `ikatan` | `isian[]` | a + b = t, bagian boleh tertukar |
+| `tukar` | `isian[]` dan `kol[3]` (peti, kotak, satuan) | semua angka hasil benar, menukar tidak wajib |
+
+### Soal cabai
+`buatSoal(level, seed, c)`: level n dengan c cabai memakai anak tangga n + 2c. Anak tangga 9–14 ada di `EKSTRA`. `ritme()` menghitung naik turunnya per bab. Soal pertama di level baru dan soal ulangan tidak diberi cabai.
+
+### Dapur Jenius
+`buatJenius(permainan, tk, seed)`. Dua soal beruntun benar di percobaan pertama = tingkat naik. Peragaan = tingkat turun.
+
+### Simpanan
+Masih format versi 1. Bidang baru di profil, semuanya boleh tidak ada: `ritme`, `jenius`, `lanjut`, dan `c` di `salah`.
+
+### Riwayat browser
+`DALAM` mencatat kedalaman layar. Masuk lebih dalam menambah riwayat, dan `popstate` menekan tombol `#balik` di layar. Layar baru wajib punya `#balik` dan nilai di `DALAM`.

@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Warung Hitung</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Game matematika gratis untuk anak 5 sampai 9 tahun. Pecah dan gabungkan kotak kue sampai pas dengan pesanan.">
-<meta name="claude:search" content="Game matematika berbahasa Indonesia untuk anak 5 sampai 9 tahun. Pemain menjaga warung jajanan, lalu memecah dan menggabungkan kotak kue sampai pas dengan pesanan pembeli hewan. Ada 48 level gaya number bond dan bar model Singapura, Mode Kilat, dan hiasan warung.">
+<meta name="claude:search" content="Game matematika berbahasa Indonesia untuk anak 5 sampai 9 tahun. Pemain menjaga warung jajanan, lalu memecah dan menggabungkan kotak kue sampai pas dengan pesanan pembeli hewan. Ada 56 level gaya number bond dan bar model Singapura, soal cabai yang makin sulit, Dapur Jenius, Mode Kilat, dan hiasan warung.">
 <meta name="theme-color" content="#7cc7c0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="aset/ikon-192.png">
@@ -22,6 +23,7 @@
   <form method="dialog">
     <h1 id="tanya-judul"></h1>
     <p id="tanya-isi"></p>
+    <input id="tanya-isian" inputmode="numeric" autocomplete="off" aria-labelledby="tanya-isi" hidden>
     <div class="baris"><button value="" autofocus class="tombol polos" id="tanya-batal"></button><button value="ya" class="tombol bahaya" id="tanya-ya"></button></div>
   </form>
 </dialog>

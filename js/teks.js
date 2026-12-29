@@ -12,6 +12,7 @@ export const BAB = [
   { nama: 'Tambah kurang', isi: 'Sampai 100' },
   { nama: 'Kali dan bagi', isi: '2, 3, 4, 5, dan 10' },
   { nama: 'Soal cerita', isi: 'Pakai gambar balok' },
+  { nama: 'Tukar 10', isi: 'Sampai 1.000' },
 ];
 
 export const NAMA_LEVEL = {
@@ -27,6 +28,8 @@ export const NAMA_LEVEL = {
   '5-5': 'Kali 4', '5-6': 'Bagi rata', '5-7': 'Pembagian', '5-8': 'Campuran kali bagi',
   '6-1': 'Digabung', '6-2': 'Cari bagiannya', '6-3': 'Lebih banyak', '6-4': 'Cari selisih',
   '6-5': 'Kelompok', '6-6': 'Dibagi rata', '6-7': 'Dua langkah', '6-8': 'Campuran cerita',
+  '7-1': 'Kemas 10 jadi 1', '7-2': 'Ratusan, puluhan, satuan', '7-3': 'Tambah per kolom', '7-4': 'Tukar sekali',
+  '7-5': 'Tukar dua kali', '7-6': 'Buka kotak', '7-7': 'Kurang sampai 1.000', '7-8': 'Campuran tanpa gambar',
 };
 
 const CERITA = {
@@ -48,6 +51,10 @@ export const PESAN = {
   kelompok: (p, j) => `Aku mau ${p.n} kotak, tiap kotak isi ${p.k} ${j}!`,
   kali: (p, j) => `${p.n} piring, tiap piring isi ${p.k} ${j}. Berapa semuanya?`,
   bagi: (p, j) => `${p.t} ${j} dibagi rata ke ${p.n} piring. Satu piring isi berapa?`,
+  ikatan: (p, j, j2) => (p.gambar ? `Ada ${p.a} ${j} dan ${p.b} ${j2}. Isi bulatannya!` : 'Isi bulatan yang kosong!'),
+  timbangan: () => 'Buat timbangannya seimbang!',
+  dua: (p) => `Kami pesan bareng! Piring kiri ${p.a}, piring kanan ${p.b}.`,
+  mesin: (p) => `Tebak aturan mesinnya. Kalau masuk ${p.x}, keluar berapa?`,
   cerita: (p, j) => CERITA[p.jenis](p, j, TOKOH[p.tokoh[0]], TOKOH[p.tokoh[1]]),
 };
 
@@ -75,6 +82,23 @@ export const BANTU = {
   duaSisa: (p) => `Semua: ${p.n} × ${p.k} = ${p.n * p.k}. Lalu kurangi ${p.c}.`,
 };
 
+export const KOLOM = ['Peti', 'Kotak', 'Satuan'];
+const URUTAN = { a: (p) => `${p.t} − ${p.b} = ${p.a}`, b: (p) => `${p.t} − ${p.a} = ${p.b}`, t: (p) => `${p.a} + ${p.b} = ${p.t}` };
+Object.assign(BANTU, {
+  ikatan: (p) => (p.semua ? `Hitung tiap kelompok, lalu gabungkan semuanya: ${p.a} + ${p.b}.` : `Coba hitung: ${URUTAN[p.kosong](p).split(' = ')[0]}.`),
+  tukarTambah: (p) => (p.k ? `${p.x} + ${p.y} = ${p.x + p.y}. Kemas 10, sisanya ${p.x + p.y - 10}.` : 'Tambahkan tiap kolom, mulai dari satuan.'),
+  tukarKurang: (p) => (p.k ? `${p.x} tidak cukup diambil ${p.y}. Buka 1 dari kolom kirinya jadi 10: ${p.x + 10} − ${p.y}.` : 'Kurangi tiap kolom, mulai dari satuan.'),
+  timbangan: (p) => `Kanan: ${p.b} ${p.jenis} ${p.c} = ${p.t}. Kiri sudah ${p.a}, jadi butuh ${p.butuh} lagi.`,
+  dua: (p) => `Piring kiri: ${p.bagian} = ${p.a}.${p.pecah ? ' Ada kotak yang perlu dipecah.' : ''}`,
+  mesin: (p) => ({ '+': `Mesin ini selalu menambah ${p.n}.`, '−': `Mesin ini selalu mengurangi ${p.n}.`, '×': `Mesin ini mengalikan dengan ${p.k}.`, '×+': `Mesin ini mengalikan dengan ${p.k}, lalu menambah ${p.n}.` })[p.jenis],
+});
+
+export const JENIUS_NAMA = {
+  timbangan: ['Timbangan', 'Samakan kiri dan kanan'],
+  dua: ['Dua pembeli', 'Bagi kotak untuk dua pesanan'],
+  mesin: ['Mesin kue', 'Tebak aturan mesinnya'],
+};
+
 export const HIASAN_NAMA = {
   toples: 'Toples kerupuk', pandan: 'Pot pandan', bendera: 'Umbul-umbul', kucing: 'Kucing warung', lampu: 'Lampu gantung', bangku: 'Bangku kayu',
   layangan: 'Layangan', radio: 'Radio tua', lukisan: 'Lukisan gunung', payung: 'Payung hias', sangkar: 'Sangkar burung', sepeda: 'Sepeda ontel',
@@ -91,6 +115,13 @@ export const T = {
   kurang: 'Masih kurang. Coba lagi!', lebih: 'Kebanyakan. Coba lagi!',
   benar: ['Pas!', 'Enak!', 'Terima kasih!', 'Mantap!', 'Hore!'],
   peraga: 'Lihat caranya, ya!', peragaSelesai: (n) => `Jadi jawabannya ${n}. Sekarang coba yang mirip!`, peragaLanjut: (n) => `Jadi jawabannya ${n}. Nanti kita coba lagi!`,
+  isiSemua: 'Isi semua yang kosong dulu, ya!', piringKe: ['Piring kiri', 'Piring kanan'], masihKurang: 'masih kurang.', masihLebih: 'kebanyakan.', belumPas: 'Belum pas. Coba lagi!',
+  kemas: 'Kemas 10', buka: 'Buka 1', kosong: 'kosong', masuk: 'Masuk', keluar: 'Keluar',
+  lanjutkan: (nama, ke) => `Lanjutkan: ${nama}, pesanan ${ke}`,
+  jenius: 'Dapur Jenius', jeniusIsi: 'Makin jago, makin sulit', tingkat: (n) => `Tingkat ${n}`, tertinggi: (n) => `Tertinggi ${n}`, naik: 'Naik tingkat!',
+  cabai: (n) => `Soal cabai tingkat ${n}`, cabaiDapat: (n) => `${n} soal cabai terjawab`,
+  lompat: 'Tes lompat', lompatIsi: 'Lolos 6 soal sulit, bab ini selesai', lompatLolos: 'Kamu lolos!', lompatLolosIsi: 'Semua level di bab ini sudah terbuka.', lompatGagal: 'Belum lolos', lompatGagalIsi: 'Latihan beberapa level dulu, lalu coba lagi.',
+  gerbang: 'Khusus orang tua', gerbangIsi: (a, b) => `Berapa ${a} × ${b}?`, gerbangBuka: 'Buka', gerbangSalah: 'Belum tepat. Coba soal yang baru.',
   selesai: ['Warung laris!', 'Kerja bagus!', 'Semua kebagian!'], bintangDapat: (n) => `Dapat ${n} bintang`,
   levelBerikut: 'Level berikutnya', mainLagi: 'Main lagi', keBab: 'Pilih level',
   kilat: 'Mode Kilat', kilatIsi: '60 detik, kalahkan rekormu', kilatKunci: 'Selesaikan 8 level dulu', rekor: (n) => `Rekor ${n}`,
@@ -105,7 +136,7 @@ export const T = {
   hapus: 'Hapus pemain ini', hapusTanya: 'Hapus pemain ini?', hapusIsi: 'Bintang, hiasan, dan rekornya ikut hilang.', hapusYa: 'Hapus',
   suaraTidakAda: 'Perangkat ini tidak punya suara Bahasa Indonesia, jadi soal tidak dibacakan. Efek suara tetap jalan.',
   tentang: (v) => `Versi ${v}`, privasi: 'Tanpa akun, iklan, atau pelacak.',
-  yangBaru: ['48 level dalam 6 bab', 'Mode Kilat 60 detik', '12 hiasan warung', 'Bisa dimainkan offline'],
+  yangBaru: ['Soal cabai: makin cepat dan tepat, soalnya makin menantang', 'Dapur Jenius dengan 3 permainan baru', 'Bab baru: Tukar 10 sampai 1.000', 'Ikatan bilangan di bab 2 dan 3', 'Tes lompat untuk yang sudah jago', 'Tampilan pas di laptop', 'Bisa lanjut dari tengah level'],
   yangBaruJudul: 'Yang baru',
   rusak: 'Simpanan lama rusak, jadi mulai dari awal. Kalau punya file cadangan, pulihkan lewat halaman Orang tua.',
   diblokir: 'Browser ini tidak mengizinkan simpanan. Game tetap jalan, tapi progres hilang kalau ditutup.',

@@ -1,16 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { LEVEL, JUMLAH_BAB, levelBab, HIASAN } from '../js/level.js';
-import { buatSoal, langkah, pindah, pecahkan, pilihanPecah, isiPiring, susunLevel, bintangLevel, SOAL_PER_LEVEL } from '../js/aturan.js';
+import { LEVEL, JUMLAH_BAB, levelBab, HIASAN, JENIUS } from '../js/level.js';
+import { buatJenius } from '../js/jenius.js';
+import { buatSoal, langkah, jalankan, keadaanAwal, pas, ritme, ritmeBaru, susunLompat, pilihanPecah, susunLevel, bintangLevel, SOAL_PER_LEVEL } from '../js/aturan.js';
 import { NAMA_LEVEL, PESAN, BANTU, JAJAN, HIASAN_NAMA } from '../js/teks.js';
 import { rapikan, baca, tulis, dataBaru, profilBaru, saldo, levelTerbuka, babTamat } from '../js/simpan.js';
 import { VERSI } from '../js/versi.js';
 
 const ULANG = 1000;
 
-test('48 level, semua punya nama', () => {
-  assert.equal(LEVEL.length, 48);
+test('56 level, semua punya nama', () => {
+  assert.equal(LEVEL.length, 56);
   for (let b = 1; b <= JUMLAH_BAB; b++) assert.equal(levelBab(b).length, 8);
   for (const l of LEVEL) assert.ok(NAMA_LEVEL[l.id], l.id);
 });
@@ -21,30 +22,62 @@ function jawabanBebas([jenis, p]) {
     gabung: () => p.a + p.b, bagian: () => p.t - p.a, lebih: () => p.a + p.b, selisih: () => p.t - p.a,
     kali: () => p.n * p.k, bagi: () => p.t / p.n, duaTambah: () => p.a + (p.a + p.d), duaSisa: () => p.n * p.k - p.c,
   };
-  return { mau: () => p.n, tambah: () => p.a + p.b, kurang: () => p.a - p.b, ambil: () => p.a - p.b, kelompok: () => p.n * p.k, kali: () => p.n * p.k, bagi: () => p.t / p.n, cerita: () => c[p.jenis]() }[jenis]();
+  return { mau: () => p.n, tambah: () => p.a + p.b, kurang: () => p.a - p.b, ambil: () => p.a - p.b, kelompok: () => p.n * p.k, kali: () => p.n * p.k, bagi: () => p.t / p.n, cerita: () => c[p.jenis](), ikatan: () => p.a + p.b, dua: () => [p.a, p.b] }[jenis]?.();
+}
+
+function periksa(s, info) {
+  const jawab = jawabanBebas(s.pesan);
+  if (jawab !== undefined) assert.deepEqual(s.target, jawab, info);
+  for (const t of [s.target].flat()) assert.ok(Number.isInteger(t) && t >= 1 && t <= 1000, info + ' target ' + t);
+  assert.ok(s.tetap >= 0 && s.kotak.length <= 10, info);
+  assert.ok(!pas(s, keadaanAwal(s)), info + ' sudah selesai sejak awal');
+  for (const k of s.kotak) assert.ok(Number.isInteger(k.n) && k.n > 0, info);
+  for (const x of s.isian || []) assert.ok(s.ubin.includes(x.n), info + ' ubin kurang');
+  const jalan = langkah(s);
+  assert.ok(jalan, info + ' tidak bisa diselesaikan');
+  let k = keadaanAwal(s);
+  for (const x of jalan) k = jalankan(s, k, x);
+  assert.ok(pas(s, k), info + ' langkahnya tidak sampai');
+  if (s.kol && s.blok) for (const x of s.isian) assert.equal(k.kol[x.tempat] - s.ambilKol[x.tempat], x.n, info + ' blok tidak cocok');
+  if (s.cara === 'tukar') assert.equal(+[...s.isian].reverse().map((x) => x.n).join(''), s.target, info);
+  if (s.bond) assert.equal(s.bond[0], s.bond[1] + s.bond[2], info);
+  for (const teks of [PESAN[s.pesan[0]](s.pesan[1], JAJAN[s.jajan], JAJAN[0]), BANTU[s.bantu[0]](s.bantu[1])]) assert.doesNotMatch(teks, /undefined|NaN/, info);
 }
 
 for (const l of LEVEL) {
-  test(`level ${l.id}: ${ULANG} soal benar dan bisa diselesaikan`, () => {
-    for (let seed = 1; seed <= ULANG; seed++) {
-      const s = buatSoal(l.id, seed * 7919);
-      const info = `${l.id} seed ${seed * 7919}`;
-      assert.equal(s.target, jawabanBebas(s.pesan), info);
-      assert.ok(Number.isInteger(s.target) && s.target >= 1 && s.target <= 100, info + ' target ' + s.target);
-      assert.ok(s.tetap >= 0 && s.tetap < s.target, info);
-      assert.notEqual(isiPiring(s.tetap, s.kotak), s.target, info + ' sudah selesai sejak awal');
-      assert.ok(s.kotak.length <= 10, info);
-      for (const k of s.kotak) assert.ok(Number.isInteger(k.n) && k.n > 0, info);
-      const jalan = langkah(s);
-      assert.ok(jalan, info + ' tidak bisa diselesaikan');
-      let k = s.kotak;
-      for (const x of jalan) k = x.aksi === 'pindah' ? pindah(k, x.i) : pecahkan(k, x.i, x.bagi);
-      assert.equal(isiPiring(s.tetap, k), s.target, info);
-      if (s.bond) assert.equal(s.bond[0], s.bond[1] + s.bond[2], info);
-      for (const teks of [PESAN[s.pesan[0]](s.pesan[1], JAJAN[s.jajan]), BANTU[s.bantu[0]](s.bantu[1])]) assert.doesNotMatch(teks, /undefined|NaN/, info);
+  test(`level ${l.id}: ${ULANG} soal biasa dan 900 soal cabai benar`, () => {
+    for (let c = 0; c <= 3; c++) for (let i = 1; i <= (c ? 300 : ULANG); i++) periksa(buatSoal(l.id, i * 7919, c), `${l.id} cabai ${c} seed ${i * 7919}`);
+  });
+}
+
+for (const g of JENIUS) {
+  test(`Dapur Jenius ${g}: 60 tingkat, 60 soal per tingkat`, () => {
+    for (let tk = 1; tk <= 60; tk++) for (let i = 1; i <= 60; i++) {
+      const s = buatJenius(g, tk, i * 7919), info = `${g} tingkat ${tk} seed ${i * 7919}`;
+      periksa(s, info);
+      if (g === 'timbangan') { const { b, c, jenis } = s.timbang; assert.equal(s.target, { '+': b + c, '−': b - c, '×': b * c }[jenis], info); }
+      if (g === 'mesin') { const [[x1, y1], [x2, y2]] = s.mesin.contoh; assert.equal(s.target, y1 + ((y2 - y1) / (x2 - x1)) * (s.mesin.masuk - x1), info); }
     }
   });
 }
+
+test('ikatan bilangan: bagian boleh tertukar, jumlah tidak', () => {
+  const s = { cara: 'ikatan', nilai: { a: 5, b: 3, t: 8 }, isian: [{ tempat: 'a', n: 5 }, { tempat: 'b', n: 3 }, { tempat: 't', n: 8 }] };
+  assert.ok(pas(s, { isian: [5, 3, 8] }) && pas(s, { isian: [3, 5, 8] }));
+  assert.ok(!pas(s, { isian: [8, 3, 5] }) && !pas(s, { isian: [4, 4, 8] }) && !pas(s, { isian: [5, 3, null] }));
+});
+
+test('cabai naik setelah tiga benar cepat, turun setelah salah dua kali', () => {
+  let k = ritmeBaru;
+  for (let i = 0; i < 3; i++) k = ritme(k, 0, 2000);
+  assert.deepEqual([k.cabai, k.runtun], [1, 0]);
+  for (let i = 0; i < 30; i++) k = ritme(k, 0, 2000);
+  assert.equal(k.cabai, 3);
+  assert.equal(ritme(k, 1, 2000).cabai, 3);
+  assert.equal(ritme(k, 2, 2000).cabai, 2);
+  assert.equal(ritme({ cabai: 0, runtun: 2, tempo: 4000 }, 0, 9000).cabai, 0);
+  assert.equal(susunLompat(3, 1).length, SOAL_PER_LEVEL);
+});
 
 test('soal pecah memang harus dipecah', () => {
   for (let seed = 0; seed < 500; seed++) assert.ok(langkah(buatSoal('2-6', seed)).some((x) => x.aksi === 'pecah'));
@@ -76,6 +109,21 @@ test('simpanan pulang pergi utuh', () => {
   assert.equal(saldo(d.profil[1]), 0);
 });
 
+test('simpanan 1.0 terbaca utuh di versi ini', () => {
+  const lama = { v: 1, versi: '1.0.0', aktif: 0, suara: true, profil: [{ hewan: 2, kelas: 1, bintang: { '2-1': 3 }, hiasan: ['toples'], kilat: { 1: 9 }, salah: [{ lv: '2-6', seed: 3 }], catatan: { 2: { total: 6, benar: 5 } } }, null, null] };
+  const { data, masalah } = baca(tempat({ 'warung-hitung': JSON.stringify(lama) }));
+  assert.equal(masalah, null);
+  assert.deepEqual(data.profil[0], { ...profilBaru(2, 1), ...lama.profil[0] });
+});
+
+test('lanjutan level dan jenius: yang sah disimpan, yang diutak-atik dibuang', () => {
+  const urutan = susunLevel('2-3', [], 5);
+  const buat = (x) => rapikan({ v: 1, profil: [{ hewan: 1, kelas: 1, ...x }] }).profil[0];
+  assert.deepEqual(buat({ lanjut: { id: '2-3', urutan, ke: 3, salah: 1 } }).lanjut, { id: '2-3', urutan, ke: 3, salah: 1 });
+  assert.equal(buat({ lanjut: { id: '2-3', urutan: [...urutan.slice(1), { lv: '<b>', seed: 1 }], ke: 3 } }).lanjut, null);
+  assert.deepEqual(buat({ jenius: { mesin: { tk: 5, rekor: 4 }, x: { tk: 1 } } }).jenius, { mesin: { tk: 1, rekor: 4 } });
+});
+
 test('simpanan rusak tidak mematikan game dan disimpan salinannya', () => {
   for (const isi of ['{', 'null', '[]', '{"v":99,"profil":[]}', '{"v":1}']) {
     const t = tempat({ 'warung-hitung': isi });
@@ -101,7 +149,7 @@ test('level terbuka berurutan', () => {
 
 test('semua hiasan punya nama dan terbeli dengan bintang yang ada', () => {
   assert.ok(HIASAN.every((h) => HIASAN_NAMA[h.id]));
-  assert.ok(HIASAN.reduce((a, h) => a + h.harga, 0) <= 48 * 3);
+  assert.ok(HIASAN.reduce((a, h) => a + h.harga, 0) <= 56 * 3);
 });
 
 test('nomor versi sama di semua tempat, file offline lengkap', () => {
