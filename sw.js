@@ -1,5 +1,5 @@
 // Cache per versi: file lama tidak pernah tercampur dengan file baru.
-const VERSI = '2.6.0';
+const VERSI = '2.7.0';
 const CACHE = 'warung-hitung-' + VERSI;
 const FILE = [
   './',

@@ -195,7 +195,7 @@ export const BUAT = {
   ],
 };
 
-const suku = (r, isi) => ({ alat: 'suku', teks: ['suku', {}], suku: r.kocok(isi).map(([v, n]) => ({ v, n })) });
+const suku = (r, isi) => { const s = r.kocok(isi).map(([v, n]) => ({ v, n })); return { alat: 'suku', teks: ['suku', { s }], suku: s }; };
 export const buatRemaja = (topik, lv, seed) => ({ ...BUAT[topik][lv - 1](acakan(seed)), seed });
 
 /* ---------- Pencegah soal kembar ---------- */

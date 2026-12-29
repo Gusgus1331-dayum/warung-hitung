@@ -9,7 +9,7 @@ import '../js/teks-bursa.js';
 import { BUAT, buatRemaja, soalSegar, susunCampur, SOAL_CAMPUR, sidik, awal, selesai, bolehHitung, kerjakan, gabung, jarak, pilihanSisi, keduaSisi } from '../js/remaja.js';
 import { buatJalur, panjangJalur } from '../js/jalur.js';
 import { SOAL, TOPIK_NAMA, LEVEL_TOPIK, R, tulisUrut } from '../js/teks-remaja.js';
-import { JALUR, TOPIK_ID, modeTopik } from '../js/level.js';
+import { JALUR, TOPIK_ID } from '../js/level.js';
 
 // Jawaban dihitung ulang dari angka di soal, terpisah dari pembuatnya.
 const akar = (n) => Math.sqrt(n);
@@ -71,12 +71,29 @@ const HITUNG = {
   rataBaru: (p) => [(p.n * p.m + p.z) / (p.n + 1)], nilaiPerlu: (p) => [(p.n + 1) * p.h - p.n * p.m], rataGabung: (p) => [(p.n * p.m + p.k * p.o) / (p.n + p.k)],
 };
 
+// Setiap "hitungan = hasil" di dalam kalimat dihitung ulang. Yang memuat huruf (x, km, jam) dilewati.
+export function cekHitungan(teks, di) {
+  const rapi = teks.replaceAll('\u00a0', ' ').replace(/<sup>−?\d+<\/sup>/g, (x) => '^' + x.slice(5, -6)).replaceAll('Rp', '').replace(/(\d)\.(?=\d{3}(?!\d))/g, '$1').replace(/(\d),(?=\d)/g, '$1.')
+    .replaceAll('²', '^2').replaceAll('−', '-').replaceAll('×', '*').replaceAll('÷', '/').replace(/(\d+(?:\.\d+)?)%/g, '($1/100)').replace(/(\d*)√(\d+)/g, (_, a, b) => `(${a || 1}*${Math.sqrt(b)})`).replace(/√/g, 'V')
+    .replace(/(\d\)?) (?:dari|kali dapat|lembar \* rugi) (?=\d)/g, '$1 * ');
+  let n = 0;
+  for (const { 0: x, index: i } of rapi.matchAll(/(?:(?:\d+(?:\.\d+)?|[-+*/()^=])\s*)+/g)) {
+    const sisi = x.split('=').map((y) => y.trim());
+    if (/(log|bagi|kali|:)\s$/.test(rapi.slice(0, i)) || sisi.length < 2 || sisi.some((y) => !y) || /^([+*/^)]|- )/.test(sisi[0]) || /[a-z>]/i.test(rapi[i - 1] ?? '') || /^[a-z<]/i.test(rapi.slice(i + x.length)) && !/\s$/.test(x) || /[-+*/^(]$/.test(sisi.at(-1))) continue;
+    const h = sisi.map((y) => Function(`return ${y.replaceAll('^', '**')}`)());
+    assert.ok(h.every((y) => Math.abs(y - h[0]) < 1e-6), `${di}\n${x} -> ${h}`);
+    n++;
+  }
+  return n;
+}
+
 for (const t of TOPIK_ID) test(`remaja ${t}: 5 level, 2.000 soal per level benar dan bisa diselesaikan`, () => {
   assert.ok(TOPIK_NAMA[t] && LEVEL_TOPIK[t].length === 5);
   for (let lv = 1; lv <= 5; lv++) for (let seed = 0; seed < 2000; seed++) {
     const s = buatRemaja(t, lv, seed * 7919), k = awal(s), [kunci, p] = s.teks, di = `${t}-${lv} seed ${seed}`;
     const x = SOAL[kunci](p), kata = JSON.stringify(x);
     assert.ok(x.tanya && x.cari && x.arti && x.cara.length === 2 && !/undefined|NaN|null|Infinity|\d[.,]\d{4}/.test(kata), di + kata);
+    assert.ok(x.lain && !x.cara.includes(x.lain), di + kunci); cekHitungan(x.lain, `${di} ${kunci}: ${x.lain}`);
     assert.ok(!selesai(s, k), di + ' sudah selesai di awal');
     if (s.jawab) {
       assert.equal(HITUNG[kunci](p).length, s.jawab.length, di + kunci); assert.ok(s.alat !== 'ketik' || s.jawab.every((n) => Math.abs(n) < 100000), di + s.jawab);
@@ -86,7 +103,6 @@ for (const t of TOPIK_ID) test(`remaja ${t}: 5 level, 2.000 soal per level benar
       if (s.jenis === 'titik') assert.ok(s.jawab.every((n) => Math.abs(n) <= 5), di);
       if (s.jenis === 'garis') assert.ok(Math.abs(s.jawab[0]) <= 3 && Math.abs(s.jawab[1]) <= 5 && s.jawab.some(Boolean), di);
       if (s.alat === 'pilih') assert.ok(x.pilih.length === 3 && new Set(x.pilih).size === 3 && x.pilih[s.jawab[0]], di);
-      if (modeTopik(t) === 'bursa') assert.ok(x.lain, di);
       if (x.isi) assert.equal(x.isi.length, s.jawab.length);
       assert.ok(selesai(s, { nilai: s.jawab.map(String) }));
     } else if (s.alat === 'urut') {

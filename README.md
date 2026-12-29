@@ -6,9 +6,9 @@ Game matematika gratis untuk anak 5 tahun sampai dewasa muda, langsung di browse
 - **Kantin (kelas 4 sampai 6):** kali dan bagi, pecahan, desimal, jam, luas, dan uang belanja.
 - **Angkringan (SMP):** 8 topik, dari bilangan negatif sampai peluang. Jawabannya digeser, diketuk, atau diseimbangkan, dan tiap soal punya penjelasan dengan bahasa sehari-hari.
 - **Warkop (SMA ke atas):** mengatur uang (bunga, cicilan, paylater, gaji), fungsi, logaritma, barisan, trigonometri, dan statistik.
-- **Bursa (SMP ke atas):** hitung cepat, peluang, nilai harapan, risiko, teka-teki, dan strategi. Setiap soal ditutup dengan cara lain ke jawaban yang sama.
+- **Bursa (SMP ke atas):** hitung cepat, peluang, nilai harapan, risiko, teka-teki, dan strategi.
 
-Level baru dibuka dengan contoh yang sudah dikerjakan. Latihan campur mengacak topik dan mengulang soal yang pernah salah.
+Level baru dibuka dengan contoh yang sudah dikerjakan. Dari Kantin sampai Bursa, setiap soal ditutup dengan cara lain ke jawaban yang sama: satu soal, dua jalan. Latihan campur mengacak topik dan mengulang soal yang pernah salah.
 
 **[Mainkan sekarang](https://gusgus1331-dayum.github.io/warung-hitung/)**
 

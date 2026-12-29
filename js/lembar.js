@@ -134,6 +134,7 @@ const papanAngka = (minus) => `<div class="papan-angka">${['1', '2', '3', 'hapus
 function kendali(s, k, x) {
   if (s.alat === 'ketik') return `<div class="isian">${s.jawab.map((_, i) => { const [kiri, kanan] = x.isi?.[i] || ['', '']; return `<span>${kiri}<button data-a="pilihIsian" data-i="${i}" id="isian-${i}" class="${L.slot === i ? 'aktif' : ''}" aria-label="Jawaban ${i + 1}: ${k.nilai[i] || 'kosong'}">${k.nilai[i].replace('-', '−') || '?'}</button>${kanan}</span>`; }).join('')}</div>${L.lanjut ? '' : papanAngka(true)}`;
   if (s.alat === 'pilih') return `<div class="pilihan">${x.pilih.map((y, i) => (L.lanjut ? i === s.jawab[0] && `<button class="aktif" disabled>${y}</button>` : `<button data-a="pilihJawab" data-i="${i}" id="jawab-${i}" class="${k.nilai[0] === String(i) ? 'aktif' : ''}" aria-pressed="${k.nilai[0] === String(i)}">${y}</button>`)).filter(Boolean).join('')}</div>`;
+  if (L.lanjut) return ''; // sudah selesai, tempatnya dipakai untuk cara lain
   if (s.alat === 'urut') return L.op === null || L.kunci ? `<p class="ajakan">${L.kunci ? '' : R.ketukOp}</p>` : `<div class="isian"><span>${m(k.t[L.op - 1])} ${k.t[L.op]} ${k.t[L.op] === '²' ? '' : m(k.t[L.op + 1])} =<button class="aktif" id="isian-0" data-a="pilihIsian" data-i="0">${L.ketik.replace('-', '−') || '?'}</button></span></div>${papanAngka(true)}`;
   if (s.alat === 'suku') return `<div class="keping">${k.suku.map((y, i) => `<button data-a="ketukSuku" data-i="${i}" id="suku-${i}" class="${kelas({ aktif: L.pilih === i, ['v-' + (y.v || 'n')]: 1 })}" aria-pressed="${L.pilih === i}" ${L.kunci ? 'disabled' : ''}>${y.n > 0 ? '+' : ''}${tulisSuku([y])}</button>`).join('')}</div><p class="ajakan">${L.kunci ? '' : R.ketukSuku}</p>`;
   if (s.alat === 'timbang') return `<p class="ajakan">${L.kunci ? '' : R.dua}</p><div class="langkah">${pilihanSisi(k.sisi).map((l, i) => `<button class="tombol" data-a="duaSisi" data-i="${i}" id="sisi-${i}" ${L.kunci ? 'disabled' : ''}>${l.op} ${l.x ? tulisSisi(l.n, 0) : l.n}</button>`).join('')}</div>`;
@@ -169,7 +170,7 @@ const kepalaLembar = (tengah) => `<header class="kepala"><button class="bulat" i
 let alat; // titipan dari main.js: { profil, simpan, buka, gambar, tombolSuara, kepala, deretBintang }
 
 // Satu soal, dua jalan: muncul setelah soalnya selesai.
-const caraLain = (x) => (x.lain ? `<div class="cara lain" id="lain"><b>${R.caraLain}</b><p>${x.lain}</p></div>` : '');
+const caraLain = (x) => `<div class="cara lain" id="lain"><b>${R.caraLain}</b><p>${x.lain}</p></div>`;
 
 function halamanLembar() {
   if (L.bab) return halamanJalur();
@@ -262,16 +263,13 @@ function soalBaru() {
 
 const segar = (kunci) => { if (kunci) $('#siaran').textContent = L.pesan; alat.gambar(); };
 
-async function benar() {
-  const milik = L, k = L.ke;
+function benar() {
   L.runtun = L.coba ? 0 : L.runtun + 1;
-  Object.assign(L, { kunci: true, beres: true, rasa: 'senang', pesan: R.benar[Math.floor(Math.random() * R.benar.length)], op: null, pilih: null });
+  Object.assign(L, { kunci: true, beres: true, lanjut: true, rasa: 'senang', pesan: R.benar[Math.floor(Math.random() * R.benar.length)], op: null, pilih: null });
   bunyi('benar', L.runtun);
   ubahIrama(!L.coba);
-  if (SOAL[L.soal.teks[0]](L.soal.teks[1]).lain) { L.lanjut = true; return segar(true); } // dibaca dulu, lanjutnya ditekan sendiri
-  segar(true);
-  await tunggu(1300);
-  if (L === milik && L.ke === k && L.kunci) soalLanjut();
+  segar(true); // cara lainnya dibaca dulu, lanjutnya ditekan sendiri
+  $('#lain').scrollIntoView({ block: 'nearest' });
 }
 
 function salah(pesan) {
@@ -361,7 +359,7 @@ const AKSI = {
     alat.buka('lembar');
   },
   arti() { L.arti = !L.arti; alat.gambar(); },
-  bacaRemaja() { const x = SOAL[L.soal.teks[0]](L.soal.teks[1]); bacakan(ucapan(`${x.tanya} ${R.cari} ${x.cari}. ${L.arti ? x.arti : ''} ${L.lanjut && x.lain ? `${R.caraLain}. ${x.lain}` : ''}`)); },
+  bacaRemaja() { const x = SOAL[L.soal.teks[0]](L.soal.teks[1]); bacakan(ucapan(`${x.tanya} ${R.cari} ${x.cari}. ${L.arti ? x.arti : ''} ${L.lanjut ? `${R.caraLain}. ${x.lain}` : ''}`)); },
   lanjutRemaja: soalLanjut,
   ulangRemaja() { Object.assign(L, { k: awal(L.soal), op: null, pilih: null, ketik: '', pesan: '', rasa: 'biasa' }); bunyi('angkat'); alat.gambar(); },
   pilihJawab(i) { if (!L.kunci) { L.k.nilai = [i]; Object.assign(L, { pesan: '', rasa: 'biasa' }); bunyi('taruh'); alat.gambar(); } },

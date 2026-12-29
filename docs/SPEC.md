@@ -135,8 +135,17 @@ Tetap format versi 1. Bidang baru di profil, boleh tidak ada: `ulangTopik` (`[{"
 ## Tambahan 2.6
 
 - Tempat `bursa`: soal di `bursa.js`, kalimat di `teks-bursa.js`. Tidak ada kelas yang langsung menuju ke sana, jadi pintunya selalu baris pendek.
-- `lain` di `SOAL`: jalan kedua ke jawaban yang sama, boleh tidak ada. Kalau ada, layar tidak lanjut sendiri setelah benar. Panelnya tampil dan pemain menekan Lanjut. Sebelum soalnya selesai panel itu tidak tampil. Semua soal Bursa wajib punya (dites).
+- `lain` di `SOAL`: jalan kedua ke jawaban yang sama. Setelah benar, layar tidak lanjut sendiri. Panelnya tampil dan pemain menekan Lanjut. Sebelum soalnya selesai panel itu tidak tampil. Sejak 2.7 semua jenis soal di empat tempat wajib punya (dites).
 - Alat `pilih`: `soal.jawab = [nomor pilihan]`, tulisannya di `pilih` pada `SOAL` (tiga, tidak boleh kembar). Supaya soal beruntun tidak dianggap kembar, sidik jawabannya memakai seed.
 - Uang di Bursa dihitung dalam ribuan rupiah.
 - Pembanding di `tes/remaja.test.js` mendaftar semua kemungkinan (dadu, bola, batu, tumpukan), bukan mengulang rumus pembuatnya.
+- Simpanan tidak berubah.
+
+## Tambahan 2.7
+
+- Pembantu kalimat `lain` yang dipakai bersama ada di `teks-remaja.js` (`fpb`, `koma`, `deretan`, `loncat`, `paket`, `tetangga`, `setengahDulu`, `tebak10`). Yang hanya dipakai satu tempat ada di file tempat itu.
+- Soal urutan hitung: `LAIN_URUT` memetakan bentuk soal (misalnya `n+n×n`) ke jalan keduanya. Bentuk baru di `remaja.js` wajib ditambah di sini, kalau tidak tesnya gagal.
+- Soal `suku` menitipkan sukunya di `teks[1].s`, supaya `lain` bisa menguji dengan x = 10 dan y = 100.
+- Setelah soal selesai, `kendali` hanya menampilkan jawaban `ketik` dan `pilih`. Di HP kecil gambarnya mengecil lewat `:has(.lain)`.
+- Tes `cekHitungan` menghitung ulang setiap "hitungan = hasil" di dalam kalimat `lain`. Bagian yang memuat huruf dilewati.
 - Simpanan tidak berubah.

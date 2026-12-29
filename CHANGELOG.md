@@ -5,6 +5,19 @@ Mainkan versi terbaru: <https://gusgus1331-dayum.github.io/warung-hitung/>
 Semua perubahan penting Warung Hitung dicatat di sini. Nomor versi mengikuti [Semantic Versioning](https://semver.org/lang/id/):
 angka pertama untuk perubahan besar, kedua untuk fitur baru, ketiga untuk perbaikan.
 
+## [2.7.0] - 2026-12-29
+
+Progres dari versi sebelumnya tetap terbaca.
+
+### Ditambah
+- Cara lain untuk semua soal di Kantin, Angkringan, dan Warkop. Total 202 jenis soal sekarang punya jalan kedua ke jawaban yang sama, dengan angka dari soalnya sendiri.
+- Trik yang dipakai berulang supaya jadi kebiasaan: tebak lalu betulkan, lewat angka bulat, hitung yang tidak ditanya, potong lalu gabung, dan uji dengan angka gampang.
+- Cara dari Tiongkok kuno: FPB dengan terus mengurangi, gambar segitiga Zhao Shuang, dan hitung bertahap Qin Jiushao. Ada juga cara Po-Shen Loh untuk persamaan kuadrat.
+
+### Diubah
+- Di Kantin, Angkringan, dan Warkop, soal berikutnya muncul setelah Lanjut ditekan, supaya cara lainnya sempat dibaca.
+- Geseran dan tombol jawab hilang setelah soalnya selesai, dan gambarnya mengecil di HP kecil, supaya semuanya muat satu layar.
+
 ## [2.6.0] - 2026-12-29
 
 Progres dari versi sebelumnya tetap terbaca.

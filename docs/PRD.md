@@ -117,4 +117,17 @@ Diminta 29 Desember 2026.
 - Bukan saran investasi dan tidak menjanjikan kaya. Soal taruhan selalu menunjukkan rata-ratanya, dan tidak ada uang atau hadiah yang dipertaruhkan di game.
 - Otak kiri dan kanan tidak dijadikan klaim. Penelitian 1.011 pemindaian otak tidak menemukan orang yang dominan satu sisi ([University of Utah](https://uofuhealth.utah.edu/newsroom/news/2013/no-evidence-right-brained-vs-left-brained)).
 
-**Berikutnya:** cara lain untuk Kantin, Angkringan, dan Warkop. Setelah itu olimpiade.
+# Versi 2.7 "Cara lain"
+
+**Pemain:** kelas 4 sampai dewasa muda. **Tujuan:** terbiasa mencari jalan kedua, bukan berhenti di jawaban pertama.
+
+## Isi
+- Semua 202 jenis soal di Kantin, Angkringan, dan Warkop punya cara lain. Angkanya diambil dari soal yang baru dikerjakan.
+- Cara lain memakai jalan yang berbeda dari petunjuknya: gambar, tebakan yang dibetulkan, hitung kebalikan, patokan, atau uji balik.
+- Beberapa jalan sengaja muncul di banyak tempat, supaya pemain melihat satu ide bisa dipakai di soal yang jauh berbeda.
+- Layar menunggu tombol Lanjut, jadi satu level sedikit lebih lama.
+
+## Batas
+- Warung utama (mode anak) dan Jalur hitung tidak memakai cara lain, karena iramanya cepat dan pemainnya lebih muda.
+
+**Berikutnya:** olimpiade.
