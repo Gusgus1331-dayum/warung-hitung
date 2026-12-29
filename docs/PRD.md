@@ -67,3 +67,25 @@ Diminta 29 Desember 2026.
 - **Musik** yang ikut jawaban: benar makin ramai, salah meredup sebentar dan tidak menghukum.
 
 **Berikutnya:** uang, jam, bentuk, dan pecahan untuk mode anak. Setelah itu SMA, dewasa, dan olimpiade.
+
+# Versi 2.5 "Kantin dan Warkop"
+
+**Pemain:** anak kecil, remaja, dan dewasa muda. Olimpiade menyusul di versi lain.
+
+## Masalah yang ditemukan di 2.1
+- Dari kelas 3 langsung lompat ke SMP. Kelas 4 sampai 6 dan SMA tidak punya tempat.
+- Remaja yang sudah bisa harus mengerjakan 160 soal untuk membuka semua level.
+- Keluar di tengah level SMP mengulang dari awal.
+- Soal SMP yang salah tidak pernah muncul lagi, dan orang tua tidak bisa melihatnya.
+- Materi baru langsung berupa soal, tanpa contoh.
+- Kelas tidak bisa diganti setelah pemain dibuat.
+
+## Isi
+- Kantin: 6 topik, 30 level. Warkop: 6 topik, 30 level.
+- Semua level terbuka, contoh soal, Lanjutkan, dan Latihan campur untuk tiga tempat.
+- Halaman orang tua: ganti kelas, dan soal yang perlu dilatih dari semua tempat.
+
+## Alasan
+- Latihan topik campur menaikkan hasil tes tertunda di penelitian kelas 7 ([IES, 54 kelas](https://ies.ed.gov/ncee/wwc/Study/89950)).
+- Rerata TKA matematika SMA 2025 adalah 36,10 dari 100 ([detikEdu](https://www.detik.com/edu/sekolah/d-8275192/3-provinsi-dengan-rerata-skor-tka-matematika-sma-tertinggi-ada-tempat-tinggalmu)).
+- Literasi keuangan umur 15 sampai 17 di bawah rata-rata nasional: 51,68% dan 66,46% ([OJK dan BPS 2025](https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-dan-BPS-Umumkan-Hasil-Survei-Nasional-Literasi-Dan-Inklusi-Keuangan-SNLIK-Tahun-2025.aspx)).

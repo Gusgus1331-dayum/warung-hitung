@@ -1,25 +1,25 @@
-// Aturan mode remaja: pembuat soal dan pemeriksa jawaban. Tanpa DOM dan tanpa kalimat (kalimatnya di teks-remaja.js).
+// Aturan mode topik (SD, SMP, SMA): pembuat soal SMP dan pemeriksa jawaban semua topik. Soal SD di sd.js, soal SMA di sma.js.
+// Tanpa DOM dan tanpa kalimat (kalimatnya di teks-remaja.js).
 // `alat` menentukan cara menjawab. Alat bernilai (garis, bar, grafik, roda, data, ketik) dicek lewat `jawab`.
 // Alat langkah (urut, suku, timbang) selesai kalau keadaannya sudah paling sederhana.
 import { acakan, jumlah, pilihSegar } from './aturan.js';
 import { hitung } from './jalur.js';
 
-export const SOAL_PER_TOPIK = 5;
-const tidakNol = (r, a, b) => { let n; do n = r.int(a, b); while (!n); return n; };
-const ulangi = (buat, sah) => { let x; do x = buat(); while (!sah(x)); return x; };
+export const tidakNol = (r, a, b) => { let n; do n = r.int(a, b); while (!n); return n; };
+export const ulangi = (buat, sah) => { let x; do x = buat(); while (!sah(x)); return x; };
 
 /* ---------- Pembuat soal per topik, isi = [level 1..5] ----------
    Satu level mencampur beberapa jenis soal. `v` memilih ceritanya di teks-remaja.js. */
 
-const campur = (...f) => (r) => r.pilih(f)(r);
+export const campur = (...f) => (r) => r.pilih(f)(r);
 const garis = (kunci, p, jawab, batas, lompat, asal = p.a) => ({ alat: 'garis', teks: [kunci, p], min: -batas, maks: batas, asal, mulai: [asal], jawab: [jawab], lompat });
-const ketik = (kunci, p, jawab, gambar) => ({ alat: 'ketik', teks: [kunci, p], jawab, gambar });
-const kelipatan = (r, a, b, k) => r.int(a, b) * k;
+export const ketik = (kunci, p, jawab, gambar) => ({ alat: 'ketik', teks: [kunci, p], jawab, gambar });
+export const kelipatan = (r, a, b, k) => r.int(a, b) * k;
 
 // Segitiga siku-siku bersisi bulat dengan sisi miring sampai `maks`. Yang terlalu gepeng dibuang.
 const TRIPEL = [];
 for (let a = 3; a < 60; a++) for (let b = a + 1; b < a * 3.5; b++) { const c = Math.hypot(a, b); if (Number.isInteger(c) && c <= 65) TRIPEL.push([a, b, c]); }
-const siku = (r, maks) => { const [x, y, c] = r.pilih(TRIPEL.filter((t) => t[2] <= maks)); return r.int(0, 1) ? { a: x, b: y, c } : { a: y, b: x, c }; };
+export const siku = (r, maks) => { const [x, y, c] = r.pilih(TRIPEL.filter((t) => t[2] <= maks)); return r.int(0, 1) ? { a: x, b: y, c } : { a: y, b: x, c }; };
 
 // Naik turun di garis bilangan. mundur = yang dicari angka awalnya.
 const naikTurun = (sah, lompat) => (r) => { const p = ulangi(() => ({ a: r.int(-10, 10), b: tidakNol(r, -14, 14), v: r.int(0, 5) }), (x) => Math.abs(x.a + x.b) <= 10 && sah(x)); return garis('naikTurun', p, p.a + p.b, 10, lompat); };
@@ -28,14 +28,14 @@ const tandaAcak = (r, a, b) => r.int(a, b) * r.pilih([-1, 1]);
 
 const urut = (isi, ...bentuk) => (r) => { const t = r.pilih(bentuk)(r); return { alat: 'urut', teks: ['urutan', { t }], t, isi }; };
 
-const bar = (kunci, p, total, jawab, x) => ({ alat: 'bar', teks: [kunci, p], total, langkah: total / 20, garis: 10, mulai: [0], jawab: [jawab], ...x });
+export const bar = (kunci, p, total, jawab, x) => ({ alat: 'bar', teks: [kunci, p], total, langkah: total / 20, garis: 10, mulai: [0], jawab: [jawab], ...x });
 const persen = (pilihan) => campur(
   (r) => { const p = { p: r.pilih(pilihan), T: kelipatan(r, 1, 20, 20) * 1000 }; return bar('persen', p, p.T, p.T * p.p / 100); },
   (r) => { const p = { p: r.pilih(pilihan), T: kelipatan(r, 1, 20, 20), v: r.int(0, 3) }; return bar('persenIsi', p, p.T, p.T * p.p / 100, { unit: '' }); },
   (r) => { const p = { p: r.pilih(pilihan), T: kelipatan(r, 1, 15, 20), v: r.int(0, 2) }; return ketik('berapaPersen', { ...p, S: p.T * p.p / 100 }, [p.p]); },
 );
 const rasio = (r) => ({ ...ulangi(() => ({ a: r.int(1, 7), b: r.int(1, 7) }), (x) => fpb(x.a, x.b) === 1 && x.a !== x.b), v: r.int(0, 3) });
-const fpb = (a, b) => (b ? fpb(b, a % b) : a);
+export const fpb = (a, b) => (b ? fpb(b, a % b) : a);
 
 const timbang = (kunci, p) => ({ alat: 'timbang', teks: [kunci, p], ...p });
 const persamaan = (buat) => (r) => { const x = r.int(2, 15), p = buat(r, x); return timbang(!p.c && r.int(0, 2) === 0 ? 'tebakAngka' : 'persamaan', { c: 0, ...p, d: (p.a - (p.c || 0)) * x + p.b, x }); };
@@ -50,10 +50,10 @@ const lurus = (r, m, c) => {
 const garisLurus = (kunci, p, bintang) => ({ alat: 'grafik', jenis: 'garis', teks: [kunci, p], mulai: [0, 0], jawab: [p.m, p.c], bintang });
 const miringLewat = (besar) => (r) => { const p = ulangi(() => { const m = tidakNol(r, -besar, besar), c = r.int(-4, 4), x = tidakNol(r, -4, 4); return { m, c, x, y: m * x + c }; }, (q) => Math.abs(q.y) <= 5); return garisLurus('miringLewat', p, [[p.x, p.y]]); };
 
-const roda = (n, k, kunci, p) => ({ alat: 'roda', teks: [kunci, p], n, mulai: [0], jawab: [k] });
-const PECAHAN = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 6], [5, 6]];
+export const roda = (n, k, kunci, p) => ({ alat: 'roda', teks: [kunci, p], n, mulai: [0], jawab: [k] });
+export const PECAHAN = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 6], [5, 6]];
 
-const BUAT = {
+export const BUAT = {
   negatif: [
     campur(naikTurun((x) => Math.abs(x.b) <= 7, true), naikTurun((x) => Math.abs(x.b) <= 7, true), mundur((x) => Math.abs(x.b) <= 5)),
     campur(naikTurun((x) => x.a * (x.a + x.b) < 0, false), mundur((x) => x.a * (x.a + x.b) < 0)),
@@ -194,10 +194,9 @@ const BUAT = {
     ),
   ],
 };
-export const TOPIK = Object.keys(BUAT);
 
 const suku = (r, isi) => ({ alat: 'suku', teks: ['suku', {}], suku: r.kocok(isi).map(([v, n]) => ({ v, n })) });
-export const buatRemaja = (topik, lv, seed) => BUAT[topik][lv - 1](acakan(seed));
+export const buatRemaja = (topik, lv, seed) => ({ ...BUAT[topik][lv - 1](acakan(seed)), seed });
 
 /* ---------- Pencegah soal kembar ---------- */
 
@@ -206,6 +205,20 @@ export function sidik(s) {
   const { v, ...p } = s.teks[1];
   const jawab = s.jawab ?? s.x ?? (s.t && s.t.join('')) ?? s.suku;
   return { angka: s.teks[0] + JSON.stringify(s.suku ?? p), jawab: JSON.stringify(jawab), kunci: s.teks[0], cerita: s.teks[0] + (v ?? '') };
+}
+// Latihan campur: soal yang pernah salah lebih dulu, sisanya dari level yang sudah selesai. Topik yang sama tidak berurutan.
+export const SOAL_CAMPUR = 8;
+export function susunCampur(level, ulang, seedBaru) {
+  const r = acakan(seedBaru()), isi = r.kocok(ulang).slice(0, 4), topik = (x) => x.id.split('-')[0];
+  const seri = (id) => isi.reduce((n, x) => n + 10 * (topik(x) === topik({ id })) + (x.id === id), 0); // topik yang paling sedikit diisi dulu
+  while (isi.length < SOAL_CAMPUR) isi.push({ id: r.kocok(level).reduce((a, b) => (seri(b) < seri(a) ? b : a)) });
+  const urut = [];
+  for (const sisa = r.kocok(isi); sisa.length;) {
+    const banyak = (x) => sisa.filter((y) => topik(y) === topik(x)).length, boleh = sisa.filter((x) => !urut.length || topik(x) !== topik(urut.at(-1)));
+    const x = (boleh.length ? boleh : sisa).reduce((a, b) => (banyak(b) > banyak(a) ? b : a)); // topik terbanyak dulu, supaya tidak menumpuk di akhir
+    urut.push(...sisa.splice(sisa.indexOf(x), 1));
+  }
+  return urut;
 }
 export const soalSegar = (topik, lv, lama, seedBaru) => pilihSegar(() => buatRemaja(topik, lv, seedBaru()), sidik, lama);
 

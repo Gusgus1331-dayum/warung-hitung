@@ -113,7 +113,7 @@ export const JENIUS = ['timbangan', 'dua', 'mesin'];
 export const JUMLAH_BAB = 7;
 export const levelBab = (n) => LEVEL.filter((l) => l.bab === n);
 
-// Bab awal sesuai kelas: TK, 1, 2, 3
+// Bab awal sesuai kelas: TK, 1, 2, 3. Kelas 4 ke atas mulai di mode topik.
 export const BAB_AWAL = [1, 2, 4, 5];
 
 export const HIASAN = [
@@ -122,6 +122,15 @@ export const HIASAN = [
   { id: 'lukisan', harga: 13 }, { id: 'payung', harga: 15 }, { id: 'sangkar', harga: 17 }, { id: 'sepeda', harga: 20 },
 ];
 
-// Kunci simpanan mode remaja dan jalur hitung. Jangan diubah setelah dirilis.
-export const TOPIK_ID = ['negatif', 'urutan', 'persen', 'aljabar', 'persamaan', 'grafik', 'segitiga', 'data'];
+// Topik tiap mode. Ini juga kunci simpanan, jadi jangan diubah setelah dirilis.
+export const MODE = {
+  sd: ['kalibagi', 'pecahan', 'desimal', 'waktu', 'bangun', 'uang'],
+  smp: ['negatif', 'urutan', 'persen', 'aljabar', 'persamaan', 'grafik', 'segitiga', 'data'],
+  sma: ['keuangan', 'fungsi', 'pangkat', 'barisan', 'trigono', 'statistik'],
+};
+// Nomor kelas ikut tersimpan, jadi yang baru selalu ditambah di belakang. Urutan tampilnya terpisah.
+export const URUT_KELAS = [0, 1, 2, 3, 5, 4, 6];
+export const MODE_KELAS = { 4: 'smp', 5: 'sd', 6: 'sma' };
+export const TOPIK_ID = Object.values(MODE).flat();
+export const modeTopik = (t) => Object.keys(MODE).find((m) => MODE[m].includes(t));
 export const JALUR = ['1', '2', '3', '4', '5', '6', '7', 'r'];

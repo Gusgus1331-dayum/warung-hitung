@@ -1,16 +1,34 @@
 // Semua kalimat mode remaja. Tiap soal punya:
 // tanya = soalnya, cari = yang dicari, arti = soal yang sama dengan bahasa sehari-hari, cara = petunjuk langkah demi langkah, isi = teks di kiri dan kanan kotak isian.
 export const m = (n) => (n < 0 ? '−' + -n : String(n));
-const mk = (n) => (n < 0 ? `(${m(n)})` : String(n));
-const tambah = (n) => (n < 0 ? `− ${-n}` : `+ ${n}`);
+export const mk = (n) => (n < 0 ? `(${m(n)})` : String(n));
+export const tambah = (n) => (n < 0 ? `− ${-n}` : `+ ${n}`);
+export const pk = (a, n) => `${a}<sup>${m(n)}</sup>`; // pangkat
 export const rp = (n) => 'Rp' + n.toLocaleString('id-ID');
-const kx = (n, x = 'x') => (n === 1 ? x : n === -1 ? '−' + x : m(n) + x);
+export const kx = (n, x = 'x') => (n === 1 ? x : n === -1 ? '−' + x : m(n) + x);
 export const tulisGaris = ([g, c]) => `y = ${g ? kx(g) : ''}${g ? (c ? ' ' + tambah(c) : '') : m(c)}`.replaceAll(' ', '\u00a0'); // tidak terpotong di ujung baris
 export const tulisSisi = (a, b) => (a ? kx(a) + (b ? ' ' + tambah(b) : '') : m(b));
 export const tulisSuku = (s) => s.map(({ v, n }, i) => { const t = v ? kx(Math.abs(n), v) : Math.abs(n); return i ? `${n < 0 ? '−' : '+'} ${t}` : (n < 0 ? '−' : '') + t; }).join(' ');
 export const tulisUrut = (t) => t.map(m).join(' ').replaceAll('( ', '(').replaceAll(' )', ')').replaceAll(' ²', '²');
 
+export const MODE_NAMA = {
+  sd: ['Kantin', 'Kelas 4 sampai 6'],
+  smp: ['Angkringan', 'Kelas 7 sampai 9'],
+  sma: ['Warkop', 'SMA ke atas'],
+};
 export const TOPIK_NAMA = {
+  kalibagi: ['Kali dan bagi', 'Tabel 6 sampai 9, KPK, FPB'],
+  pecahan: ['Pecahan', 'Dari gambar sampai menghitung'],
+  desimal: ['Desimal dan satuan', 'Angka di belakang koma'],
+  waktu: ['Jam dan waktu', 'Baca jam dan kecepatan'],
+  bangun: ['Luas dan keliling', 'Persegi, segitiga, balok'],
+  uang: ['Uang dan belanja', 'Kembalian, harga, tabungan'],
+  keuangan: ['Mengatur uang', 'Bunga, cicilan, paylater, gaji'],
+  fungsi: ['Fungsi dan kuadrat', 'f(x), akar, titik puncak'],
+  pangkat: ['Pangkat dan logaritma', 'Pangkat, akar, log'],
+  barisan: ['Barisan dan deret', 'Pola, suku ke-n, jumlah'],
+  trigono: ['Trigonometri', 'Sin, cos, tan'],
+  statistik: ['Peluang dan statistik', 'Berapa cara, peluang, data'],
   negatif: ['Bilangan negatif', 'Di bawah nol'],
   urutan: ['Urutan hitung', 'Mana yang dihitung dulu'],
   persen: ['Persen dan rasio', 'Diskon dan campuran'],
@@ -21,6 +39,18 @@ export const TOPIK_NAMA = {
   data: ['Peluang dan data', 'Roda putar dan rata-rata'],
 };
 export const LEVEL_TOPIK = {
+  kalibagi: ['Kali 6 sampai 9', 'Puluhan dan ratusan', 'Kali dua angka', 'Bagi dan sisa', 'KPK dan FPB'],
+  pecahan: ['Kenal pecahan', 'Pecahan senilai', 'Samakan penyebut', 'Tambah dan kurang', 'Kali dan bagian'],
+  desimal: ['Persepuluh, perseratus', 'Tambah dan kurang', 'Ubah satuan', 'Jadi persen', 'Kali desimal'],
+  waktu: ['Baca jam', 'Berapa lama', 'Mulai dan selesai', 'Ubah satuan waktu', 'Jarak dan kecepatan'],
+  bangun: ['Persegi panjang', 'Cari sisinya', 'Segitiga dan jajar genjang', 'Bentuk L', 'Isi balok'],
+  uang: ['Kembalian', 'Total belanja', 'Harga satu barang', 'Untung dan diskon', 'Menabung'],
+  keuangan: ['Bunga tabungan', 'Cicilan dan paylater', 'Diskon ganda dan pajak', 'Gaji dan anggaran', 'Bunga berbunga'],
+  fungsi: ['Nilai fungsi', 'Fungsi di dalam fungsi', 'Akar kuadrat', 'Titik puncak', 'Diskriminan dan akar'],
+  pangkat: ['Sifat pangkat', 'Nilai pangkat', 'Bentuk akar', 'Logaritma', 'Persamaan pangkat dan log'],
+  barisan: ['Lanjutkan polanya', 'Suku ke-n', 'Jumlah deret', 'Barisan kali', 'Dari cerita'],
+  trigono: ['Kenalan sin, cos, tan', 'Sudut istimewa', 'Cari panjang sisi', 'Sudut lebih dari 90°', 'Luas, cosinus, menara'],
+  statistik: ['Berapa cara', 'Urutan penting', 'Urutan tidak penting', 'Peluang', 'Baca data'],
   negatif: ['Naik dan turun', 'Lewat nol', 'Kurangi yang negatif', 'Kali dan bagi', 'Jarak dan gabungan'],
   urutan: ['Kali lebih dulu', 'Tiga operasi', 'Kurung dulu', 'Kurung dan campuran', 'Pangkat dua'],
   persen: ['Persen gampang', 'Persen apa saja', 'Harga setelah diskon', 'Bagi menurut rasio', 'Cari harga awal'],
@@ -34,7 +64,7 @@ export const LEVEL_TOPIK = {
 const naik = (b) => (b > 0 ? 'naik' : 'turun');
 const arah = (n, plus, minus) => (n ? `${Math.abs(n)} ke ${n > 0 ? plus : minus}` : `tidak ke ${plus} atau ${minus}`);
 const awalPersen = (p, T, sepuluh) => (p % 25 ? `Cari 10% dulu: ${T} dibagi 10 = ${sepuluh}.` : `${p}% itu sama dengan ${p === 50 ? 'setengah' : p === 25 ? 'seperempat' : 'tiga perempat'}.`);
-const BARANG = ['jaket', 'tas', 'sepatu', 'helm', 'topi', 'baju'];
+export const BARANG = ['jaket', 'tas', 'sepatu', 'helm', 'topi', 'baju'];
 const BELANJA = [['es teh', 'Ongkir'], ['buku', 'Satu tas'], ['tiket', 'Parkir'], ['nasi bungkus', 'Kerupuk'], ['stiker', 'Bingkai'], ['bola', 'Pompa']];
 export const CAMPURAN = [['susu', 'teh', 'ml'], ['sirop', 'air', 'ml'], ['tepung', 'gula', 'gram'], ['kopi', 'susu', 'ml']];
 // Tiga cerita yang bertambah, lalu tiga yang berkurang. Waktunya: jam, minggu, minggu, jam, jam, jam.
@@ -435,7 +465,11 @@ export const SOAL = {
 };
 
 export const R = {
-  judul: 'Angkringan', isi: 'SMP, kelas 7 sampai 9', pilih: 'Mau latihan apa?',
+  pilih: 'Mau latihan apa?',
+  campur: 'Latihan campur', campurIsi: 'Topik diacak, soal yang pernah salah muncul lagi', campurKunci: 'Selesaikan 2 level dulu',
+  campurHasil: (a, b) => `${a} dari ${b} soal benar di percobaan pertama`, campurSisa: (n) => (n ? `${n} soal masih perlu diulang. Nanti muncul lagi di sini.` : 'Tidak ada soal yang perlu diulang.'),
+  lanjutkan: (nama, n) => `Lanjutkan ${nama}, soal ${n}`,
+  contoh: 'Contoh dulu', jawabannya: 'Jawabannya', cobaSendiri: 'Coba sendiri',
   arti: 'Maksudnya apa?', tutupArti: 'Sudah paham', cari: 'Yang dicari:', cek: 'Cek', cara: 'Caranya', lanjut: 'Lanjut', hapus: 'Hapus angka', minus: 'Tanda minus', kurangi: 'Kurangi satu', tambahi: 'Tambah satu',
   benar: ['Pas!', 'Benar!', 'Mantap!', 'Tepat!'], beruntun: (n) => `${n} beruntun`,
   salah: { nilai: 'Belum pas. Lihat petunjuknya, lalu coba lagi.', kosong: 'Isi dulu jawabannya.', urut: 'Yang itu belum boleh dihitung dulu.', hitung: 'Hitungannya belum pas.', suku: 'Dua itu tidak sejenis, jadi tidak bisa digabung.', jauh: 'Boleh saja, tapi x malah makin jauh dari sendirian. Coba yang lain.', pecahan: 'Ada yang tidak habis dibagi. Coba langkah lain dulu.' },

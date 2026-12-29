@@ -1,11 +1,11 @@
-import { LEVEL, HIASAN, BAB_AWAL, JENIUS, TOPIK_ID, levelBab } from './level.js';
+import { LEVEL, HIASAN, BAB_AWAL, JENIUS, MODE, TOPIK_ID, URUT_KELAS, MODE_KELAS, levelBab } from './level.js';
 import { buatSoal, pilihSegar, sidikSoal, seedSegar, susunLevel, susunLompat, BATAS_LOMPAT, langkah, jalankan, keadaanAwal, pas, belumDisentuh, isiDi, bisaTukar, tukarKolom, ritme, ritmeBaru, pindah, pecahkan, pilihanPecah, isiPiring, jumlah, bintangLevel, cariLevel, SOAL_PER_LEVEL } from './aturan.js';
 import { buatJenius } from './jenius.js';
 import { baca, tulis, rapikan, profilBaru, saldo, totalBintang, babTamat, levelTerbuka } from './simpan.js';
 import { T, BAB, NAMA_LEVEL, PESAN, BANTU, JAJAN, HEWAN, KELAS, TOKOH, WAKTU, HIASAN_NAMA, KOLOM, JENIUS_NAMA, ucapan } from './teks.js';
-import { pasang, tombolLembar, sorotJalur } from './lembar.js';
-import { R, TOPIK_NAMA } from './teks-remaja.js';
-import { hewan, jajan, ikon, bel, bintang, tangan, hiasanKecil, warung, angkringan, blok, cabai } from './gambar.js';
+import { pasang, bintangMode, tombolLembar, sorotJalur } from './lembar.js';
+import { R, MODE_NAMA, TOPIK_NAMA, LEVEL_TOPIK } from './teks-remaja.js';
+import { hewan, jajan, ikon, bel, bintang, tangan, hiasanKecil, warung, TEMPAT, blok, cabai } from './gambar.js';
 import { aturSuara, aturMusik, mulaiIrama, hentikanIrama, ubahIrama, bunyi, bacakan, adaPembaca, diam } from './suara.js';
 import { VERSI } from './versi.js';
 
@@ -81,7 +81,7 @@ const deretBintang = (n) => `<span class="deret" role="img" aria-label="${n} dar
 
 function gambar() {
   const fokus = document.activeElement?.id;
-  layar.className = 'hal-' + hal.nama;
+  layar.className = `hal-${hal.nama} ${lembar.kelasMode(hal.nama)}`;
   layar.innerHTML = HALAMAN[hal.nama](hal);
   if (fokus) document.getElementById(fokus)?.focus({ preventScroll: true });
   if (hal.nama === 'lembar') sorotJalur();
@@ -122,14 +122,15 @@ const HALAMAN = {
 
   baru: () => hal.hewan === undefined
     ? `${kepala(T.pilihHewan, 'kePemain')}<div class="tiga pilih">${HEWAN.map((n, i) => `<button class="kartu-hewan" data-a="pilihHewan" data-i="${i}">${hewan(i)}<span>${n}</span></button>`).join('')}</div>`
-    : `${kepala(T.pilihKelas, 'pemainBaru')}<div class="sapa">${hewan(hal.hewan, 'senang')}</div><div class="dua pilih">${KELAS.map((n, i) => `<button class="kelas k${i}" data-a="pilihKelas" data-i="${i}"><span class="tumpuk">${Array(i + 1).fill(jajan(i)).join('')}</span>${n}</button>`).join('')}</div>`,
+    : `${kepala(T.pilihKelas, 'pemainBaru')}<div class="sapa">${hewan(hal.hewan, 'senang')}</div><div class="dua pilih">${URUT_KELAS.map((k, i) => `<button class="kelas" data-a="pilihKelas" data-i="${k}"><span class="tumpuk">${Array(Math.min(i + 1, 5)).fill(jajan(i % 5)).join('')}</span>${KELAS[k]}</button>`).join('')}</div>`,
 
   menu() {
     const p = profil(), anak = Object.values(p.bintang).reduce((a, b) => a + b, 0);
     const pintu = [`<button class="pintu siang" data-a="keRumah">${warung(p.hewan, p.hiasan, 'senang')}<span><b>${T.modeAnak}</b><small>${T.modeAnakIsi}</small></span><em>${bintang()}${anak}</em></button>`,
-      `<button class="pintu malam" data-a="keRemaja">${angkringan(hewan(p.hewan, 'senang'))}<span><b>${R.judul}</b><small>${R.isi}</small></span><em>${bintang()}${totalBintang(p) - anak}</em></button>`];
+      ...Object.keys(MODE).map((md) => `<button class="pintu m-${md}" data-a="keRemaja" data-i="${md}">${TEMPAT[md](hewan(p.hewan, 'senang'))}<span><b>${MODE_NAMA[md][0]}</b><small>${MODE_NAMA[md][1]}</small></span><em>${bintang()}${bintangMode(p, md)}</em></button>`)];
+    const utama = 1 + Object.keys(MODE).indexOf(MODE_KELAS[p.kelas]); // pintu sesuai kelasnya di paling atas
     return `${kepala(T.halo(HEWAN[p.hewan]), 'kePemain')}
-      <div class="pintu-pintu">${(p.kelas === 4 ? pintu.reverse() : pintu).join('')}</div>
+      <div class="pintu-pintu">${[pintu[utama], ...pintu.filter((_, i) => i !== utama)].join('')}</div>
       <div class="baris bawah"><button class="tombol polos" data-a="musik" id="musik" aria-pressed="${data.musik}">${ikon(data.musik ? 'nada' : 'tanpaNada')}${data.musik ? T.musikNyala : T.musikMati}</button><button class="tombol polos" data-a="keOrtu">${ikon('orang')}${T.ortu}</button></div>
       <details class="kabar-baru"><summary>${T.yangBaruJudul} di versi ${VERSI}</summary><ul>${T.yangBaru.map((x) => `<li>${x}</li>`).join('')}</ul></details>`;
   },
@@ -198,7 +199,7 @@ const HALAMAN = {
   ortu() {
     const p = profil();
     const sulit = {};
-    for (const s of p.salah) sulit[s.lv] = (sulit[s.lv] || 0) + 1;
+    for (const id of [...p.salah.map((s) => s.lv), ...p.ulangTopik.map((s) => s.id)]) sulit[id] = (sulit[id] || 0) + 1;
     const daftar = Object.entries(sulit).sort((a, b) => b[1] - a[1]);
     const maju = BAB.map((b, i) => {
       const lv = levelBab(i + 1), jadi = lv.filter((l) => p.bintang[l.id]).length;
@@ -209,13 +210,15 @@ const HALAMAN = {
     const remaja = TOPIK_ID.map((t) => [t, [1, 2, 3, 4, 5].map((i) => p.remaja[`${t}-${i}`] || 0)]).filter(([, b]) => jumlah(b))
       .map(([t, b]) => `<li><b>${TOPIK_NAMA[t][0]}</b><span class="ukur"><i style="width:${b.filter(Boolean).length * 20}%"></i></span><small>${b.filter(Boolean).length} dari 5 level, ${jumlah(b)} dari 15 bintang</small></li>`).join('');
     return `${kepala(T.ortu, 'keMenu')}<div class="ortu">
-      <section><div class="siapa">${hewan(p.hewan)}<div><h2>${HEWAN[p.hewan]}</h2><p>${KELAS[p.kelas]}</p></div></div>${maju || remaja ? `<ul class="maju">${maju}${remaja}</ul>` : `<p>${T.ortuKosong}</p>`}</section>
-      <section><h2>${T.ortuSulit}</h2>${daftar.length ? `<ul>${daftar.map(([id, n]) => `<li>${NAMA_LEVEL[id]} (${n} soal)</li>`).join('')}</ul>` : `<p>${T.ortuSulitKosong}</p>`}</section>
+      <section><div class="siapa">${hewan(p.hewan)}<div><h2>${HEWAN[p.hewan]}</h2><label for="ganti-kelas">${T.kelasnya}</label> <select id="ganti-kelas">${URUT_KELAS.map((k) => `<option value="${k}" ${k === p.kelas ? 'selected' : ''}>${KELAS[k]}</option>`).join('')}</select></div></div>${maju || remaja ? `<ul class="maju">${maju}${remaja}</ul>` : `<p>${T.ortuKosong}</p>`}</section>
+      <section><h2>${T.ortuSulit}</h2>${daftar.length ? `<ul>${daftar.map(([id, n]) => `<li>${namaLatihan(id)} (${n} soal)</li>`).join('')}</ul>` : `<p>${T.ortuSulitKosong}</p>`}</section>
       <section><h2>${T.ortuCadangan}</h2><p>${T.ortuCadanganIsi}</p><div class="baris"><button class="tombol" data-a="ekspor">${T.simpanFile}</button><label class="tombol polos" for="impor">${T.pulihkan}</label><input type="file" id="impor" class="sembunyi" accept=".json,application/json"></div></section>
       <section><h2>${T.yangBaruJudul}</h2><ul>${T.yangBaru.map((x) => `<li>${x}</li>`).join('')}</ul><p>${T.tentang(VERSI)}. ${T.privasi}</p>${adaPembaca() ? '' : `<p>${T.suaraTidakAda}</p>`}
       <button class="tombol bahaya" data-a="hapus">${T.hapus}</button></section></div>`;
   },
 };
+
+const namaLatihan = (id) => { const [t, lv] = id.split('-'); return NAMA_LEVEL[id] || `${TOPIK_NAMA[t][0]}: ${LEVEL_TOPIK[t][lv - 1]}`; };
 
 /* ---------- Layar main ---------- */
 
@@ -603,7 +606,7 @@ const AKSI = {
     data.profil[hal.slot] = profilBaru(hal.hewan, +i);
     simpan();
     navigator.storage?.persist?.().catch(() => {});
-    if (+i === 4) buka('remaja');
+    if (MODE_KELAS[i]) AKSI.keRemaja(MODE_KELAS[i]);
     else mulaiLevel(BAB_AWAL[+i] + '-1');
   },
   keRumah: () => buka('rumah'),
@@ -717,6 +720,7 @@ layar.addEventListener('click', (e) => {
 });
 
 layar.addEventListener('change', async (e) => {
+  if (e.target.id === 'ganti-kelas') { profil().kelas = +e.target.value; return simpan(); }
   if (e.target.id !== 'impor' || !e.target.files[0]) return;
   let baru = null;
   try { baru = rapikan(JSON.parse(await e.target.files[0].text())); } catch { /* bukan JSON */ }

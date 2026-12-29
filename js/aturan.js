@@ -2,6 +2,7 @@
 import { LEVEL, EKSTRA } from './level.js';
 
 export const SOAL_PER_LEVEL = 6;
+export const SOAL_PER_TOPIK = 5;
 
 export function acakan(seed) {
   let a = seed >>> 0;

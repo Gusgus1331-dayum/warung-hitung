@@ -1,6 +1,6 @@
 // Simpanan di localStorage. Data dari luar (rusak, diedit, diimpor) selalu dirapikan dulu.
 import { LEVEL, HIASAN, JUMLAH_BAB, JENIUS, TOPIK_ID, JALUR } from './level.js';
-import { SOAL_PER_LEVEL } from './aturan.js';
+import { SOAL_PER_LEVEL, SOAL_PER_TOPIK } from './aturan.js';
 
 const KUNCI = 'warung-hitung';
 export const VERSI_DATA = 1;
@@ -12,15 +12,16 @@ const bulat = (x, min, maks, bawaan) => (Number.isInteger(x) && x >= min && x <=
 const objek = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
 const idLevel = new Set(LEVEL.map((l) => l.id));
 
-export const profilBaru = (hewan, kelas) => ({ hewan, kelas, bintang: {}, hiasan: [], kilat: {}, salah: [], catatan: {}, ritme: {}, jenius: {}, lanjut: null, remaja: {}, jalur: {} });
+export const profilBaru = (hewan, kelas) => ({ hewan, kelas, bintang: {}, hiasan: [], kilat: {}, salah: [], catatan: {}, ritme: {}, jenius: {}, lanjut: null, remaja: {}, jalur: {}, ulangTopik: [], lanjutTopik: null });
 export const dataBaru = () => ({ v: VERSI_DATA, versi: '', aktif: 0, suara: true, musik: true, profil: [null, null, null] });
 
+const topikSah = (s) => s && typeof s.id === 'string' && /^[a-z]+-[1-5]$/.test(s.id) && TOPIK_ID.includes(s.id.slice(0, -2)) && bulat(s.seed, 0, 4294967295, -1) >= 0;
 const soalSah = (s) => s && idLevel.has(s.lv) && bulat(s.seed, 0, 4294967295, -1) >= 0;
 const rapikanSoal = ({ lv, seed, c, ulang }) => ({ lv, seed, ...(bulat(c, 1, 3, 0) && { c }), ...(ulang === true && { ulang }) });
 
 function rapikanProfil(p) {
   if (!p || typeof p !== 'object') return null;
-  const hasil = profilBaru(bulat(p.hewan, 0, 5, 0), bulat(p.kelas, 0, 4, 0));
+  const hasil = profilBaru(bulat(p.hewan, 0, 5, 0), bulat(p.kelas, 0, 6, 0));
   for (const [id, b] of Object.entries(objek(p.bintang))) if (idLevel.has(id) && bulat(b, 1, 3, 0)) hasil.bintang[id] = b;
   hasil.hiasan = HIASAN.map((h) => h.id).filter((id) => Array.isArray(p.hiasan) && p.hiasan.includes(id));
   for (let b = 1; b <= JUMLAH_BAB; b++) {
@@ -44,6 +45,9 @@ function rapikanProfil(p) {
     const b = bulat(objek(p.remaja)[`${t}-${lv}`], 1, 3, 0);
     if (b) hasil.remaja[`${t}-${lv}`] = b;
   }
+  if (Array.isArray(p.ulangTopik)) hasil.ulangTopik = p.ulangTopik.filter(topikSah).slice(-30).map(({ id, seed }) => ({ id, seed }));
+  const lt = objek(p.lanjutTopik);
+  if (topikSah(lt)) hasil.lanjutTopik = { id: lt.id, seed: lt.seed, ke: bulat(lt.ke, 0, SOAL_PER_TOPIK - 1, 0), salah: bulat(lt.salah, 0, 999, 0) };
   const l = objek(p.lanjut);
   if (idLevel.has(l.id) && Array.isArray(l.urutan) && l.urutan.length === SOAL_PER_LEVEL && l.urutan.every(soalSah)) {
     hasil.lanjut = { id: l.id, urutan: l.urutan.map(rapikanSoal), ke: bulat(l.ke, 0, SOAL_PER_LEVEL - 1, 0), salah: bulat(l.salah, 0, 999, 0) };

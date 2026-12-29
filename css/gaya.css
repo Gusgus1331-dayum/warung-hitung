@@ -57,8 +57,8 @@ svg { display: block; }
 .kartu-hewan .hewan { height: 92px; }
 .kartu-hewan small { display: flex; align-items: center; gap: 4px; font-size: 16px; }
 .kartu-hewan.kosong { background: rgb(255 255 255 / .55); justify-content: center; gap: 8px; box-shadow: none; }
-.sapa { height: 150px; }
-.kelas { min-height: 116px; border-radius: 20px; font-size: 22px; font-weight: 800; box-shadow: var(--bayang); display: grid; place-content: center; justify-items: center; gap: 6px; background: var(--kelapa); }
+.sapa { height: 118px; }
+.kelas { min-height: 92px; border-radius: 20px; font-size: 22px; font-weight: 800; box-shadow: var(--bayang); display: grid; place-content: center; justify-items: center; gap: 6px; background: var(--kelapa); }
 .kelas .tumpuk { display: flex; } .kelas .jajan { width: 34px; margin: 0 -2px; }
 
 /* Bab sebagai lapisan kue lapis */
@@ -303,3 +303,4 @@ dialog:modal { overscroll-behavior: contain; }
   .meja .aksi .tombol { min-height: 52px; } .blok { min-height: 36px; } .piring.polosan { padding: 6px; } .hal-main .meja { padding-top: 0; gap: 6px; }
   .pembeli { width: 76px; height: 86px; } .hal-rumah .lapis { grid-auto-rows: minmax(48px, 1fr); }
 }
+.siapa select { font: inherit; color: inherit; min-height: 48px; padding: 4px 12px; border: 3px solid var(--kayu); border-radius: 12px; background: #fff; }

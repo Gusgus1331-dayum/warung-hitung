@@ -1,11 +1,15 @@
-// Layar Angkringan (mode remaja) dan Jalur Hitung. Aturannya di remaja.js dan jalur.js, kalimatnya di teks-remaja.js.
-import { TOPIK_ID } from './level.js';
-import { bintangLevel } from './aturan.js';
-import { soalSegar, awal, selesai, bolehHitung, hasilHitung, kerjakan, gabung, jarak, pilihanSisi, keduaSisi, SOAL_PER_TOPIK } from './remaja.js';
+// Layar mode topik (Kantin, Angkringan, Warkop) dan Jalur Hitung. Aturannya di remaja.js dan jalur.js, kalimatnya di teks-remaja.js.
+import './sd.js';
+import './sma.js';
+import './teks-sd.js';
+import './teks-sma.js';
+import { MODE, modeTopik } from './level.js';
+import { bintangLevel, jumlah, SOAL_PER_TOPIK } from './aturan.js';
+import { buatRemaja, soalSegar, susunCampur, sidik, awal, selesai, bolehHitung, hasilHitung, kerjakan, gabung, jarak, pilihanSisi, keduaSisi, SOAL_CAMPUR } from './remaja.js';
 import { buatJalur } from './jalur.js';
-import { SOAL, R, CAMPURAN, TOPIK_NAMA, LEVEL_TOPIK, m, rp, tulisGaris, tulisSisi, tulisSuku } from './teks-remaja.js';
+import { SOAL, R, CAMPURAN, MODE_NAMA, TOPIK_NAMA, LEVEL_TOPIK, m, rp, tulisGaris, tulisSisi, tulisSuku, tulisUrut } from './teks-remaja.js';
 import { T, BAB, ucapan } from './teks.js';
-import { ikon, bintang, angkringan, hewan } from './gambar.js';
+import { ikon, bintang, TEMPAT, hewan } from './gambar.js';
 import { bunyi, ubahIrama, bacakan } from './suara.js';
 
 const $ = (s) => document.querySelector(s);
@@ -14,6 +18,8 @@ const tunggu = (ms) => new Promise((r) => setTimeout(r, ms));
 const kelas = (o) => Object.entries(o).filter(([, v]) => v).map(([k]) => k).join(' ');
 
 let L = null; // lembar yang sedang dikerjakan
+let mode = 'smp'; // mode topik yang terakhir dibuka: sd, smp, atau sma
+const polos = (html) => html.replace(/<[^>]+>/g, '');
 
 /* ---------- Gambar tiap alat ---------- */
 
@@ -56,6 +62,33 @@ function gambarData(s, [z]) {
     <path d="M8 165h304" class="garis"/><path d="M8 ${165 - h(s.rata)}h304" class="target"/>${teksX(296, 160 - h(s.rata), s.rata, 'kuning')}</svg>`;
 }
 
+// Gambar kecil di atas kotak jawaban: jam, pecahan, dan bangun.
+function gambarBangun(g) {
+  if (g.jenis === 'jam') {
+    const di = (sudut, r) => `${(76 + r * Math.sin(sudut)).toFixed(1)} ${(76 - r * Math.cos(sudut)).toFixed(1)}`, putar = 2 * Math.PI, sj = ((g.j % 12) + g.m / 60) / 12 * putar, sm = g.m / 60 * putar;
+    return `<svg class="jam-besar" viewBox="0 0 152 152" role="img" aria-label="Jam dengan jarum pendek ${g.m ? 'lewat sedikit dari' : 'pas di'} ${g.j} dan jarum panjang di ${g.m / 5 || 12}"><circle cx="76" cy="76" r="73" class="muka"/>${Array.from({ length: 12 }, (_, i) => { const [x, y] = di(((i + 1) / 12) * putar, 58).split(' '); return teksX(x, +y + 6, i + 1, 'angka-jam'); }).join('')}
+      <path d="M76 76L${di(sj, 30)}" class="jarum pendek"/><path d="M76 76L${di(sm, 47)}" class="jarum"/><circle cx="76" cy="76" r="5" class="lampion"/></svg>`;
+  }
+  if (g.jenis === 'pecahan') return `<svg viewBox="0 0 320 90" role="img" aria-label="Batang dibagi sama besar, sebagian merah">${Array.from({ length: g.n }, (_, i) => `<rect x="${10 + i * 300 / g.n}" y="12" width="${300 / g.n}" height="66" class="${i < g.k ? 'merah' : 'putih'} sekat"/>`).join('')}</svg>`;
+  if (g.jenis === 'persegi') {
+    const sk = Math.min(210 / g.p, 100 / g.l), w = g.p * sk, h = g.l * sk, x = (320 - w) / 2;
+    return `<svg viewBox="0 0 320 152" role="img" aria-label="Persegi panjang, panjang ${g.p} cm, lebar ${g.tanya ? 'belum diketahui' : g.l + ' cm'}"><path d="M${x} ${118 - h}h${w}v${h}h${-w}z" class="bidang"/>${teksX(160, 142, g.p + ' cm', 'tebal')}${teksX(x - 30, 124 - h / 2, g.tanya ? '?' : g.l + ' cm', g.tanya ? 'kuning' : 'tebal')}</svg>`;
+  }
+  if (g.jenis === 'jajar') {
+    const sk = Math.min(190 / g.a, 95 / g.t), w = g.a * sk, h = g.t * sk, x = (320 - w - 40) / 2;
+    return `<svg viewBox="0 0 320 152" role="img" aria-label="Jajar genjang, alas ${g.a} cm, tinggi ${g.t} cm"><path d="M${x} 118h${w}l40 ${-h}h${-w}z" class="bidang"/><path d="M${x + 40} ${118 - h}V118" class="target"/>${teksX(x + w / 2, 142, g.a + ' cm', 'tebal')}${teksX(x + 68, 124 - h / 2, g.t + ' cm', 'tebal')}</svg>`;
+  }
+  if (g.jenis === 'el') {
+    const sk = Math.min(200 / g.p, 92 / g.l), w = g.p * sk, h = g.l * sk, a = g.a * sk, b = g.b * sk, x = (320 - w) / 2, y = 122 - h;
+    return `<svg viewBox="0 0 320 152" role="img" aria-label="Bentuk L dari persegi panjang ${g.p} kali ${g.l} cm, pojok kanan atasnya terpotong ${g.a} kali ${g.b} cm"><path d="M${x + w - a} ${y}h${a}v${b}" class="target"/><path d="M${x} ${y}h${w - a}v${b}h${a}v${h - b}h${-w}z" class="bidang"/>${teksX(160, 144, g.p + ' cm', 'tebal')}${teksX(x - 28, y + h / 2 + 6, g.l + ' cm', 'tebal')}${teksX(x + w - a / 2, y - 6, g.a + ' cm', 'kuning')}${teksX(x + w + 28, y + b / 2 + 6, g.b + ' cm', 'kuning')}</svg>`;
+  }
+  if (g.jenis === 'balok') {
+    const n = [g.p, g.l, g.t], maks = Math.max(...n.map((v) => (v === '?' ? 0 : v))), u = (v) => 30 + (v === '?' ? 0.6 : v / maks) * 60, w = u(g.p) * 1.5, d = u(g.l) * 0.5, h = u(g.t) * 0.85, x = (320 - w - d) / 2, y = 124, kotak = (v) => (v === '?' ? '?' : v + ' cm');
+    return `<svg viewBox="0 0 320 152" role="img" aria-label="Balok ${n.map(kotak).join(', ')}"><path d="M${x} ${y}v${-h}l${d} ${-d}h${w}v${h}l${-d} ${d}z" class="bidang"/><path d="M${x} ${y - h}h${w}v${h}M${x + w} ${y - h}l${d} ${-d}" class="garis" fill="none"/>${teksX(x + w / 2, 146, kotak(g.p), 'tebal')}${teksX(x + w + d / 2 + 26, y - d / 2 + 10, kotak(g.l), 'tebal')}${teksX(x - 28, y - h / 2 + 6, kotak(g.t), g.t === '?' ? 'kuning' : 'tebal')}</svg>`;
+  }
+  return gambarSegitiga(g);
+}
+
 function gambarSegitiga(g) {
   if (g.jenis === 'sudut') {
     // Bentuknya mengikuti sudut aslinya, lalu dikecilkan supaya muat.
@@ -71,7 +104,7 @@ function gambarSegitiga(g) {
   }
   if (g.jenis === 'segiempat') return `<svg viewBox="0 0 320 152" role="img" aria-label="Segi empat"><path d="M70 130L95 28L215 18L255 130Z" class="bidang"/>${teksX(98, 122, g.a + '°', 'tebal')}${teksX(118, 52, g.b + '°', 'tebal')}${teksX(202, 46, g.c + '°', 'tebal')}${teksX(230, 122, '?', 'kuning')}</svg>`;
   const sk = Math.min(200 / g.b, 105 / g.a), w = g.b * sk, h = g.a * sk, x0 = (320 - w) / 2, tanya = (k) => { const x = g.label ? g.label['abc'.indexOf(k)] : g.cari === k ? '?' : g[k]; return [x, x === '?' ? 'kuning' : 'tebal']; };
-  return `<svg viewBox="0 0 320 152" role="img" aria-label="Segitiga siku-siku"><path d="M${x0} 125V${125 - h}L${x0 + w} 125Z" class="bidang"/><path d="M${x0} 113h12v12" class="siku"/>${teksX(x0 - 18, 130 - h / 2, ...tanya('a'))}${teksX(x0 + w / 2, 146, ...tanya('b'))}${teksX(x0 + w / 2 + 18, 118 - h / 2, ...tanya('c'))}</svg>`;
+  return `<svg viewBox="0 0 320 152" role="img" aria-label="Segitiga siku-siku"><path d="M${x0} 125V${125 - h}L${x0 + w} 125Z" class="bidang"/><path d="M${x0} 113h12v12" class="siku"/>${g.sudut ? `<path d="M${x0 + w - 30} 125A30 30 0 0 1 ${(x0 + w - 30 * w / Math.hypot(w, h)).toFixed(1)} ${(125 - 30 * h / Math.hypot(w, h)).toFixed(1)}" class="siku"/>${teksX(x0 + w + 14, 131, 'A', 'kuning')}` : ''}${teksX(x0 - 18, 130 - h / 2, ...tanya('a'))}${teksX(x0 + w / 2, 146, ...tanya('b'))}${teksX(x0 + w / 2 + 18, 118 - h / 2, ...tanya('c'))}</svg>`;
 }
 
 const gelas = '<svg class="gelas" viewBox="0 0 30 36" aria-hidden="true"><path d="M4 4h22l-3 29H7z" fill="#c9702b"/><path d="M4 4h22l-.8 8H4.800z" fill="#f4e3c8"/><path d="M19 0l-3 14" stroke="#d7263d" stroke-width="3"/></svg>';
@@ -80,7 +113,7 @@ const gambarTimbangan = ({ a, b, c, d }) => `<div class="neraca"><div>${beban(a,
 
 const GAMBAR = {
   garis: gambarGaris, bar: gambarBar, grafik: gambarGrafik, roda: gambarRoda, data: gambarData,
-  ketik: (s) => (s.gambar ? gambarSegitiga(s.gambar) : ''),
+  ketik: (s) => (s.gambar ? gambarBangun(s.gambar) : ''),
   timbang: (s, _, k) => gambarTimbangan(k.sisi),
   suku: (s, _, k) => `<p class="persamaan">${tulisSuku(k.suku)}</p>`,
   urut: (s, _, k) => `<div class="urut">${k.t.map((x, i) => ('+−×÷²'.includes(x) ? `<button data-a="ketukOp" data-i="${i}" id="op-${i}" class="${L.op === i ? 'aktif' : ''}" ${L.kunci ? 'disabled' : ''}>${x}</button>` : `<span>${typeof x === 'number' ? m(x) : x}</span>`)).join('')}</div>`,
@@ -128,13 +161,15 @@ function halamanJalur() {
 /* ---------- Layar ---------- */
 
 const beruntun = () => (L.runtun > 1 ? `<span class="beruntun" role="img" aria-label="${R.beruntun(L.runtun)}">${ikon('kilat')}${L.runtun}</span>` : '');
-const kepalaLembar = (tengah) => `<header class="kepala"><button class="bulat" id="balik" data-a="${L.balik}" data-i="${L.bab ?? L.topik}" aria-label="${T.kembali}">${ikon('kembali')}</button>${tengah}${beruntun()}${alat.tombolSuara()}</header>`;
+const kepalaLembar = (tengah) => `<header class="kepala"><button class="bulat" id="balik" data-a="${L.balik}" data-i="${L.campur ? mode : L.bab ?? L.topik}" aria-label="${T.kembali}">${ikon('kembali')}</button>${tengah}${beruntun()}${alat.tombolSuara()}</header>`;
 let alat; // titipan dari main.js: { profil, simpan, buka, gambar, tombolSuara, kepala, deretBintang }
 
 function halamanLembar() {
   if (L.bab) return halamanJalur();
+  if (L.contoh) return halamanContoh();
+  const banyak = banyakSoal();
   const { soal: s, k } = L, x = SOAL[s.teks[0]](s.teks[1]);
-  return `${kepalaLembar(`<div class="urutan" role="img" aria-label="Soal ${L.ke + 1} dari ${SOAL_PER_TOPIK}">${Array.from({ length: SOAL_PER_TOPIK }, (_, i) => `<i class="${i < L.ke ? 'jadi' : i === L.ke ? 'kini' : ''}"></i>`).join('')}</div>`)}
+  return `${kepalaLembar(`<div class="urutan" role="img" aria-label="Soal ${L.ke + 1} dari ${banyak}">${Array.from({ length: banyak }, (_, i) => `<i class="${i < L.ke ? 'jadi' : i === L.ke ? 'kini' : ''}"></i>`).join('')}</div>`)}
     <section class="spanduk ${L.rasa}"><p class="tanya ${x.besar ? 'besar' : ''}">${x.tanya}</p><p class="cari">${R.cari} <b>${x.cari}</b></p>
       ${L.arti ? `<p class="arti">${x.arti}</p>` : ''}${L.coba && !L.beres ? `<div class="cara"><b>${R.cara}</b>${x.cara.slice(0, L.coba).map((y) => `<p>${y}</p>`).join('')}</div>` : ''}
       <div class="baris-soal"><button class="tanya-arti" id="arti" data-a="arti" aria-expanded="${L.arti}">${ikon('tanya')}${L.arti ? R.tutupArti : R.arti}</button><button class="bulat" id="baca" data-a="bacaRemaja" aria-label="${T.bacakan}">${ikon('baca')}</button></div></section>
@@ -142,28 +177,46 @@ function halamanLembar() {
     <div class="aksi">${L.lanjut ? `<button class="tombol utama" id="lanjut" data-a="lanjutRemaja">${R.lanjut}</button>` : s.jawab ? `<button class="tombol utama" id="cek" data-a="cek" ${L.kunci ? 'disabled' : ''}>${R.cek}</button>` : `<button class="tombol" id="ulang" data-a="ulangRemaja" ${L.kunci ? 'disabled' : ''}>${ikon('ulang')}${T.ulang}</button>`}</div></div>`;
 }
 
+// Satu soal yang sudah dikerjakan sampai selesai, muncul sebelum level yang belum pernah dimainkan.
+function halamanContoh() {
+  const s = L.contoh, x = SOAL[s.teks[0]](s.teks[1]), langkah = [...x.cara];
+  if (s.t) for (let t = s.t; t.length > 1;) { t = kerjakan(t, t.findIndex((_, i) => bolehHitung(t, i))); langkah.push('= ' + tulisUrut(t)); }
+  if (s.suku) { let u = s.suku; for (let i = 0; i < u.length; i++) for (let j = u.length - 1; j > i; j--) u = gabung(u, i, j) || u; langkah.push('= ' + tulisSuku(u)); }
+  return `${kepalaLembar(`<b class="tingkat">${LEVEL_TOPIK[L.topik][L.lv - 1]}</b>`)}
+    <section class="spanduk contoh"><h2>${R.contoh}</h2><p class="tanya ${x.besar ? 'besar' : ''}">${s.t ? tulisUrut(s.t) : s.suku ? tulisSuku(s.suku) : s.teks[0] === 'persamaan' ? `${tulisSisi(s.a, s.b)} = ${tulisSisi(s.c, s.d)}` : x.tanya}</p><p class="cari">${R.cari} <b>${x.cari}</b></p>
+      <p class="arti">${x.arti}</p><div class="cara"><b>${R.cara}</b>${langkah.map((y) => `<p>${y}</p>`).join('')}</div></section>
+    <div class="alat">${s.gambar || s.alat === 'grafik' || s.alat === 'roda' ? `<p class="hitung-kini">${s.gambar ? '' : R.jawabannya}</p><div id="alat-gambar" class="jenis-${s.jenis}">${GAMBAR[s.alat](s, s.jawab, awal(s))}</div>` : ''}<div class="aksi"><button class="tombol utama" id="lanjut" data-a="cobaSendiri">${R.cobaSendiri}</button></div></div>`;
+}
+
 const jumlahBintang = (p, t) => LEVEL_TOPIK[t].reduce((a, _, i) => a + (p.remaja[`${t}-${i + 1}`] || 0), 0);
+export const bintangMode = (p, md) => jumlah(MODE[md].map((t) => jumlahBintang(p, t)));
+const levelSelesai = (p, md) => Object.keys(p.remaja).filter((id) => modeTopik(id.split('-')[0]) === md);
+const ulangMode = (p, md) => p.ulangTopik.filter((x) => modeTopik(x.id.split('-')[0]) === md);
+const banyakSoal = () => (L.campur ? SOAL_CAMPUR : SOAL_PER_TOPIK);
 
 const HALAMAN = {
   remaja() {
-    const p = alat.profil(), tk = p.jalur.r?.tk || 1;
-    return `<div class="malam">${angkringan(hewan(p.hewan, 'senang'))}<div class="atas"><button class="bulat" id="balik" data-a="keMenu" aria-label="${T.kembali}">${ikon('kembali')}</button><h1>${R.judul}</h1>${alat.tombolSuara()}</div></div>
-      <nav class="daftar" aria-label="${R.pilih}">${TOPIK_ID.map((t, i) => `<button class="w${i % 4}" data-a="keTopik" data-i="${t}"><b>${TOPIK_NAMA[t][0]}</b><small>${TOPIK_NAMA[t][1]}</small><span class="dapat">${bintang(jumlahBintang(p, t) > 0)}${jumlahBintang(p, t)}/15</span></button>`).join('')}
-      <button class="jalur-masuk" data-a="mainJalur" data-i="r">${ikon('jalur')}<b>${R.jalur}</b><small>${R.jalurIsi}</small><span class="dapat">${T.tingkat(tk)}</span></button></nav>`;
+    const p = alat.profil(), tk = p.jalur.r?.tk || 1, siap = levelSelesai(p, mode).length > 1, baru = MODE[mode].find((t) => !jumlahBintang(p, t)), l = p.lanjutTopik, [lt, ll] = l ? l.id.split('-') : [];
+    return `<div class="malam">${TEMPAT[mode](hewan(p.hewan, 'senang'))}<div class="atas"><button class="bulat" id="balik" data-a="keMenu" aria-label="${T.kembali}">${ikon('kembali')}</button><h1>${MODE_NAMA[mode][0]}</h1>${alat.tombolSuara()}</div></div>
+      <nav class="daftar" aria-label="${R.pilih}">${l && MODE[mode].includes(lt) ? `<button class="terus" data-a="mainTopik" data-i="${l.id}">${R.lanjutkan(LEVEL_TOPIK[lt][ll - 1], l.ke + 1)}</button>` : ''}${MODE[mode].map((t, i) => `<button class="w${i % 4}" data-a="keTopik" data-i="${t}"><b>${TOPIK_NAMA[t][0]}</b><small>${TOPIK_NAMA[t][1]}</small>${t === baru ? `<span class="dapat sini">${T.mulaiSini}</span>` : `<span class="dapat">${bintang(jumlahBintang(p, t) > 0)}${jumlahBintang(p, t)}/15</span>`}</button>`).join('')}
+      <button class="jalur-masuk campur" data-a="mainCampur" ${siap ? '' : 'disabled'}>${ikon(siap ? 'ulang' : 'gembok')}<b>${R.campur}</b><small>${siap ? R.campurIsi : R.campurKunci}</small></button>
+      ${mode === 'smp' ? `<button class="jalur-masuk" data-a="mainJalur" data-i="r">${ikon('jalur')}<b>${R.jalur}</b><small>${R.jalurIsi}</small><span class="dapat">${T.tingkat(tk)}</span></button>` : ''}</nav>`;
   },
   topik(hal) {
-    const p = alat.profil(), t = hal.topik;
+    const p = alat.profil(), t = hal.topik, baru = LEVEL_TOPIK[t].findIndex((_, i) => !p.remaja[`${t}-${i + 1}`]);
     return `${alat.kepala(TOPIK_NAMA[t][0], 'keRemaja')}<p class="sub">${TOPIK_NAMA[t][1]}</p><div class="level tangga">${LEVEL_TOPIK[t].map((n, i) => {
-      const buka = !i || p.remaja[`${t}-${i}`];
-      return `<button data-a="mainTopik" data-i="${t}-${i + 1}" ${buka ? '' : 'disabled'}><b>${i + 1}</b><span>${n}</span>${buka ? alat.deretBintang(p.remaja[`${t}-${i + 1}`] || 0) : ikon('gembok')}</button>`;
+      const dapat = p.remaja[`${t}-${i + 1}`] || 0;
+      return `<button data-a="mainTopik" data-i="${t}-${i + 1}"><b>${i + 1}</b><span>${n}</span>${i === baru ? `<em class="sini">${T.mulaiSini}</em>` : alat.deretBintang(dapat)}</button>`;
     }).join('')}</div>`;
   },
   lembar: halamanLembar,
   lembarSelesai(hal) {
-    const balik = `<button class="bulat pojok" id="balik" data-a="${hal.balik}" data-i="${hal.bab ?? hal.topik}" aria-label="${T.kembali}">${ikon('kembali')}</button>`;
+    const balik = `<button class="bulat pojok" id="balik" data-a="${hal.balik}" data-i="${hal.campur ? mode : hal.bab ?? hal.topik}" aria-label="${T.kembali}">${ikon('kembali')}</button>`;
     const sorak = `<div class="sorak">${hewan(alat.profil().hewan, 'senang')}</div>`;
     if (hal.bab) return `<div class="selesai">${balik}${sorak}<h1>${hal.naik ? R.jalurLolos : R.jalurUlang}</h1><p>${R.jalurHasil(hal.benar, hal.total)}</p><p>${hal.naik ? R.jalurNaik(hal.tk) : R.jalurTetap}</p>
-      <div class="tumpukan"><button class="tombol utama" data-a="mainJalur" data-i="${hal.bab}">${hal.naik ? T.levelBerikut : T.mainLagi}</button><button class="tombol polos" data-a="${hal.balik}" data-i="${hal.bab}">${hal.bab === 'r' ? R.judul : BAB[hal.bab - 1].nama}</button></div></div>`;
+      <div class="tumpukan"><button class="tombol utama" data-a="mainJalur" data-i="${hal.bab}">${hal.naik ? T.levelBerikut : T.mainLagi}</button><button class="tombol polos" data-a="${hal.balik}" data-i="${hal.bab}">${hal.bab === 'r' ? MODE_NAMA.smp[0] : BAB[hal.bab - 1].nama}</button></div></div>`;
+    if (hal.campur) return `<div class="selesai">${balik}${sorak}<h1>${R.selesai[hal.dapat - 1]}</h1><p>${R.campurHasil(hal.benar, SOAL_CAMPUR)}</p><p>${R.campurSisa(ulangMode(alat.profil(), mode).length)}</p>
+      <div class="tumpukan"><button class="tombol utama" data-a="mainCampur">${T.mainLagi}</button><button class="tombol polos" data-a="keRemaja" data-i="${mode}">${MODE_NAMA[mode][0]}</button></div></div>`;
     return `<div class="selesai">${balik}${sorak}<h1>${R.selesai[hal.dapat - 1]}</h1><div class="besar">${alat.deretBintang(hal.dapat)}</div><p>${LEVEL_TOPIK[hal.topik][hal.lv - 1]}</p>
       <div class="tumpukan">${hal.lv < 5 ? `<button class="tombol utama" data-a="mainTopik" data-i="${hal.topik}-${hal.lv + 1}">${T.levelBerikut}</button>` : ''}<div class="baris"><button class="tombol polos" data-a="mainTopik" data-i="${hal.topik}-${hal.lv}">${T.mainLagi}</button><button class="tombol polos" data-a="keTopik" data-i="${hal.topik}">${T.keBab}</button></div></div></div>`;
   },
@@ -175,16 +228,29 @@ const KOSONG = { rasa: 'biasa', pesan: '', kunci: false, coba: 0, arti: false, l
 
 // Soal yang baru keluar per level, supaya main lagi pun tidak ketemu soal yang sama. shortcut: hilang saat halaman ditutup, simpan di profil kalau masih terasa berulang.
 const RIWAYAT = {};
-function ambilSoal() {
-  const s = soalSegar(L.topik, L.lv, (RIWAYAT[`${L.topik}-${L.lv}`] ??= []), seedBaru);
+const riwayat = () => (RIWAYAT[`${L.topik}-${L.lv}`] ??= []);
+function ambilSoal(seed) {
+  if (L.campur) { const [topik, lv] = L.campur[L.ke].id.split('-'); ({ seed } = L.campur[L.ke]); Object.assign(L, { topik, lv: +lv }); }
+  const s = seed === undefined ? soalSegar(L.topik, L.lv, riwayat(), seedBaru) : buatRemaja(L.topik, L.lv, seed);
+  if (seed !== undefined) riwayat().push(sidik(s));
   Object.assign(L, KOSONG, { soal: s, k: awal(s) });
+  if (L.campur) return;
+  alat.profil().lanjutTopik = { id: `${L.topik}-${L.lv}`, seed: s.seed, ke: L.ke, salah: L.salah };
+  alat.simpan();
+}
+
+// Soal yang butuh lebih dari satu kali salah disimpan, lalu dihapus begitu benar di percobaan pertama.
+function catatUlang() {
+  const p = alat.profil(), id = `${L.topik}-${L.lv}`, { seed } = L.soal, lain = p.ulangTopik.filter((x) => x.id !== id || x.seed !== seed);
+  if (!L.coba) { L.tepat++; p.ulangTopik = lain; } else if (L.coba > 1) p.ulangTopik = [...lain, { id, seed }].slice(-30);
+  alat.simpan();
 }
 
 function soalBaru() {
   ambilSoal();
   const s = L.soal;
   alat.gambar();
-  $('#siaran').textContent = SOAL[s.teks[0]](s.teks[1]).tanya;
+  $('#siaran').textContent = polos(SOAL[s.teks[0]](s.teks[1]).tanya);
 }
 
 const segar = (kunci) => { if (kunci) $('#siaran').textContent = L.pesan; alat.gambar(); };
@@ -214,8 +280,11 @@ function salah(pesan) {
 }
 
 function soalLanjut() {
-  if (++L.ke < SOAL_PER_TOPIK) return soalBaru();
+  catatUlang();
+  if (++L.ke < banyakSoal()) return soalBaru();
   const p = alat.profil(), id = `${L.topik}-${L.lv}`, dapat = bintangLevel(L.salah);
+  if (L.campur) { bunyi('menang'); return alat.buka('lembarSelesai', { campur: true, dapat, benar: L.tepat, balik: L.balik }); }
+  p.lanjutTopik = null;
   p.remaja[id] = Math.max(p.remaja[id] || 0, dapat);
   alat.simpan();
   bunyi('menang');
@@ -260,14 +329,24 @@ function geser(i, n) {
 }
 
 const AKSI = {
-  keRemaja: () => alat.buka('remaja'),
+  keRemaja(md) { if (MODE[md]) mode = md; alat.buka('remaja'); },
   keTopik: (t) => alat.buka('topik', { topik: t }),
   mainTopik(id) {
-    const [topik, lv] = id.split('-');
-    L = { topik, lv: +lv, ke: 0, salah: 0, runtun: 0, balik: 'keTopik' };
+    const [topik, lv] = id.split('-'), p = alat.profil(), l = p.lanjutTopik?.id === id ? p.lanjutTopik : { ke: 0, salah: 0 };
+    mode = modeTopik(topik);
+    L = { topik, lv: +lv, ke: l.ke, salah: l.salah, runtun: 0, tepat: 0, balik: 'keTopik' };
+    ambilSoal(l.seed);
+    // Contohnya sejenis dengan soal pertama, tapi angkanya lain.
+    if (!p.remaja[id] && !L.ke) do L.contoh = buatRemaja(topik, +lv, seedBaru()); while (L.contoh.teks[0] !== L.soal.teks[0] || sidik(L.contoh).angka === sidik(L.soal).angka);
+    alat.buka('lembar');
+  },
+  mainCampur() {
+    const p = alat.profil();
+    L = { campur: susunCampur(levelSelesai(p, mode), ulangMode(p, mode), seedBaru), ke: 0, salah: 0, runtun: 0, tepat: 0, balik: 'keRemaja' };
     ambilSoal();
     alat.buka('lembar');
   },
+  cobaSendiri() { L.contoh = null; alat.gambar(); scrollTo(0, 0); },
   mainJalur(bab) {
     const tk = alat.profil().jalur[bab]?.tk || 1;
     L = { bab, tk, ke: 0, runtun: 0, meleset: new Set(), balik: bab === 'r' ? 'keRemaja' : 'keBab', ...KOSONG, soal: buatJalur(bab, tk, seedBaru()) };
@@ -285,7 +364,7 @@ const AKSI = {
     let t = banyak ? L.k.nilai[L.slot] : L.ketik;
     if (x === 'hapus') t = t.slice(0, -1);
     else if (x === '-') t = t.startsWith('-') ? t.slice(1) : '-' + t;
-    else if (t.replace('-', '').length < 4) t = t.replace(/^(-?)0$/, '$1') + x;
+    else if (t.replace('-', '').length < 5) t = t.replace(/^(-?)0$/, '$1') + x;
     if (banyak) L.k.nilai = L.k.nilai.map((y, i) => (i === L.slot ? t : y)); else L.ketik = t;
     Object.assign(L, { pesan: '', rasa: 'biasa' });
     bunyi('taruh');
@@ -360,7 +439,8 @@ export function pasang(titipan) {
     if (angka) angka.textContent = m(+e.target.value);
     $('#kata').textContent = '';
   });
-  return { HALAMAN, AKSI };
+  // Warna layar mengikuti tempatnya. Jalur di bab anak tetap memakai warna malam.
+  return { HALAMAN, AKSI, kelasMode: (nama) => (HALAMAN[nama] && nama !== 'lembarSelesai' ? 'm-' + (L?.bab && nama === 'lembar' ? 'smp' : mode) : '') };
 }
 
 // Papan tik: angka, minus, hapus, dan Enter untuk Cek.

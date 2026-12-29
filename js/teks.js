@@ -2,7 +2,7 @@
 export const JAJAN = ['klepon', 'onde-onde', 'kue ku', 'kue lumpur', 'bolu kukus'];
 export const HEWAN = ['Anoa', 'Komodo', 'Orangutan', 'Jalak bali', 'Tarsius', 'Penyu'];
 export const TOKOH = ['Sari', 'Budi', 'Made', 'Dewi', 'Ucok', 'Ayu'];
-export const KELAS = ['TK', 'Kelas 1', 'Kelas 2', 'Kelas 3', 'SMP'];
+export const KELAS = ['TK', 'Kelas 1', 'Kelas 2', 'Kelas 3', 'SMP', 'Kelas 4 sampai 6', 'SMA ke atas'];
 export const WAKTU = ['Pagi', 'Sore'];
 
 export const BAB = [
@@ -144,11 +144,11 @@ export const T = {
   suaraTidakAda: 'Perangkat ini tidak punya suara Bahasa Indonesia, jadi soal tidak dibacakan. Efek suara tetap jalan.',
   tentang: (v) => `Versi ${v}`, privasi: 'Tanpa akun, iklan, atau pelacak.',
   // Isi daftar ini diganti tiap rilis. Muncul di menu utama dan halaman orang tua.
-  yangBaru: ['Soal SMP jauh lebih banyak: puluhan jenis soal baru di 8 topik', 'Soal dan jawaban tidak lagi berulang dalam satu level', 'Warung: pesanan baru seperti hitung gambar, lebih banyak atau lebih sedikit, dan pesanan kembar', 'Kalimat pesanan dan soal cerita lebih beragam'],
+  kelasnya: 'Kelasnya', yangBaru: ['Dua tempat baru: Kantin untuk kelas 4 sampai 6, dan Warkop untuk SMA dan dewasa muda', 'Latihan campur: topik diacak, dan soal yang pernah salah muncul lagi', 'Level baru dibuka dengan contoh soal yang sudah dikerjakan', 'Keluar di tengah level? Lanjutkan dari soal terakhir', 'Semua level SMP langsung terbuka, dan kelas bisa diganti di halaman orang tua'],
   yangBaruJudul: 'Yang baru',
   rusak: 'Simpanan lama rusak, jadi mulai dari awal. Kalau punya file cadangan, pulihkan lewat halaman Orang tua.',
   diblokir: 'Browser ini tidak mengizinkan simpanan. Game tetap jalan, tapi progres hilang kalau ditutup.',
   versiBaru: 'Versi baru sudah siap.', perbarui: 'Perbarui', sudahBaru: (v) => `Sudah diperbarui ke versi ${v}.`, tutup: 'Tutup',
 };
 
-export const ucapan = (s) => s.replaceAll('+', ' tambah ').replaceAll('−', ' kurang ').replaceAll('×', ' kali ').replaceAll('÷', ' bagi ').replaceAll('=', ' sama dengan ');
+export const ucapan = (s) => s.replace(/<sup>(\d+)<\/sup>log/g, 'log basis $1 dari').replace(/<sup>(.*?)<\/sup>/g, ' pangkat $1 ').replaceAll('√', ' akar ').replace(/(\d)\/(?=[\d?])/g, '$1 per ').replaceAll('²', ' kuadrat ').replaceAll('³', ' pangkat tiga ').replaceAll('+', ' tambah ').replaceAll('−', ' kurang ').replaceAll('×', ' kali ').replaceAll('÷', ' bagi ').replaceAll('=', ' sama dengan ');

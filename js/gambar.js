@@ -124,15 +124,40 @@ export function warung(penjaga, punya = [], rasa = 'biasa') {
 }
 
 // Angkringan: gerobak malam dengan lampu teplok dan ceret.
-export const angkringan = (penjaga) => `<svg class="gerobak" viewBox="0 0 360 170" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Angkringan malam">
+const penjagaDi = (penjaga, x, y) => `<svg x="${x}" y="${y}" width="68" height="78" viewBox="0 0 100 120">${penjaga.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`;
+const angkringan = (penjaga) => `<svg class="gerobak" viewBox="0 0 360 170" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Angkringan malam">
   <rect x="-400" y="-200" width="1160" height="400" fill="#1d2a55"/><circle cx="306" cy="34" r="15" fill="#ffe9ae"/><circle cx="299" cy="30" r="13" fill="#1d2a55"/>
   <path d="M-400 120l60-16 50 10 70-34 60 26 80-40 70 34 60-20 90 32 70-38 60 24 80-30 90 40 70-22 90 24v60h-1160z" fill="#16204a"/>
   <rect x="-400" y="148" width="1160" height="40" fill="#3b3350"/><ellipse cx="180" cy="152" rx="170" ry="12" fill="#5b4a4e"/>
   <path d="M74 44v104M286 44v104" stroke="#8b4a22" stroke-width="6"/><path d="M58 46l22-30h200l22 30z" fill="#e07a1f"/><path d="M58 46h244v9q-10 9-20 0-10 9-20 0-11 9-21 0-10 9-20 0-10 9-21 0-10 9-20 0-10 9-20 0-11 9-21 0-10 9-20 0-10 9-20 0-10 9-21 0-10 9-20 0z" fill="#c25e12"/>
-  <svg x="146" y="50" width="68" height="78" viewBox="0 0 100 120">${penjaga.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>
+  ${penjagaDi(penjaga, 146, 50)}
   <circle cx="110" cy="74" r="26" fill="#ffd36b" opacity=".25"/><path d="M110 55v8M103 66h14l3 14a10 10 0 0 1-20 0z" stroke="#7a3d1c" stroke-width="2" fill="#ffd36b"/>
   <circle cx="250" cy="74" r="26" fill="#ffd36b" opacity=".25"/><path d="M250 55v8M243 66h14l3 14a10 10 0 0 1-20 0z" stroke="#7a3d1c" stroke-width="2" fill="#ffd36b"/>
   <rect x="66" y="112" width="228" height="34" rx="3" fill="#a4572a"/><rect x="60" y="106" width="240" height="9" rx="3" fill="#7a3d1c"/>
   <path d="M84 106q-2-18 12-18t12 18zM108 98l9-7" fill="#b9c3cc" stroke="#7d8a96" stroke-width="2"/><path d="M92 88a5 5 0 0 1 8 0" fill="none" stroke="#7d8a96" stroke-width="2.500"/>
   <path d="M244 106l3-9h8l3 9zM262 106l3-9h8l3 9z" fill="#4c9a55"/><circle cx="104" cy="148" r="13" fill="none" stroke="#2a1a14" stroke-width="4"/><circle cx="256" cy="148" r="13" fill="none" stroke="#2a1a14" stroke-width="4"/>
 </svg>`;
+
+// Kantin sekolah: siang, dengan papan tulis menu dan bendera di halaman.
+const kantin = (penjaga) => `<svg class="gerobak" viewBox="0 0 360 170" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Kantin sekolah">
+  <rect x="-400" y="-200" width="1160" height="400" fill="#a9def0"/><circle cx="34" cy="34" r="16" fill="#ffd24a"/><path d="M-400 104q200-40 400-6t380-14 380 20v60h-1160z" fill="#6bbf7b"/>
+  <rect x="-400" y="148" width="1160" height="40" fill="#d9b382"/><path d="M336 148V44" stroke="#e9eef0" stroke-width="4"/><path d="M337 46h32v9h-32z" fill="#d7263d"/><path d="M337 55h32v9h-32z" fill="#fff"/>
+  <rect x="62" y="30" width="236" height="118" fill="#fff4d6"/><path d="M52 32l16-22h224l16 22z" fill="#1c7fc4"/><path d="M52 32h256v8H52z" fill="#125a8f"/>
+  <rect x="76" y="52" width="58" height="44" rx="2" fill="#14463f" stroke="#a4572a" stroke-width="4"/><path d="M84 63h22M84 73h30M84 83h18M118 62h8M120 73h6M112 83h14" stroke="#e9f7f4" stroke-width="3" stroke-linecap="round"/>
+  <rect x="228" y="54" width="56" height="5" fill="#a4572a"/><path d="M234 54V38h13v16zM252 54V42h12v12zM268 54V36h12v18z" fill="#f5b82e"/><path d="M234 38h13v4h-13zM252 42h12v4h-12zM268 36h12v4h-12z" fill="#c22f51"/>
+  ${penjagaDi(penjaga, 146, 40)}
+  <rect x="68" y="106" width="224" height="42" fill="#2f8a4e"/><path d="M68 120h224M124 106v42M180 106v42M236 106v42" stroke="#1d6b45" stroke-width="2"/><rect x="60" y="98" width="240" height="9" rx="3" fill="#7a3d1c"/>
+  <path d="M82 98q0-14 16-14t16 14z" fill="#fff"/><path d="M88 86q10-9 20 0z" fill="#f5b82e"/><path d="M244 98l-3-20h16l-3 20zM264 98l-3-20h16l-3 20z" fill="#e8607f"/><path d="M252 78l5-10M272 78l5-10" stroke="#fff" stroke-width="2.500"/>
+</svg>`;
+
+// Warkop: sore di dalam ruangan, jendela senja, lampu gantung, dan ceret kopi.
+const warkop = (penjaga) => `<svg class="gerobak" viewBox="0 0 360 170" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Warkop sore">
+  <rect x="-400" y="-200" width="1160" height="400" fill="#5a3527"/><path d="M-400 60h1160M-400 100h1160" stroke="#4a2a1e" stroke-width="3"/>
+  <rect x="52" y="22" width="256" height="82" fill="#f08a3c"/><circle cx="110" cy="84" r="24" fill="#ffd36b"/><path d="M52 104V82l24-10 20 12 30-22 26 16 34-24 30 20 28-12 34 18 30-10v34z" fill="#8a3f3a"/><path d="M52 22h256v82H52zM138 22v82M222 22v82" fill="none" stroke="#33211b" stroke-width="6"/>
+  <path d="M94-60V26M266-60V26" stroke="#1f120d" stroke-width="3"/><path d="M78 42q0-18 16-18t16 18zM250 42q0-18 16-18t16 18z" fill="#2a9d8f"/><circle cx="94" cy="44" r="7" fill="#fff0a8"/><circle cx="266" cy="44" r="7" fill="#fff0a8"/>
+  ${penjagaDi(penjaga, 146, 44)}
+  <rect x="-400" y="112" width="1160" height="60" fill="#8a4a24"/><rect x="-400" y="104" width="1160" height="10" fill="#33211b"/><path d="M20 126h70v22H20zM110 126h140v22H110zM270 126h70v22h-70z" fill="#a85f30"/>
+  <path d="M66 104V74h30v30z" fill="#c9d1d6"/><path d="M60 68h42v8H60z" fill="#7d8a96"/><path d="M96 82h12v8" fill="none" stroke="#7d8a96" stroke-width="4"/><circle cx="81" cy="88" r="6" fill="#d7263d"/>
+  <path d="M236 104l-3-15h24l-3 15zM268 104l-3-15h24l-3 15z" fill="#fff"/><path d="M257 92h7v6h-8M289 92h7v6h-8" fill="none" stroke="#fff" stroke-width="3"/><path d="M233 89h24v3h-24zM265 89h24v3h-24z" fill="#5b2f1d"/><path d="M242 84q-5-6 0-11t0-10M274 84q-5-6 0-11t0-10" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" opacity=".8"/>
+</svg>`;
+export const TEMPAT = { sd: kantin, smp: angkringan, sma: warkop };

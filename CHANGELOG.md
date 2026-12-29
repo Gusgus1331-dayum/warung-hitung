@@ -5,6 +5,22 @@ Mainkan versi terbaru: <https://gusgus1331-dayum.github.io/warung-hitung/>
 Semua perubahan penting Warung Hitung dicatat di sini. Nomor versi mengikuti [Semantic Versioning](https://semver.org/lang/id/):
 angka pertama untuk perubahan besar, kedua untuk fitur baru, ketiga untuk perbaikan.
 
+## [2.5.0] - 2026-12-29
+
+### Ditambah
+- Kantin, tempat baru untuk kelas 4 sampai 6: kali dan bagi, pecahan, desimal dan satuan, jam dan waktu, luas dan keliling, uang dan belanja. 30 level.
+- Warkop, tempat baru untuk SMA dan dewasa muda: mengatur uang (bunga, cicilan, paylater, gaji), fungsi dan kuadrat, pangkat dan logaritma, barisan dan deret, trigonometri, peluang dan statistik. 30 level.
+- Latihan campur di Kantin, Angkringan, dan Warkop: 8 soal dengan topik diacak. Soal yang pernah salah muncul lagi sampai benar di percobaan pertama.
+- Contoh soal yang sudah dikerjakan muncul sebelum level yang belum pernah dimainkan.
+- Keluar di tengah level tidak lagi mengulang dari awal. Ada tombol Lanjutkan.
+- Tanda Mulai di sini di daftar topik dan level.
+- Kelas bisa diganti di halaman orang tua. Daftar soal yang perlu dilatih sekarang mencakup semua tempat.
+
+### Diubah
+- Semua level SMP langsung terbuka. Yang sudah bisa tidak perlu mengerjakan 160 soal dulu.
+- Menu utama: tempat yang sesuai kelasnya tampil besar, yang lain jadi baris pendek.
+- Jawaban bisa sampai 5 angka.
+
 ## [2.1.0] - 2026-12-29
 
 Progres dari versi sebelumnya tetap terbaca.

@@ -1,4 +1,4 @@
-# SPEC: Warung Hitung 2.0
+# SPEC: Warung Hitung 2.5
 
 Rincian teknis untuk sesi kerja berikutnya. Keputusan produk ada di `PRD.md`.
 
@@ -107,7 +107,7 @@ Dibuat dari kode di `suara.js`, tanpa file audio. Lima nada berjarak sama, mirip
 
 ### Simpanan
 Masih format versi 1. Bidang baru, semuanya boleh tidak ada: `musik`, dan di profil `remaja` (`{"negatif-1": 3}`) serta `jalur` (`{"3": {"tk": 2, "rekor": 2}}`). `kelas` 4 = SMP.
-Level remaja yang belum selesai tidak disimpan, karena hanya lima soal.
+Sejak 2.5 level yang belum selesai disimpan, lihat Tambahan 2.5.
 
 ## Variasi soal (2.1)
 
@@ -116,3 +116,18 @@ Level remaja yang belum selesai tidak disimpan, karena hanya lima soal.
 - `pesan[1].v` memilih kalimat (`ragam` di `teks.js`, daftar berindeks `[v]` di `teks-remaja.js`). Angka soal tidak bergantung pada `v`.
 - Tes menjaga stok: tiap level SMP minimal 100 soal, 20 sesi beruntun tanpa soal atau jawaban kembar. Tiap level anak 6 soal berbeda.
 - Jenis soal SMP baru = satu fungsi di `BUAT` (`remaja.js`), satu kalimat di `SOAL` (`teks-remaja.js`), satu rumus pembanding di `HITUNG` (`tes/remaja.test.js`).
+
+## Tambahan 2.5
+
+### Tempat
+`MODE` di `level.js` memetakan tempat ke topik: `sd` (Kantin), `smp` (Angkringan), `sma` (Warkop). `MODE_KELAS` memetakan kelas ke tempat: 5 = `sd`, 4 = `smp`, 6 = `sma`. Nomor 4 tetap SMP supaya simpanan lama terbaca; urutan tampil ada di `URUT_KELAS`. Topik baru: tambah id di `MODE`, pembuat di `sd.js` atau `sma.js` (keduanya mengisi `BUAT`), dan kalimat di `teks-sd.js` atau `teks-sma.js` (keduanya mengisi `SOAL`).
+
+### Alur
+- Semua level terbuka. "Mulai di sini" menandai level pertama yang belum punya bintang.
+- Level tanpa bintang dibuka dengan satu contoh yang sudah dikerjakan (`halamanContoh`).
+- Keluar di tengah level menyimpan `lanjutTopik`. Memilih level yang sama, atau tombol Lanjutkan, meneruskan soal itu.
+- Latihan campur (`susunCampur`) terbuka setelah dua level selesai: 8 soal, maksimal 4 dari `ulangTopik`, sisanya dari level yang sudah selesai. Topik yang sama tidak berurutan. Tidak memberi bintang.
+- Soal yang salah dua kali atau lebih masuk `ulangTopik`, dan keluar kalau kemudian benar di percobaan pertama.
+
+### Simpanan
+Tetap format versi 1. Bidang baru di profil, boleh tidak ada: `ulangTopik` (`[{"id":"fungsi-3","seed":7}]`, maksimal 30) dan `lanjutTopik` (`{"id","seed","ke","salah"}` atau `null`). `kelas` 5 = kelas 4 sampai 6, 6 = SMA ke atas.

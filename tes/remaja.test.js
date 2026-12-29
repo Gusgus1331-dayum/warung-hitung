@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TOPIK, buatRemaja, soalSegar, sidik, awal, selesai, bolehHitung, kerjakan, gabung, jarak, pilihanSisi, keduaSisi } from '../js/remaja.js';
+import '../js/sd.js';
+import '../js/sma.js';
+import '../js/teks-sd.js';
+import '../js/teks-sma.js';
+import { BUAT, buatRemaja, soalSegar, susunCampur, SOAL_CAMPUR, sidik, awal, selesai, bolehHitung, kerjakan, gabung, jarak, pilihanSisi, keduaSisi } from '../js/remaja.js';
 import { buatJalur, panjangJalur } from '../js/jalur.js';
 import { SOAL, TOPIK_NAMA, LEVEL_TOPIK, R, tulisUrut } from '../js/teks-remaja.js';
 import { JALUR, TOPIK_ID } from '../js/level.js';
@@ -8,7 +12,27 @@ import { JALUR, TOPIK_ID } from '../js/level.js';
 // Jawaban dihitung ulang dari angka di soal, terpisah dari pembuatnya.
 const akar = (n) => Math.sqrt(n);
 const rata = (x) => x.reduce((a, b) => a + b) / x.length;
+const fpb = (a, b) => (b ? fpb(b, a % b) : a);
+const ringkas = (a, b) => [a / fpb(a, b), b / fpb(a, b)];
+const cariX = (cocok) => Array.from({ length: 41 }, (_, i) => i - 20).filter(cocok);
+const pilihan = (n, k) => (k === 0 ? 1 : (pilihan(n - 1, k - 1) * n) / k);
+const jejak = (n, k) => (k === 0 ? 1 : n * jejak(n - 1, k - 1));
+const deret = (n, f) => Array.from({ length: n }, (_, i) => f(i)).reduce((a, b) => a + b);
+const sinus = (d) => Math.sin((d * Math.PI) / 180), cosinus = (d) => Math.cos((d * Math.PI) / 180);
 const HITUNG = {
+  kali: (p) => [p.a * p.b], bagi: (p) => [p.a / p.b], kaliKosong: (p) => [p.h / p.a], kaliNol: (p) => [p.a * p.m * (p.b * p.n)], bagiNol: (p) => [p.a / p.b], kaliBelah: (p) => [p.a * p.b], kaliDua: (p) => [p.a * p.b], bagiBesar: (p) => [p.a / p.b], bagiSisa: (p) => [(p.a - (p.a % p.b)) / p.b, p.a % p.b], kemasan: (p) => [(p.n - (p.n % p.k)) / p.k + 1],
+  kpk: ({ a, b }) => { let n = b; while (n % a) n += b; return [n]; }, lampu: (p) => HITUNG.kpk(p), fpb: ({ a, b }) => { let n = a; while (a % n || b % n) n--; return [n]; }, bingkisan: (p) => HITUNG.fpb(p),
+  warnai: (p) => [p.p], bacaPecahan: (p) => [p.k, p.n], sisaPizza: (p) => [p.n - p.k], senilai: (p) => [(p.p / p.q) * (p.q * p.m)], sederhana: (p) => ringkas(p.a, p.b), samakan: (p) => [(p.p / p.q) * p.k, (p.s / p.t) * p.k], tambahPecahan: (p) => [(p.p / p.q + p.s / p.t) * p.k], kurangPecahan: (p) => [(p.p / p.q - p.s / p.t) * p.k], bagian: (p) => [(p.p / p.q) * p.T], kaliPecahan: (p) => ringkas(p.p * p.s, p.q * p.t), campuran: (p) => [(p.a + p.p / p.q) * p.q], bungkus: (p) => [p.n / (1 / p.q)],
+  perSepuluh: (p) => [p.n], desimalHitung: (p) => { const h = Math.round((p.op === '+' ? p.a / 10 + p.b / 10 : p.a / 10 - p.b / 10) * 10); return [(h - (h % 10)) / 10, h % 10]; }, ubahSatuan: (p) => [(p.n / 10) * [1000, 1000, 100, 1000, 10][p.u]], pisahSatuan: (p) => [p.a, p.b], desimalPersen: (p) => [p.n], pecahanPersen: (p) => [(p.p / p.q) * 100], kaliDesimal: (p) => [(p.a / 10) * p.b], hargaKilo: (p) => [(p.a / 10) * p.h],
+  bacaJam: (p) => [p.j, p.m], menitLagi: (p) => [60 - p.m], berapaLama: (p) => [p.J * 60 + p.M - p.j * 60 - p.m], selesaiJam: (p) => { const t = p.j * 60 + p.m + p.n; return [(t - (t % 60)) / 60, t % 60]; }, mulaiJam: (p) => { const t = p.J * 60 + p.M - p.n; return [(t - (t % 60)) / 60, t % 60]; }, jamKeMenit: (p) => [p.j * 60 + p.m], menitKeJam: (p) => [(p.n - (p.n % 60)) / 60, p.n % 60], mingguKeHari: (p) => [p.a * 7 + p.b], jarakTempuh: (p) => [p.k * p.t], lamaJalan: (p) => [p.s / p.k], kecepatan: (p) => [p.s / p.t],
+  luasPersegi: (p) => [p.p * p.l], kelilingPersegi: (p) => [p.p + p.l + p.p + p.l], sisiDariLuas: (p) => [p.L / p.p], sisiDariKeliling: (p) => [(p.K - 2 * p.p) / 2], luasSegitiga: (p) => [(p.a * p.b) / 2], luasJajar: (p) => [p.a * p.t], luasL: (p) => [p.p * (p.l - p.b) + (p.p - p.a) * p.b], kelilingL: (p) => [p.p + p.l + (p.p - p.a) + p.b + p.a + (p.l - p.b)], volume: (p) => [p.p * p.l * p.t], tinggiBalok: (p) => [p.V / (p.p * p.l)], akuarium: (p) => [(p.p * p.l * p.t) / 1000],
+  kembalian: (p) => [p.B - p.h], uangKurang: (p) => [p.h - p.a], totalBelanja: (p) => [p.a * p.x + p.b * p.y], hargaSatuan: (p) => [p.T / p.n], hargaLain: (p) => [(p.T / p.n) * p.k], untungTotal: (p) => [p.n * p.j - p.n * p.b], hargaDiskon: (p) => [p.T - (p.T / 100) * p.p], nabung: (p) => { let n = 0; while (p.a + n * p.s < p.T) n++; return [n]; },
+  bungaBulan: (p) => [((p.T * p.p) / 100 / 12) * p.n], bungaTahun: (p) => [p.T + ((p.T * p.p) / 100) * p.n], cicilan: (p) => [p.n * p.c - p.h], paylater: (p) => [((p.h * p.b) / 100) * p.n], mahalPersen: (p) => [((p.n * p.c) / p.h - 1) * 100], diskonGanda: (p) => { const x = p.T - (p.T * p.p) / 100; return [x - (x * p.q) / 100]; }, diskonSetara: (p) => [100 - (100 - p.p) * (1 - p.q / 100)], patungan: (p) => [(p.T + p.T / 10) / p.n], anggaran: (p) => [(p.G / 100) * p.b], lembur: (p) => [p.G + p.n * p.j], sisaGaji: (p) => [p.G - p.k - p.m * 30], majemuk: (p) => { let t = p.T; for (let i = 0; i < p.n; i++) t += (t * p.p) / 100; return [t]; }, susut: (p) => { let t = p.T; for (let i = 0; i < p.n; i++) t -= (t * p.p) / 100; return [t]; },
+  nilaiKuadrat: (p) => [p.a * p.x ** 2 + p.b * p.x + p.c], cariMasukan: (p) => cariX((x) => p.a * x + p.b === p.h), komposisi: (p) => [p.a * (p.c * p.x + p.d) + p.b], rumusKomposisi: (p) => { const f = (x) => p.a * (p.c * x + p.d) + p.b; return [f(1) - f(0), f(0)]; }, invers: (p) => cariX((x) => p.a * x + p.b === p.h), akarKuadrat: (p) => cariX((x) => x * x + p.b * x + p.c === 0), akarFaktor: (p) => cariX((x) => x * x + p.b * x + p.c === 0 && (x - p.p) * (x - p.q) === 0), puncak: (p) => { const f = (x) => x * x + p.b * x + p.c, x = cariX((n) => f(n) < f(n + 1) && f(n) < f(n - 1))[0]; return [x, f(x)]; }, puncakBola: (p) => { const f = (x) => -x * x + p.b * x + p.c, x = cariX((n) => f(n) > f(n + 1) && f(n) > f(n - 1))[0]; return [x, f(x)]; }, diskriminan: (p) => [p.b ** 2 - 4 * p.a * p.c], jumlahAkar: (p) => [-p.b / p.a, p.c / p.a],
+  pangkatKali: (p) => [Math.log(p.a ** p.m * p.a ** p.n) / Math.log(p.a)], pangkatBagi: (p) => [Math.log(p.a ** p.m / p.a ** p.n) / Math.log(p.a)], pangkatPangkat: (p) => [Math.log((p.a ** p.m) ** p.n) / Math.log(p.a)], nilaiPangkat: (p) => [p.a ** p.n], pangkatNegatif: (p) => [1 / p.a ** -p.n], pangkatTambah: (p) => [p.a ** p.n + p.b ** 2], akarSederhana: ({ n }) => { let a = 10; while (n % (a * a)) a--; return [a, n / a / a]; }, akarKali: (p) => [akar(p.a) * akar(p.b)], akarTambah: (p) => [(p.a * akar(p.c) + p.b * akar(p.c)) / akar(p.c)], log: (p) => [Math.log(p.a ** p.n) / Math.log(p.a)], logBalik: (p) => [p.a ** p.n], logTambah: (p) => [Math.log(p.a ** p.m * p.a ** p.n) / Math.log(p.a)], persamaanPangkat: (p) => cariX((x) => Math.abs(p.a ** (x + p.b) - p.a ** p.n) < 1e-9), persamaanLog: (p) => [p.a ** p.n - p.b],
+  lanjutBeda: (p) => [p.a + p.b * 4, p.a + p.b * 5], lanjutRasio: (p) => [p.a * p.k * p.k * p.k * p.k], sukuKe: (p) => [deret(p.n, (i) => (i ? p.b : p.a))], cariBeda: (p) => [(p.y - p.x) / (p.n - p.m)], jumlahSuku: (p) => [deret(p.n, (i) => p.a + i * p.b)], kursi: (p) => [deret(p.n, (i) => p.a + i * p.b)], sukuRasio: (p) => [p.a * p.k ** (p.n - 1)], jumlahRasio: (p) => [deret(p.n, (i) => p.a * p.k ** i)], bakteri: (p) => [p.a * p.k ** p.n], nabungNaik: (p) => [deret(p.n, (i) => p.a + i * p.b)], takHingga: (p) => [Math.round(deret(200, (i) => p.a / p.q ** i) * 1e6) / 1e6],
+  perbandingan: (p) => ringkas(...[[p.a, akar(p.a ** 2 + p.b ** 2)], [p.b, akar(p.a ** 2 + p.b ** 2)], [p.a, p.b]][p.f]), sudutIstimewa: ({ j, s }) => [[s * sinus(30), s * cosinus(60), s * (sinus(45) / cosinus(45)), s / sinus(30)][j]], cariSisiTrig: (p) => [(p.x / p.y) * p.s], kuadran: ({ k, s }) => Array.from({ length: 89 }, (_, i) => i + 1).filter((x) => Math.abs([sinus(s) - sinus(x), cosinus(s) + cosinus(x), sinus(s) + sinus(x), sinus(s) / cosinus(s) - sinus(x) / cosinus(x), cosinus(s) - cosinus(x), sinus(s) - cosinus(x)][k]) < 1e-9), luasSinus: (p) => [0.5 * p.a * p.b * sinus(30)], cosinus: (p) => [akar(p.a ** 2 + p.b ** 2 - 2 * p.a * p.b * cosinus(60))], menara: (p) => [p.s * (sinus(45) / cosinus(45)) + p.t],
+  caraKali: (p) => [p.a * p.b * p.c], jalanDua: (p) => [p.a * p.b + p.c * p.d], permutasi: (p) => [jejak(p.n, p.k)], pengurus: (p) => [p.a * jejak(p.b, 2)], sandi: (p) => [p.n ** p.k], kombinasi: (p) => [pilihan(p.n, p.k)], timCampur: (p) => [pilihan(p.a, p.m) * pilihan(p.b, p.n)], jabatTangan: (p) => [deret(p.n, (i) => i)], peluangBola: (p) => ringkas(p.a, p.a + p.b), peluangDuaBola: ({ a, b }) => { let n = 0, k = 0; for (let i = 0; i < a + b; i++) for (let j = 0; j < a + b; j++) if (i !== j) { k++; if (i < a && j < a) n++; } return ringkas(n, k); }, kuartil: ({ x }) => [1, 5].map((i) => x.find((y) => x.filter((z) => z < y).length === i)), rataTabel: ({ x, f }) => [rata(x.flatMap((n, i) => Array(f[i]).fill(n)))], ragam: ({ x }) => [rata(x.map((n) => (n - rata(x)) ** 2))],
   naikTurun: (p) => [p.a + p.b], mundur: (p) => [p.h - p.b], kurangNegatif: (p) => [p.a - -p.b], tambahNegatif: (p) => [p.a + -p.b], tanda: (p) => [p.op === '×' ? p.a * p.b : p.a / p.b], tandaTiga: (p) => [p.a * p.b * p.c], beda: (p) => [p.a - p.b], duaKurang: (p) => [p.a - p.b], isiKosong: (p) => [p.h - p.a], tigaCampur: (p) => [p.a + p.b - p.c],
   persen: (p) => [(p.T / 100) * p.p], persenIsi: (p) => [(p.T / 100) * p.p], berapaPersen: (p) => [(p.S / p.T) * 100], diskon: (p) => [p.T - (p.T / 100) * p.p], naikPersen: (p) => [p.T + (p.T / 100) * p.p], rasio: (p) => [((p.a + p.b) * p.k * p.a) / (p.a + p.b)], bagiUang: (p) => [((p.a + p.b) * p.k * p.a) / (p.a + p.b)], skala: (p) => [p.v ? (p.k * p.n) / p.k : p.n * p.k], hargaAwal: (p) => [(p.S / (100 - p.p)) * 100], untung: (p) => [((p.S - p.T) / p.T) * 100],
   gantiX: (p) => [p.a * p.x + p.b], gantiKurung: (p) => [p.a * (p.x + p.b)], gantiKuadrat: (p) => [p.x ** 2 + p.b], gantiXY: (p) => [p.a * p.x + p.b * p.y], faktor: (p) => [(p.a * p.b) / p.a],
@@ -20,7 +44,7 @@ const HITUNG = {
   rataBaru: (p) => [(p.n * p.m + p.z) / (p.n + 1)], nilaiPerlu: (p) => [(p.n + 1) * p.h - p.n * p.m], rataGabung: (p) => [(p.n * p.m + p.k * p.o) / (p.n + p.k)],
 };
 
-for (const t of TOPIK) test(`remaja ${t}: 5 level, 2.000 soal per level benar dan bisa diselesaikan`, () => {
+for (const t of TOPIK_ID) test(`remaja ${t}: 5 level, 2.000 soal per level benar dan bisa diselesaikan`, () => {
   assert.ok(TOPIK_NAMA[t] && LEVEL_TOPIK[t].length === 5);
   for (let lv = 1; lv <= 5; lv++) for (let seed = 0; seed < 2000; seed++) {
     const s = buatRemaja(t, lv, seed * 7919), k = awal(s), [kunci, p] = s.teks, di = `${t}-${lv} seed ${seed}`;
@@ -28,6 +52,7 @@ for (const t of TOPIK) test(`remaja ${t}: 5 level, 2.000 soal per level benar da
     assert.ok(x.tanya && x.cari && x.arti && x.cara.length === 2 && !/undefined|NaN|null|\d\.\d{4}/.test(kata), di + kata);
     assert.ok(!selesai(s, k), di + ' sudah selesai di awal');
     if (s.jawab) {
+      assert.equal(HITUNG[kunci](p).length, s.jawab.length, di + kunci); assert.ok(s.alat !== 'ketik' || s.jawab.every((n) => Math.abs(n) < 100000), di + s.jawab);
       HITUNG[kunci](p).forEach((h, i) => assert.ok(Math.abs(h - s.jawab[i]) < 1e-9 && Number.isInteger(s.jawab[i]), `${di} ${s.jawab} vs ${h}`));
       if (s.alat === 'garis') assert.ok(s.jawab[0] >= s.min && s.jawab[0] <= s.maks, di);
       if (s.alat === 'bar') assert.ok(s.jawab[0] % s.langkah === 0 && s.jawab[0] <= s.total && Number.isInteger(s.langkah), di);
@@ -63,21 +88,34 @@ test('jalur hitung: 8 jenis, 30 tingkat, selalu bulat dan di dalam batas', () =>
       assert.equal(h, nilai[i + 1]); assert.ok(Number.isInteger(h) && (j === 'r' ? Math.abs(h) <= 60 : h >= 0 && h <= 1000));
     });
   }
-  assert.deepEqual(TOPIK_ID, TOPIK); assert.ok(R.jalur);
+  assert.deepEqual([...TOPIK_ID].sort(), Object.keys(BUAT).sort()); assert.ok(R.jalur);
 });
 
 test('soal remaja tidak kembar: 20 sesi berturut-turut per level, dan stok tiap level minimal 100', () => {
   let n = 1;
   const seed = () => (n = (n + 2654435769) >>> 0);
-  for (const t of TOPIK) for (let lv = 1; lv <= 5; lv++) {
+  for (const t of TOPIK_ID) for (let lv = 1; lv <= 5; lv++) {
     const lama = [], semua = new Set();
     for (let i = 0; i < 100; i++) {
-      const k = sidik(soalSegar(t, lv, [...lama], seed));
+      const k = sidik(soalSegar(t, lv, lama.slice(-40), seed));
       assert.ok(!lama.slice(-40).some((x) => x.angka === k.angka), `${t}-${lv} soal kembar ${k.angka}`);
       assert.ok(!lama.slice(-4).some((x) => x.jawab === k.jawab), `${t}-${lv} jawaban kembar ${k.jawab}`);
       lama.push(k);
     }
     for (let i = 0; i < 4000; i++) semua.add(sidik(buatRemaja(t, lv, i * 7919)).angka);
     assert.ok(semua.size >= 100, `${t}-${lv} hanya ${semua.size} soal`);
+  }
+});
+
+test('latihan campur: 8 soal, yang pernah salah ikut, topik yang sama tidak berurutan', () => {
+  let n = 1;
+  const seed = () => (n = (n + 2654435769) >>> 0), t = (x) => x.id.split('-')[0];
+  for (let i = 0; i < 500; i++) {
+    const ulang = [{ id: 'uang-1', seed: i }, { id: 'waktu-2', seed: i }], u = susunCampur(['pecahan-1', 'pecahan-2', 'uang-1', 'waktu-1'], ulang, seed);
+    assert.equal(u.length, SOAL_CAMPUR); assert.equal(u.filter((x) => x.seed === i).length, 2);
+    assert.ok(u.every((x, j) => !j || t(x) !== t(u[j - 1])), u.map((x) => x.id).join());
+    assert.ok(u.some((x) => t(x) === 'pecahan'));
+    const dua = susunCampur(['kalibagi-3', 'uang-1'], ulang.slice(0, 1), seed); assert.ok(dua.every((x, j) => !j || t(x) !== t(dua[j - 1])), dua.map((x) => x.id).join());
+    assert.equal(susunCampur(['uang-1', 'uang-2'], Array(30).fill(ulang[0]), seed).length, SOAL_CAMPUR);
   }
 });
