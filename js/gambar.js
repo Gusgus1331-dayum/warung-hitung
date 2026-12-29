@@ -1,45 +1,62 @@
-// Semua gambar dibuat dari kode SVG, gaya potongan kertas: bidang datar, tanpa garis tepi.
-const MATA = (x1, x2, y, r = 4.5) => `<g class="kedip"><circle cx="${x1}" cy="${y}" r="${r}" fill="#2b1a12"/><circle cx="${x2}" cy="${y}" r="${r}" fill="#2b1a12"/><circle cx="${x1 + 1.5}" cy="${y - 1.5}" r="1.4" fill="#fff"/><circle cx="${x2 + 1.5}" cy="${y - 1.5}" r="1.4" fill="#fff"/></g>`;
-const mulut = (x, y, rasa, w = 8, warna = '#2b1a12') => rasa === 'senang'
-  ? `<path d="M${x - w} ${y - 1}h${w * 2}a${w} ${w} 0 0 1-${w * 2} 0z" fill="#8c2230"/>`
-  : `<path d="M${x - w + 1} ${y}q${w - 1} ${rasa === 'bingung' ? -5 : 6} ${w * 2 - 2} 0" fill="none" stroke="${warna}" stroke-width="2.6" stroke-linecap="round"/>`;
-const badan = (warna, baju) => `<path d="M14 120q0-34 36-34t36 34z" fill="${warna}"/><path d="M24 120q2-25 26-25t26 25z" fill="${baju}"/>`;
+// Semua gambar dibuat dari kode SVG, gaya potongan kertas: bidang membulat, dan sisi kanan bawahnya sedikit lebih gelap.
+const lapis = (d, gelap, terang) => `<path d="${d}" fill="${gelap}"/><path d="${d}" fill="${terang}" transform="translate(1 1.500) scale(.96)"/>`;
+// Mata besar dengan dua kilau. Saat bingung, matanya melirik ke atas dan alisnya miring.
+const mata = (x1, x2, y, rasa, r = 5.5, alis = '#2b1a12') => {
+  const [dx, dy] = rasa === 'bingung' ? [1.5, -2] : [0, 0], satu = (x) => `<ellipse cx="${x + dx}" cy="${y + dy}" rx="${r}" ry="${r * 1.15}" fill="#22140e"/><circle cx="${x + dx - r * 0.3}" cy="${y + dy - r * 0.42}" r="${r * 0.36}" fill="#fff"/><circle cx="${x + dx + r * 0.36}" cy="${y + dy + r * 0.4}" r="${r * 0.18}" fill="#fff"/>`;
+  const garis = (d) => `<path d="${d}" fill="none" stroke="${alis}" stroke-width="2.600" stroke-linecap="round"/>`, a = y - r * 1.15 - 4;
+  return `<g class="kedip">${satu(x1)}${satu(x2)}</g>${rasa === 'bingung' ? garis(`M${x1 - 5} ${a + 1}l9-4M${x2 - 4} ${a - 1}l9 3`) : rasa === 'senang' ? garis(`M${x1 - 3.5} ${a - 2}q3.500-2.500 7 0M${x2 - 3.5} ${a - 2}q3.500-2.500 7 0`) : ''}`;
+};
+const mulut = (x, y, rasa, w = 8) => rasa === 'senang'
+  ? `<path d="M${x - w} ${y - 2}q${w} 3 ${w * 2} 0 0 ${w * 1.4}-${w} ${w * 1.4}T${x - w} ${y - 2}z" fill="#7a1f2e"/><path d="M${x - w * 0.55} ${y + w * 0.75}q${w * 0.55}-${w * 0.6} ${w * 1.1} 0-${w * 0.5} ${w * 0.5}-${w * 1.1} 0z" fill="#f28a97"/>`
+  : `<path d="M${rasa === 'bingung' ? `${x - w * 0.5} ${y + 2}q${w * 0.4}-4 ${w} -1` : `${x - w * 0.7} ${y}q${w * 0.7} ${w * 0.7} ${w * 1.4} 0`}" fill="none" stroke="#2b1a12" stroke-width="2.600" stroke-linecap="round"/>`;
+const pipi = (x1, x2, y, warna = '#ef7f86') => `<ellipse cx="${x1}" cy="${y}" rx="5" ry="3.500" fill="${warna}" opacity=".75"/><ellipse cx="${x2}" cy="${y}" rx="5" ry="3.500" fill="${warna}" opacity=".75"/>`;
+const badan = (gelap, terang, baju, kerah) => `${lapis('M12 128q0-42 38-43 38 1 38 43z', gelap, terang)}<path d="M22 120q0-22 12-31 16 13 32 0 12 9 12 31z" fill="${baju}"/><path d="M34 89q16 13 32 0l3 4q-19 15-38 0z" fill="${kerah}"/>`;
 
 const HEWAN = [
-  (m) => `${badan('#5b3a29', '#f5b82e')}
-    <path d="M34 36Q26 20 30 2q8 14 12 30zM66 36Q74 20 70 2q-8 14-12 30z" fill="#2b1a12"/>
-    <path d="M28 44q-18-6-24 4 8 12 24 8zM72 44q18-6 24 4-8 12-24 8z" fill="#7a4e36"/>
-    <path d="M26 48q0-22 24-22t24 22q0 22-8 32-6 8-16 8t-16-8q-8-10-8-32z" fill="#6d4531"/>
-    <ellipse cx="50" cy="74" rx="17" ry="13" fill="#d9a988"/><ellipse cx="43" cy="70" rx="2.6" ry="2" fill="#5b3a29"/><ellipse cx="57" cy="70" rx="2.6" ry="2" fill="#5b3a29"/>
-    <path d="M37 40h7M56 40h7" stroke="#f3dcc9" stroke-width="3" stroke-linecap="round"/>${MATA(39, 61, 52)}${mulut(50, 78, m, 7)}`,
-  (m) => `${badan('#6f7d4f', '#e8607f')}
-    <path d="M22 50q0-26 28-26t28 26q4 8 2 18-4 18-30 18T20 68q-2-10 2-18z" fill="#7f8e5a"/>
-    <path d="M32 30l5-9 5 7 8-9 8 9 5-7 5 9z" fill="#5c6a40"/>
-    <path d="M22 62q28 12 56 0 2 22-28 23-30-1-28-23z" fill="#c4cc93"/>
-    <circle cx="36" cy="46" r="9" fill="#f7f3dc"/><circle cx="64" cy="46" r="9" fill="#f7f3dc"/>${MATA(37, 63, 47)}
-    <circle cx="45" cy="60" r="1.8" fill="#4c5833"/><circle cx="55" cy="60" r="1.8" fill="#4c5833"/>${mulut(50, 71, m, 11)}
-    <path d="M50 77v11m0 0l-4 6m4-6l4 6" stroke="#d63b5c" stroke-width="3" fill="none" stroke-linecap="round"/>`,
-  (m) => `${badan('#c65a1e', '#2a9d8f')}
-    <path d="M24 34Q50-4 76 34l-4 14H28z" fill="#c65a1e"/>
-    <path d="M12 56q0-24 18-24h40q18 0 18 24 0 26-20 30H32q-20-4-20-30z" fill="#8a4a34"/>
-    <path d="M28 50q0-16 11-16 7 0 11 6 4-6 11-6 11 0 11 16 0 36-22 36T28 50z" fill="#e9b48e"/>
-    <path d="M44 14l6 14 6-14 2 16H42z" fill="#a94613"/>${MATA(40, 60, 50)}<ellipse cx="50" cy="70" rx="15" ry="12" fill="#f3cdae"/>
-    <circle cx="47" cy="63" r="1.7" fill="#5b2f1d"/><circle cx="53" cy="63" r="1.7" fill="#5b2f1d"/>${mulut(50, 72, m, 8)}`,
-  (m) => `${badan('#fdfdf8', '#f5b82e')}
-    <path d="M50 26Q30 18 22 0q20 2 30 16Q58 4 74 4 70 20 58 28z" fill="#fdfdf8"/><path d="M50 26Q38 14 34 6q12 4 18 14z" fill="#dfe5e3"/>
-    <circle cx="50" cy="54" r="30" fill="#fdfdf8"/>
-    <path d="M22 50q10-14 26-2-6 16-18 14-7-2-8-12zM78 50q-10-14-26-2 6 16 18 14 7-2 8-12z" fill="#1c7fc4"/>
-    <circle cx="36" cy="51" r="6.5" fill="#fff"/><circle cx="64" cy="51" r="6.5" fill="#fff"/>${MATA(36, 64, 51, 4)}
-    ${m === 'senang' ? '<path d="M41 62h18l-9 8z" fill="#e39a1b"/><path d="M43 70h14l-7 9z" fill="#c47c0e"/>' : '<path d="M40 63q10-6 20 0l-10 14z" fill="#e39a1b"/>'}`,
-  (m) => `${badan('#a9764a', '#e8607f')}
-    <path d="M30 40Q6 34 6 14q20-4 34 16zM70 40q24-6 24-26-20-4-34 16z" fill="#a9764a"/><path d="M28 34q-14-4-16-15 12 0 22 12zM72 34q14-4 16-15-12 0-22 12z" fill="#edb9a0"/>
-    <path d="M18 56q0-30 32-30t32 30q0 30-32 30T18 56z" fill="#b98556"/><path d="M30 74q20 10 40 0-6 12-20 12t-20-12z" fill="#ecd3b0"/>
-    <circle cx="35" cy="52" r="15" fill="#f7c948"/><circle cx="65" cy="52" r="15" fill="#f7c948"/>${MATA(36, 64, 52, 8.5)}
-    <path d="M47 65h6l-3 4z" fill="#5b3a29"/>${mulut(50, 73, m, 6)}`,
-  (m) => `<path d="M6 120q0-52 44-52t44 52z" fill="#8a5a2b"/><path d="M50 72l14 14-5 18H41l-5-18zM20 92l12-4 5 18-8 14H12zM80 92l-12-4-5 18 8 14h17z" fill="#b98044"/>
-    <path d="M22 52q0-30 28-30t28 30q0 32-28 32T22 52z" fill="#5aa469"/>
-    <path d="M36 30q14-10 28 0-4 8-14 8t-14-8z" fill="#3f8450"/><circle cx="29" cy="48" r="4" fill="#3f8450"/><circle cx="71" cy="48" r="4" fill="#3f8450"/>
-    ${MATA(39, 61, 52, 5.5)}<circle cx="31" cy="63" r="4.5" fill="#f08a9c"/><circle cx="69" cy="63" r="4.5" fill="#f08a9c"/>${mulut(50, 67, m, 9)}`,
+  // Anoa: tanduk bergaris, poni, moncong lebar, syal.
+  (m) => `${badan('#573423', '#6f4632', '#f2b233', '#c97f14')}
+    <path d="M35 33Q22 24 21 4q0-3 3 0 6 14 21 23zM65 33q13-9 14-29 0-3-3 0-6 14-21 23z" fill="#3a2a24"/><path d="M23 14l6-3M26 21l7-4M77 14l-6-3M74 21l-7-4" stroke="#7d6558" stroke-width="2" stroke-linecap="round"/>
+    <path d="M27 43Q14 34 4 41q-1 12 12 15 9 1 13-4zM73 43q13-9 23-2 1 12-12 15-9 1-13-4z" fill="#6b412c"/><path d="M23 46q-8-4-14-1 2 6 8 7 5 0 8-3zM77 46q8-4 14-1-2 6-8 7-5 0-8-3z" fill="#e09a8c"/>
+    ${lapis('M50 22q27 0 27 28 0 14-5 25-5 13-22 13T28 75q-5-11-5-25 0-28 27-28z', '#5f3a28', '#80523a')}
+    <path d="M33 30q3-12 18-13 17 0 17 14-7-5-11-3 1 4-1 8-6-7-11-7-7 0-12 1z" fill="#3a2a24"/>
+    <path d="M50 60q21 0 21 14 0 13-21 13T29 74q0-14 21-14z" fill="#e8c2a2"/><ellipse cx="42" cy="68" rx="3.200" ry="2.200" fill="#7b4c38"/><ellipse cx="58" cy="68" rx="3.200" ry="2.200" fill="#7b4c38"/>
+    ${mata(38, 62, 50, m, 5.5, '#2f1c13')}${mulut(50, 75, m, 7)}`,
+  // Komodo: sisik di kepala, rahang terang, lidah bercabang.
+  (m) => `${badan('#5d7440', '#7d9553', '#e4576f', '#a93249')}
+    <path d="M27 38q-7-5-6-13 8 0 11 5-1-9 5-14 6 4 7 10 1-9 6-13 5 4 6 13 1-6 7-10 6 5 5 14 3-5 11-5 1 8-6 13z" fill="#4c6334"/>
+    ${lapis('M50 25q26 0 28 22 8 8 8 18 0 22-36 22T14 65q0-10 8-18 2-22 28-22z', '#6b8347', '#93ad62')}
+    <path d="M16 64q34 14 68 0 2 21-34 21T16 64z" fill="#e6e8b4"/><path d="M30 32h.1M70 32h.1M24 58h.1M76 58h.1M50 34h.1M43 38h.1M57 38h.1" stroke="#5d7440" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="34" cy="48" r="10.500" fill="#fbf8df"/><circle cx="66" cy="48" r="10.500" fill="#fbf8df"/>${mata(35, 65, 48.500, m, 5.5, '#3b4d27')}
+    <circle cx="45" cy="61" r="1.700" fill="#4c6334"/><circle cx="55" cy="61" r="1.700" fill="#4c6334"/>${pipi(24, 76, 63, '#e4576f')}
+    ${m === 'biasa' ? '<path d="M56 73q3 5 1 9m0 0l-4 4m4-4l4 3" stroke="#e4576f" stroke-width="2.800" fill="none" stroke-linecap="round"/>' : ''}${mulut(50, 71, m, 11)}`,
+  // Orangutan: rambut lebat berombak, bantalan pipi, wajah terang.
+  (m) => `${badan('#a94713', '#cc6124', '#1f9a8a', '#0f6b60')}
+    ${lapis('M50 12q8-9 15-9-1 5-3 8 9 1 14 8-4 1-7 2 12 9 12 30 0 22-9 30-6 6-22 6t-22-6q-9-8-9-30 0-21 12-30-3-1-7-2 5-7 14-8-2-3-3-8 7 0 15 9z', '#b24c16', '#dd7430')}
+    ${lapis('M35 42Q16 34 12 54q-2 20 12 26 8 3 14-2zM65 42q19-8 23 12 2 20-12 26-8 3-14-2z', '#7d4430', '#a2614a')}
+    <path d="M50 42q5-8 12-8 11 1 11 17 0 20-9 28-5 6-14 6t-14-6q-9-8-9-28 0-16 11-17 7 0 12 8z" fill="#f0c19c"/>
+    <path d="M50 60q16 0 16 12 0 13-16 13T34 72q0-12 16-12z" fill="#fbdcc0"/><path d="M50 14q-3 10-11 15 7 0 11-5 4 5 11 5-8-5-11-15z" fill="#b24c16"/>
+    <circle cx="47" cy="64" r="1.600" fill="#8f5138"/><circle cx="53" cy="64" r="1.600" fill="#8f5138"/>${mata(39, 61, 51, m, 5.5, '#8f4420')}${pipi(34, 66, 61)}${mulut(50, 72, m, 8)}`,
+  // Jalak Bali: jambul panjang, topeng biru, sayap berujung hitam.
+  (m) => `${badan('#c9d6dc', '#f7faf9', '#f2b233', '#c97f14')}<path d="M12 120q0-18 8-26 4 12 2 26zM88 120q0-18-8-26-4 12-2 26z" fill="#2a3942"/>
+    <path d="M44 30Q22 26 10 6q18 0 28 10Q34 6 36-2q14 6 18 16 4-10 14-13 1 14-8 28z" fill="#c9d6dc"/><path d="M46 28Q27 21 18 9q15 3 25 13Q38 9 39 3q10 7 13 19 4-8 11-13-1 11-8 20z" fill="#f7faf9"/>
+    ${lapis('M50 24q31 0 31 32 0 30-31 30T19 56q0-32 31-32z', '#c9d6dc', '#fbfdfc')}
+    <path d="M20 47q9-11 21-6 8 5 7 12-6 13-18 11-11-4-10-17zM80 47q-9-11-21-6-8 5-7 12 6 13 18 11 11-4 10-17z" fill="#2181c9"/><path d="M24 48q7-7 15-4-9 0-15 4zM76 48q-7-7-15-4 9 0 15 4z" fill="#7cc0ee"/>
+    <circle cx="35" cy="53" r="8" fill="#fff"/><circle cx="65" cy="53" r="8" fill="#fff"/>${mata(35.500, 64.500, 53, m, 5, '#1a5f96')}${pipi(27, 73, 69)}
+    ${m === 'senang' ? '<path d="M42 71q8 5 16 0-2 12-8 12t-8-12z" fill="#7a1f2e"/><path d="M39 65q11-11 22 0-3 8-11 8t-11-8z" fill="#f0a526"/><path d="M42 80q8 7 16 0-3 5-8 5t-8-5z" fill="#d18512"/>' : m === 'bingung' ? '<path d="M40 66q10-9 20 0-2 6-9 9-8-2-11-9z" fill="#f0a526"/><path d="M40 66q10 5 20 0" stroke="#b86f0a" stroke-width="2" fill="none"/>' : '<path d="M39 66q11-11 22 0-3 11-11 15-8-4-11-15z" fill="#f0a526"/><path d="M39 66q11 6 22 0" stroke="#b86f0a" stroke-width="2" fill="none"/>'}`,
+  // Tarsius: telinga lebar, mata raksasa.
+  (m) => `${badan('#8d5f3a', '#b07d50', '#8a5bc0', '#5e3a8c')}
+    ${lapis('M34 42Q9 40 5 14q1-6 8-4 20 4 31 22zM66 42q25-2 29-28-1-6-8-4-20 4-31 22z', '#8d5f3a', '#b98457')}<path d="M31 36Q15 32 12 17q14 3 23 15zM69 36q16-4 19-19-14 3-23 15z" fill="#f0b3a0"/>
+    ${lapis('M50 24q33 0 34 32-1 31-34 31T16 56q1-32 34-32z', '#94653d', '#c39163')}<path d="M50 24q-2 9 0 17 2-8 0-17zM42 26q1 7 5 12 0-8-5-12zM58 26q-1 7-5 12 0-8 5-12z" fill="#94653d"/>
+    <path d="M50 62q22 1 27 9-8 15-27 15T23 71q5-8 27-9z" fill="#f3ddbd"/>
+    <circle cx="33" cy="53" r="16" fill="#8a4f1f"/><circle cx="67" cy="53" r="16" fill="#8a4f1f"/><circle cx="33" cy="53" r="13.500" fill="#fbc540"/><circle cx="67" cy="53" r="13.500" fill="#fbc540"/><path d="M20 50a13.500 13.500 0 0 1 26 0q-13-7-26 0zM54 50a13.500 13.500 0 0 1 26 0q-13-7-26 0z" fill="#e59f1c"/>
+    ${mata(33.500, 66.500, 53.500, m === 'senang' ? 'biasa' : m, 8.5, '#6b411f')}<path d="M46 66q4-3 8 0-1 4-4 4t-4-4z" fill="#5a3420"/>${mulut(50, 74, m, 6)}`,
+  // Penyu: tempurung seperti ransel, corak di kepala.
+  (m) => `${lapis('M3 128Q3 66 50 66t47 62z', '#7a4a20', '#a86d34')}<path d="M8 104q8-3 12 2l-2 14H4zM92 104q-8-3-12 2l2 14h14zM24 82q8 2 10 8l-8 10q-8-2-10-6zM76 82q-8 2-10 8l8 10q8-2 10-6z" fill="#cf9550"/>
+    <path d="M24 120q0-28 26-30 26 2 26 30z" fill="#4e9e66"/><path d="M31 120q0-21 19-23 19 2 19 23z" fill="#f3e2ae"/><path d="M34 108h32M35 116h30" stroke="#dcc587" stroke-width="2.500"/>
+    ${lapis('M50 16q31 0 31 34 0 36-31 36T19 50q0-34 31-34z', '#438d5a', '#6cbd80')}
+    <path d="M50 18q9 1 12 6-3 8-12 8t-12-8q3-5 12-6zM33 26q4 1 4 6-3 5-8 5-1-6 4-11zM67 26q-4 1-4 6 3 5 8 5 1-6-4-11zM22 46q4 3 3 8l-4 3q-2-6 1-11zM78 46q-4 3-3 8l4 3q2-6-1-11z" fill="#3f8a57"/>
+    <circle cx="37" cy="51" r="9.500" fill="#fdfbe8"/><circle cx="63" cy="51" r="9.500" fill="#fdfbe8"/>${mata(37.500, 62.500, 51.500, m, 6, '#2b6440')}${pipi(28, 72, 66, '#ff8f93')}<path d="M47 63h.1M53 63h.1" stroke="#2b6440" stroke-width="2.600" stroke-linecap="round"/>${mulut(50, 71, m, 9)}
+    <path d="M27 87q23 13 46 0l2 6q-25 14-50 0z" fill="#ee6a4c"/><path d="M62 95l10 15-9 1-6-13z" fill="#cf4c30"/>`,
 ];
 export const hewan = (i, rasa = 'biasa') => `<svg class="hewan" viewBox="0 0 100 120" aria-hidden="true">${HEWAN[i](rasa)}</svg>`;
 

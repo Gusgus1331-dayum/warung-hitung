@@ -135,6 +135,31 @@ body:has(.trader) #tanya-isian { font: 600 24px Barlow, sans-serif; background: 
 .hal-lembar .catatan { display: none; }
 .hasil .tumpukan { width: 100%; margin: 0; align-content: start; }
 
+/* Karakter pemain ikut bereaksi di lembar soal, kalau layarnya cukup tinggi. */
+.reaksi { display: grid; justify-items: center; } .teman { display: none; }
+@media (orientation: portrait) and (min-height: 700px) { .teman { display: block; width: 64px; height: 76px; } .spanduk:has(.lain) ~ .alat .teman { width: 48px; height: 58px; } }
+.teman.senang { animation: lonjak .45s var(--lengkung); } @keyframes lonjak { 40% { transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .teman { animation: none !important; } }
+
+/* Simulasi tes */
+.hal-tes, .hal-tesMulai { max-width: 720px !important; width: 100%; }
+.tes-mulai { padding: 0 16px 24px; display: grid; gap: 16px; } .tes-mulai > p:first-child { font-size: 20px; text-wrap: pretty; } .tes-mulai ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--redup); } .catatan-kecil { font-size: 15px; color: var(--redup); text-wrap: pretty; }
+.paket { display: grid; gap: 8px; } .paket button { min-height: 72px; padding: 8px 16px; border-radius: 12px; background: var(--panel); color: inherit; text-align: left; display: grid; grid-template-columns: 1fr auto; align-items: center; align-content: center; line-height: 1.2; } .paket b { font-size: 21px; } .paket small { grid-column: 1; font-size: 16px; color: var(--redup); } .paket span { grid-area: 1 / 2 / 3; font-weight: 600; }
+.hal-tes { display: flex !important; flex-direction: column; min-height: 100dvh; } .hal-tes > .tombol { margin: 12px 12px max(16px, env(safe-area-inset-bottom)); }
+.laju { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; padding: 0 16px 16px; font-size: 15px; line-height: 16px; color: var(--redup); } .laju i { height: 6px; border-radius: 3px; background: var(--naik); overflow: hidden; } .laju u { display: block; height: 100%; background: var(--hijau); } .laju #laju-waktu { background: #8fa5b1; }
+.hal-tes .spanduk { min-height: 128px; align-content: center; text-align: center; } .hal-tes .tanya { font-size: 40px; }
+.jawaban-tes { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(72px, 120px); align-content: center; gap: 12px; padding: 16px 12px 0; } .jawaban-tes button { position: relative; border-radius: 12px; background: var(--naik); color: var(--teks); font-weight: 600; font-size: 30px; } .jawaban-tes button:active { background: var(--amber); color: var(--tinta); } .jawaban-tes kbd { position: absolute; left: 12px; top: 12px; }
+@media (hover: hover) { .jawaban-tes button:not(:active):hover { background: #325061; } .paket button:hover b { color: var(--amber); } }
+.waktu.mepet { color: var(--merah-muda); }
+@media (orientation: landscape) { .hal-tes .spanduk { align-self: stretch; margin: 0 12px; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .hal-tes { display: grid !important; grid-template: auto auto 1fr auto / 1fr 1fr; } .hal-tes > :is(.kepala, .laju) { grid-column: 1 / -1; } .laju { padding-bottom: 12px; }
+  .hal-tes .spanduk { grid-area: 3 / 1; min-height: 0; } .jawaban-tes { grid-area: 3 / 2 / 5; grid-auto-rows: 1fr; align-content: stretch; padding: 0 12px 16px 0; } .hal-tes > .tombol { grid-area: 4 / 1; }
+}
+.jejak-tes { width: 100%; } .garis-skor { fill: none; stroke: var(--hijau); stroke-width: 2.5; } .jejak-tes ~ p { font-size: 15px; color: var(--redup); } .juara .baru { color: var(--amber); font-weight: 600; }
+.per-jenis { width: 100%; border-collapse: collapse; } .per-jenis :is(th, td) { height: 32px; padding: 0; border-bottom: 1px solid var(--garis); text-align: right; } .per-jenis :is(th:first-child) { text-align: left; font-weight: 500; } .per-jenis thead th { font-size: 15px; font-weight: 500; color: var(--redup); }
+.keliru summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; color: var(--redup); } .keliru ul { margin: 0; padding: 0; list-style: none; } .keliru li { padding: 8px 0; border-bottom: 1px solid var(--garis); color: var(--redup); } .keliru b { color: var(--teks); font-size: 18px; } .keliru u { text-decoration: none; color: var(--hijau); }
+
 /* Jalur hitung */
 .hal-bab .jalur-masuk { background: var(--kelapa); margin-bottom: 0; }
 .soal-jalur { max-height: calc(100dvh - 380px); min-height: 200px; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px; align-content: start !important; flex: 1 1 200px !important; }
@@ -149,7 +174,7 @@ body:has(.trader) #tanya-isian { font: 600 24px Barlow, sans-serif; background: 
   .hal-remaja { display: grid !important; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: 32px; width: 100%; align-content: start; } .malam { padding: 16px 0 0 16px; align-self: start; position: sticky; top: 0; } .malam .gerobak { height: auto; aspect-ratio: 36 / 17; border-radius: 16px; } .malam .atas { inset: 28px 12px auto 28px; } .malam header { padding-inline: 0; } .malam .terus { width: 100%; margin-inline: 0; }
   .hal-lembar { display: grid !important; grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 6fr); max-width: 1240px !important; column-gap: 8px; height: 100dvh; } .hal-lembar > .kepala { grid-column: 1; } .hal-lembar .alat { grid-area: 1 / 2 / 3; padding-top: 12px; overflow-y: auto; } .spanduk { align-self: center; margin: 0 0 16px 16px; max-height: calc(100dvh - 90px); overflow-y: auto; }
   .soal-jalur { max-height: none; }
-  .hal-lembarSelesai { max-width: 1040px !important; width: 100%; } .hasil:not(.sempit) { grid-template: auto auto 1fr / minmax(0, 3fr) minmax(0, 2fr); column-gap: 32px; } .grafik-hasil { grid-area: 1 / 1 / 4; align-content: start; }
+  :is(.hal-lembarSelesai, .hal-tesSelesai) { max-width: 1040px !important; width: 100%; } .hasil:not(.sempit) { grid-template: auto auto 1fr / minmax(0, 3fr) minmax(0, 2fr); column-gap: 32px; } .grafik-hasil { grid-area: 1 / 1 / 4; align-content: start; }
 }
 @media (orientation: landscape) and (min-width: 960px) and (min-height: 620px) {
   .hal-pemain .sampul { padding: 48px; } .sampul h1 { font-size: 64px; letter-spacing: -.02em; } .sampul p { font-size: 20px; margin: 12px 0 24px; } .trader.hal-pemain .panel { padding: 48px 64px; }
@@ -163,6 +188,11 @@ body:has(.trader) #tanya-isian { font: 600 24px Barlow, sans-serif; background: 
   .hasil { gap: 24px; } .grafik-hasil { padding: 24px; gap: 16px; }
   .papan-angka button { height: 60px; font-size: 28px; } .urut { font-size: 50px; } .urut button { width: 68px; height: 68px; font-size: 38px; } .persamaan { font-size: 42px; } .keping button { height: 80px; min-width: 110px; font-size: 36px; } .gelas { width: 40px; } .neraca > div { min-height: 150px; } .beban b { font-size: 30px; }
   .papan-angka :is([data-i="hapus"], [data-i="-"]) { background: #213643; }
+  @media (max-height: 759px) { .papan-angka button { height: 52px; } #alat-gambar > svg:not(.grafik) { max-height: calc(100dvh - 460px); } }
+  .teman { display: block; width: 104px; height: 125px; }
+  /* Gambar soal yang tinggi lebih penting daripada karakternya. */
+  @media (max-height: 899px) { .alat:has(#alat-gambar svg:not(.mistar)) .teman { display: none; } }
+  .hal-tes .tanya { font-size: 64px; } .hal-tes .spanduk { min-height: 200px; }
   #alat-gambar > .roda { max-width: 320px; } #alat-gambar > .grafik { max-width: min(480px, 54vh); } .isian { font-size: 30px; } .isian button { height: 64px; font-size: 34px; } .hitung-kini, .hitung-kini.senang { font-size: 21px; } .waktu { font-size: 26px; }
 }
 /* Layar pendek: papan angka jadi dua baris dan gambarnya mengecil, supaya semua tombol terlihat. */

@@ -145,11 +145,25 @@ export const T = {
   suaraTidakAda: 'Perangkat ini tidak punya suara Bahasa Indonesia, jadi soal tidak dibacakan. Efek suara tetap jalan.',
   tentang: (v) => `Versi ${v}`, privasi: 'Tanpa akun, iklan, atau pelacak.',
   // Isi daftar ini diganti tiap rilis. Muncul di menu utama dan halaman orang tua.
-  kelasnya: 'Kelasnya', yangBaru: ['Tampilan baru: meja trader dengan monitor, dan soal di tiket pesanan', 'Grafik nilaimu sendiri: satu latihan jadi satu lilin, dibaca seperti grafik saham', 'Jam per soal, lalu catatan tepat dan waktunya setelah latihan', 'Tombol di menu utama langsung membuka latihan berikutnya', 'Warung untuk TK sampai kelas 3 tetap seperti biasa'],
+  kelasnya: 'Kelasnya', yangBaru: ['Simulasi tes: 20, 40, atau 80 soal dengan waktu yang jalan terus', 'Musik baru, beda tiap tempat, dan makin ramai kalau jawabanmu benar terus', 'Semua hewan digambar ulang, dan hewanmu ikut bereaksi waktu kamu mengerjakan soal', 'Kalimat soal yang kaku diganti dengan bahasa sehari-hari'],
   yangBaruJudul: 'Yang baru',
   rusak: 'Simpanan lama rusak, jadi mulai dari awal. Kalau punya file cadangan, pulihkan lewat halaman Orang tua.',
   diblokir: 'Browser ini tidak mengizinkan simpanan. Game tetap jalan, tapi progres hilang kalau ditutup.',
   versiBaru: 'Versi baru sudah siap.', perbarui: 'Perbarui', sudahBaru: (v) => `Sudah diperbarui ke versi ${v}.`, tutup: 'Tutup',
+};
+
+export const TES = {
+  judul: 'Simulasi tes', soal: 'Soal', waktu: 'Waktu', kembali: 'Kembali', lewati: 'Lewati', berhenti: 'Berhenti', sisaWaktu: 'Sisa waktu',
+  isi: 'Hitung secepat dan setepat mungkin, tanpa kalkulator dan tanpa coretan.',
+  aturan: ['Benar dapat 1, salah dikurangi 1, dilewati tidak dihitung.', 'Betul atau salahnya baru kelihatan di akhir.', 'Musiknya berhenti dulu, dan waktunya tidak bisa dijeda.'],
+  paket: (n, m) => `${n} soal, ${m} menit`, paketIsi: ['Pemanasan', 'Setengah tes', 'Tes penuh'], rekor: (n) => `Terbaik ${n}`,
+  asal: 'Bentuk 80 soal 8 menit ini diceritakan orang yang pernah ikut tes masuk perusahaan trading. Tes aslinya bisa berbeda.',
+  soalKe: (a, b) => `Soal ${a} dari ${b}`, skor: (n) => `Skor ${n}`, rincian: (b, s, k) => `${b} benar, ${s} salah, ${k} kosong`, rekorBaru: 'Ini skor terbaikmu',
+  jejak: 'Skormu selama tes', jejakIsi: (w) => `Selesai di ${w}. Garis putus-putus itu lajunya kalau semua soal terjawab benar tepat waktu.`,
+  jenis: 'Jenis', benar: 'Benar', perSoal: 'Per soal', detik: (n) => `${n} detik`, lagi: 'Tes lagi', keliru: (n) => `Lihat ${n} yang salah`, jawabanmu: (x) => `kamu jawab ${x}`,
+  berhentiTanya: 'Berhenti di tengah tes?', berhentiIsi: 'Hasil tes ini tidak disimpan. Waktunya masih jalan.',
+  nama: { tambah: 'Tambah', kurang: 'Kurang', kali: 'Kali', bagi: 'Bagi', desimal: 'Desimal', pecahan: 'Pecahan', kosong: 'Cari angkanya' },
+  latih: { tambah: ['jurus-2', 'Latih tambah kurang'], kurang: ['jurus-2', 'Latih tambah kurang'], kali: ['jurus-1', 'Latih kali cepat'], bagi: ['kalibagi-4', 'Latih pembagian'], desimal: ['desimal-5', 'Latih desimal'], pecahan: ['pecahan-4', 'Latih pecahan'], kosong: ['negatif-5', 'Latih cari angka'] },
 };
 
 export const ucapan = (s) => s.replace(/<sup>(\d+)<\/sup>log/g, 'log basis $1 dari').replace(/<sup>(.*?)<\/sup>/g, ' pangkat $1 ').replaceAll('√', ' akar ').replace(/(\d)\/(?=[\d?])/g, '$1 per ').replaceAll('²', ' kuadrat ').replaceAll('³', ' pangkat tiga ').replaceAll('+', ' tambah ').replaceAll('−', ' kurang ').replaceAll('×', ' kali ').replaceAll('÷', ' bagi ').replaceAll('=', ' sama dengan ');

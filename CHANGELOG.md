@@ -5,6 +5,19 @@ Mainkan versi terbaru: <https://gusgus1331-dayum.github.io/warung-hitung/>
 Semua perubahan penting Warung Hitung dicatat di sini. Nomor versi mengikuti [Semantic Versioning](https://semver.org/lang/id/):
 angka pertama untuk perubahan besar, kedua untuk fitur baru, ketiga untuk perbaikan.
 
+## [3.1.0] - 2026-12-29
+
+Progres dari versi sebelumnya tetap terbaca.
+
+### Ditambah
+- Simulasi tes: 20 soal 2 menit, 40 soal 4 menit, atau 80 soal 8 menit. Pilihan ganda, benar +1, salah −1, dan hasilnya baru kelihatan di akhir. Ada laju skor, ketepatan dan waktu per jenis hitungan, daftar yang salah, dan saran latihan. Bukanya dari menu utama (kelas 4 ke atas) atau dari Bursa.
+- Hewan pemain ikut bereaksi di layar soal. Di HP yang layarnya pendek, tempatnya tetap dipakai untuk soal.
+
+### Diubah
+- Musiknya baru: piano listrik, bas, ketukan, dan melodi, tanpa lirik. Warung riang, Kantin sampai Warkop santai, Bursa lebih melaju. Lapisannya bertambah saat jawaban benar beruntun, dan tidak putus lagi di antara dua latihan.
+- Enam hewan digambar ulang dengan bayangan, ekspresi, dan baju yang lebih rapi.
+- Sekitar 40 jenis soal memakai kalimat yang lebih mudah dimengerti. Hitungannya tidak berubah.
+
 ## [3.0.0] - 2026-12-29
 
 Tampilannya dirombak supaya terasa seperti meja trader. Progres dari versi sebelumnya tetap terbaca.

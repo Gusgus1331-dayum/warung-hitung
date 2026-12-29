@@ -146,4 +146,19 @@ Diminta 29 Desember 2026.
 - Tidak memakai nama, logo, atau tampilan perusahaan mana pun.
 - Belum ada simulasi tes penuh dengan batas waktu.
 
+# Versi 3.1 "Simulasi tes"
+
+**Pemain:** kelas 4 sampai dewasa muda. **Tujuan:** merasakan tes hitung yang dikejar waktu, dan betah berlatih lebih lama.
+
+## Isi
+- Simulasi tes 20, 40, dan 80 soal. Rata-rata 6 detik per soal. Hasilnya menunjukkan jenis hitungan mana yang paling lemah, lalu mengarahkan ke latihannya.
+- Musik lo-fi tanpa lirik, tiga lagu untuk tiga suasana. Saat simulasi tes musiknya berhenti.
+- Karakter baru yang ikut bereaksi di layar soal.
+- Kalimat soal yang kaku diganti dengan bahasa sehari-hari.
+
+## Batas
+- Bentuk 80 soal 8 menit berasal dari cerita peserta tes, bukan dari perusahaannya. Skor di sini bukan ramalan lolos.
+- Musik belum terbukti menambah fokus. Penelitian menunjukkan lirik mengganggu, jadi musiknya tanpa lirik dan selalu bisa dimatikan.
+- Hasil simulasi tes tidak masuk ke grafik lilin.
+
 **Berikutnya:** olimpiade.

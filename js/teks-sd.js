@@ -105,7 +105,7 @@ Object.assign(SOAL, {
     lain: `${lainFPB(a, b)} Cara ini sudah ada di buku matematika Tiongkok kuno.`,
   }),
   bingkisan: ({ a, b }) => ({
-    tanya: `Ada ${a} pensil dan ${b} buku. Semua dibuat jadi bingkisan yang isinya sama persis.`, cari: 'Paling banyak jadi berapa bingkisan',
+    tanya: `Ada ${a} pensil dan ${b} buku. Mau dibagi ke beberapa bingkisan, isinya harus sama persis dan tidak ada sisa.`, cari: 'Paling banyak bisa jadi berapa bingkisan',
     arti: `Banyaknya bingkisan harus bisa membagi habis ${a} pensil dan juga ${b} buku. Cari yang terbesar. Itu namanya FPB.`,
     cara: [`Yang bisa membagi habis ${a}: ${faktor(a).join(', ')}.`, `Yang terbesar dan juga membagi habis ${b} adalah ${FPB(a, b)}`],
     lain: lainFPB(a, b),
@@ -125,7 +125,7 @@ Object.assign(SOAL, {
   }),
   sisaPizza: ({ k, n, v }) => ({
     tanya: [`Pizza dipotong ${n} sama besar. Sudah dimakan ${k} potong.`, `Cokelat dibagi ${n} kotak sama besar. Sudah diambil ${k} kotak.`, `Pagar punya ${n} papan sama besar. Sudah dicat ${k} papan.`][v], cari: `${['Pizza yang tersisa', 'Cokelat yang tersisa', 'Pagar yang belum dicat'][v]}`, isi: [['', `/${n}`]],
-    arti: `Semuanya ${n}/${n}, artinya utuh. Diambil ${k}/${n}.`,
+    arti: `Pizza utuh itu ${n} potong dari ${n}, ditulis ${n}/${n}. Yang dimakan ${k} potong, jadi ${k}/${n}. Sisanya berapa per ${n}?`,
     cara: [`Yang utuh itu ${n}/${n}. Kurangi ${k}/${n}.`, `${n} − ${k} = ${n - k}, jadi ${n - k}/${n}`],
     lain: `Naik dari yang sudah diambil: ${k}/${n} perlu ditambah berapa supaya utuh? ${k} + ${n - k} = ${n}, jadi ${n - k}/${n}.`,
   }),
@@ -142,7 +142,7 @@ Object.assign(SOAL, {
     lain: g === [2, 3, 5].find((n) => g % n === 0) ? `Bingung dibagi berapa? Lihat selisihnya: ${b} − ${a} = ${b - a}. Pembagi yang cocok pasti juga membagi habis ${b - a}. Di sini ${g}.` : `Pelan-pelan juga sampai: ${susutPecahan(a, b, g)}.`,
   }; },
   samakan: ({ p, q, s, t, k }) => ({
-    tanya: `Samakan angka bawah ${p}/${q} dan ${s}/${t}.`, cari: `Keduanya jadi per ${k}`, isi: [[`${p}/${q} =`, `/${k}`], [`${s}/${t} =`, `/${k}`]],
+    tanya: `Ubah ${p}/${q} dan ${s}/${t} supaya angka bawahnya sama.`, cari: `Angka atasnya kalau dua-duanya jadi per ${k}`, isi: [[`${p}/${q} =`, `/${k}`], [`${s}/${t} =`, `/${k}`]],
     arti: `Kalau angka bawahnya sama, dua pecahan gampang dibandingkan. ${k} dipilih karena habis dibagi ${q} dan ${t}.`,
     cara: [`Dari ${q} ke ${k} dikali ${k / q}. Dari ${t} ke ${k} dikali ${k / t}.`, `${SAMA(p, q, k)}, dan ${SAMA(s, t, k)}`],
     lain: `Bayangkan kue ${k} potong. ${potongan(p, q, k)} ${potongan(s, t, k)}`,
@@ -293,13 +293,13 @@ Object.assign(SOAL, {
     lain: `Catat jaraknya tiap jam: ${deretan(t, (i) => k * (i + 1))}. Yang ke-${t} jawabannya.`,
   }),
   lamaJalan: ({ k, s, v }) => ({
-    tanya: `${NAIK[v]} mau menempuh ${s} km. Tiap jam bisa ${k} km.`, cari: 'Lama perjalanannya', isi: [['', 'jam']],
+    tanya: `${NAIK[v]} mau pergi sejauh ${s} km. Dalam 1 jam dapat ${k} km.`, cari: 'Berapa jam sampainya', isi: [['', 'jam']],
     arti: `Tiap jam dapat ${k} km. Butuh berapa jam supaya sampai ${s} km?`,
     cara: ['Waktu = jarak ÷ kecepatan.', `${s} ÷ ${k} = ${s / k} jam`],
     lain: `Catat jaraknya tiap jam: ${deretan(s / k, (i) => k * (i + 1))}. Sampai ${s} km di jam ke-${s / k}.`,
   }),
   kecepatan: ({ t, s, v }) => ({
-    tanya: `${NAIK[v]} menempuh ${s} km dalam ${t} jam.`, cari: 'Kecepatan rata-ratanya', isi: [['', 'km/jam']],
+    tanya: `${NAIK[v]} jalan sejauh ${s} km selama ${t} jam.`, cari: 'Rata-rata berapa km tiap jam', isi: [['', 'km/jam']],
     arti: `${s} km dibagi rata ke ${t} jam. Tiap jam dapat berapa km?`,
     cara: ['Kecepatan = jarak ÷ waktu.', `${s} ÷ ${t} = ${s / t} km/jam`],
     lain: `Tebak lalu betulkan. Coba ${s / t - 5} km/jam: ${t} × ${s / t - 5} = ${s - 5 * t}, kurang ${5 * t} km. Bagi ke ${t} jam: ${5 * t} ÷ ${t} = 5. Jadi ${s / t - 5} + 5 = ${s / t}.`,

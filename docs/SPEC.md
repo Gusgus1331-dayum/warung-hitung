@@ -103,7 +103,7 @@ Salah 1 dan 2 kali membuka satu baris `cara`. Salah ketiga membuka semuanya, lal
 `buatJalur(jenis, tk, seed)`, jenis `1`–`7` (bab) atau `r` (remaja, dengan bilangan negatif). Panjangnya 5 + tingkat, maksimal 16. Benar di percobaan pertama ≥ 80% = naik tingkat. Salah ketiga di satu kotak membuka jawabannya.
 
 ### Musik
-Dibuat dari kode di `suara.js`, tanpa file audio. Lima nada berjarak sama, mirip slendro, tempo 92 (anak) dan 104 (lembar). `ubahIrama(true)` menambah satu lapis, sampai 3. `ubahIrama(false)` meredupkan musik sekitar satu detik dan menurunkan dua lapis. Berhenti di luar layar main, saat tab ditinggalkan, dan kalau `musik` atau `suara` mati.
+Dibuat dari kode di `suara.js`, tanpa file audio. Sejak 3.1 ada tiga lagu di `LAGU` (tempo, ayunan, akor bagian A dan B) dan pola di `KETUK`. `LAGU_LAYAR` di `main.js` memilih lagu per halaman, halaman yang tidak ada di situ sunyi. Melodinya lima nada (do re mi sol la), jadi cocok dengan semua akornya. `ubahIrama(true)` menambah satu lapis, sampai 3. `ubahIrama(false)` meredupkan musik sekitar satu detik dan mengurangi satu lapis. Bas sengaja pelan, karena speaker HP hampir tidak bisa membunyikannya.
 
 ### Simpanan
 Masih format versi 1. Bidang baru, semuanya boleh tidak ada: `musik`, dan di profil `remaja` (`{"negatif-1": 3}`) serta `jalur` (`{"3": {"tk": 2, "rekor": 2}}`). `kelas` 4 = SMP.
@@ -165,3 +165,19 @@ Tetap format versi 1. Bidang baru di profil, boleh tidak ada: `ulangTopik` (`[{"
 
 ### Simpanan
 Tetap format versi 1. Bidang baru, boleh tidak ada: `lilin` di profil dan `rekam` di `lanjutTopik`. Isi yang tidak masuk akal dibuang saat dibaca.
+
+## Tambahan 3.1
+
+### Simulasi tes
+- `tes.js`: `PAKET_TES` = `[banyak, detik]`. `buatTes(banyak, seed)` membagi jenis per 10 soal menurut `PORSI`, sulitnya naik tiga tahap, dan tidak ada soal kembar. Desimal dihitung sebagai bilangan bulat lalu diberi koma, jadi tidak ada galat pecahan biner.
+- Pilihan selalu empat dengan nilai berbeda. Sebagian pengecoh berangka satuan sama dengan jawabannya, supaya tidak bisa ditebak dari angka belakang.
+- `nilaiTes`: benar +1, salah −1, dilewati dan belum dikerjakan 0.
+- `layar-tes.js`: sisa waktu dihitung dari `Date.now()`, jadi tetap berjalan walau tab ditinggalkan. Tombol kembali bertanya dulu. Tes yang ditinggalkan tidak disimpan. Papan tik: 1 sampai 4 menjawab, 0 melewati.
+- Tes menghitung ulang 28.000 soal dengan penghitung terpisah.
+
+### Karakter
+- Semua hewan di `gambar.js` memakai `mata`, `mulut`, dan `badan` yang sama. Ekspresinya `biasa`, `senang`, dan `bingung`.
+- `.teman` di lembar soal hanya tampil di layar tegak setinggi 700px ke atas, dan di laptop.
+
+### Simpanan
+Tetap format versi 1. Bidang baru di profil, boleh tidak ada: `tes`, berisi `[banyak soal, benar, salah, detik]`, maksimal 20.

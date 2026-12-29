@@ -10,6 +10,8 @@ Game matematika gratis untuk anak 5 tahun sampai dewasa muda, langsung di browse
 
 Menu utamanya meja trader. Setiap latihan dari Kantin sampai Bursa jadi satu lilin di grafik nilai, dan setiap soal dicatat waktunya, supaya terbiasa dengan hitungan yang dinilai dari tepat dan cepat.
 
+**Simulasi tes** ada di menu utama untuk kelas 4 ke atas: 20, 40, atau 80 soal hitungan dengan waktu yang jalan terus, benar +1 dan salah −1. Bentuknya meniru cerita orang yang pernah ikut tes masuk perusahaan trading, jadi tes aslinya bisa berbeda.
+
 Level baru dibuka dengan contoh yang sudah dikerjakan. Dari Kantin sampai Bursa, setiap soal ditutup dengan cara lain ke jawaban yang sama: satu soal, dua jalan. Latihan campur mengacak topik dan mengulang soal yang pernah salah.
 
 **[Mainkan sekarang](https://gusgus1331-dayum.github.io/warung-hitung/)**
@@ -34,7 +36,7 @@ Butuh Python 3. Server file statis lain juga bisa. Membuka `index.html` dengan k
 npm test
 ```
 
-Butuh Node.js 22 atau lebih baru. Tes membuat 1.900 soal untuk setiap level, ditambah 10.800 soal Dapur Jenius, 260.000 soal kelas 4 ke atas, dan 14.400 jalur hitung, dan memastikan semuanya benar serta bisa diselesaikan.
+Butuh Node.js 22 atau lebih baru. Tes membuat 1.900 soal untuk setiap level, ditambah 10.800 soal Dapur Jenius, 260.000 soal kelas 4 ke atas, 14.400 jalur hitung, dan 28.000 soal simulasi tes, dan memastikan semuanya benar serta bisa diselesaikan.
 
 ## Merilis versi baru
 
@@ -55,6 +57,7 @@ Nomor versi wajib naik setiap ada perubahan file game. Kalau tidak, pemain lama 
 | `js/sd.js`, `js/sma.js`, `js/bursa.js` | Pembuat soal kelas 4 sampai 6, SMA, dan Bursa |
 | `js/jalur.js` | Pembuat Jalur hitung |
 | `js/lilin.js` | Nilai dan grafik lilin |
+| `js/tes.js`, `js/layar-tes.js` | Soal, nilai, dan layar simulasi tes |
 | `js/teks.js`, `js/teks-*.js` | Semua teks |
 | `js/simpan.js` | Format dan pemeriksaan simpanan |
 | `js/main.js` | Menu dan layar mode anak |

@@ -2,7 +2,8 @@ import { LEVEL, HIASAN, BAB_AWAL, JENIUS, MODE, TOPIK_ID, URUT_KELAS, MODE_KELAS
 import { buatSoal, pilihSegar, sidikSoal, seedSegar, susunLevel, susunLompat, BATAS_LOMPAT, langkah, jalankan, keadaanAwal, pas, belumDisentuh, isiDi, bisaTukar, tukarKolom, ritme, ritmeBaru, pindah, pecahkan, pilihanPecah, isiPiring, jumlah, bintangLevel, cariLevel, SOAL_PER_LEVEL } from './aturan.js';
 import { buatJenius } from './jenius.js';
 import { baca, tulis, rapikan, profilBaru, saldo, totalBintang, babTamat, levelTerbuka } from './simpan.js';
-import { T, BAB, NAMA_LEVEL, PESAN, BANTU, JAJAN, HEWAN, KELAS, TOKOH, WAKTU, HIASAN_NAMA, KOLOM, JENIUS_NAMA, ucapan } from './teks.js';
+import { TES, T, BAB, NAMA_LEVEL, PESAN, BANTU, JAJAN, HEWAN, KELAS, TOKOH, WAKTU, HIASAN_NAMA, KOLOM, JENIUS_NAMA, ucapan } from './teks.js';
+import { pasangTes, tombolTes } from './layar-tes.js';
 import { pasang, bintangMode, tombolLembar, sorotJalur } from './lembar.js';
 import { R, MODE_NAMA, TOPIK_NAMA, LEVEL_TOPIK } from './teks-remaja.js';
 import { ringkas } from './lilin.js';
@@ -100,15 +101,17 @@ function gambar() {
 }
 
 // Kedalaman layar menentukan jejak riwayat browser, supaya tombol kembali HP mundur satu layar.
-const DALAM = { pemain: 0, baru: 1, menu: 1, rumah: 2, remaja: 2, ortu: 2, bab: 3, topik: 3, hias: 3, jenius: 3, main: 4, lembar: 4, selesai: 4, kilatSelesai: 4, lompatSelesai: 4, lembarSelesai: 4 };
+const DALAM = { pemain: 0, baru: 1, menu: 1, rumah: 2, remaja: 2, ortu: 2, tesMulai: 2, tes: 4, tesSelesai: 4, bab: 3, topik: 3, hias: 3, jenius: 3, main: 4, lembar: 4, selesai: 4, kilatSelesai: 4, lompatSelesai: 4, lembarSelesai: 4 };
 function mundur() {
   if (!DALAM[hal.nama]) return history.back();
   document.getElementById('balik')?.click();
+  if ($('#tanya').open) history.pushState(null, ''); // layarnya belum pindah, masih bertanya
 }
 addEventListener('popstate', () => ($('#tanya').open ? ($('#tanya').close(), history.pushState(null, '')) : mundur()));
 
-const TEMPO = { main: 92, lembar: 104 };
-const iramaLayar = () => (TEMPO[hal.nama] ? mulaiIrama(TEMPO[hal.nama]) : hentikanIrama());
+// Halaman hasil ikut memakai musiknya, jadi lagunya tidak putus di antara dua latihan.
+const LAGU_LAYAR = { main: () => 'warung', selesai: () => 'warung', lembar: () => lembar.lagu(), lembarSelesai: () => lembar.lagu() };
+const iramaLayar = () => (LAGU_LAYAR[hal.nama] ? mulaiIrama(LAGU_LAYAR[hal.nama]()) : hentikanIrama());
 
 function buka(nama, isi = {}) {
   try { for (let i = DALAM[hal.nama]; i < DALAM[nama]; i++) history.pushState(null, ''); } catch { /* riwayat dibatasi: tombol kembali di layar tetap jalan */ }
@@ -145,7 +148,7 @@ const HALAMAN = {
     return `${kepala(T.mejaKu(HEWAN[p.hewan]), 'kePemain')}
       <section class="meja-kerja">${mejaTrader(p.hewan, p.lilin)}
         ${r ? `<dl class="angka-angka"><div><dt>${T.nilai}</dt><dd>${r.nilai}</dd><dd>${T.beda(r.beda)}</dd></div><div><dt>${T.tepat}</dt><dd>${r.tepat}%</dd><dd>${T.tepatDari}</dd></div><div><dt>${T.perSoal}</dt><dd>${T.detik(r.detik)}</dd><dd>${T.tepatDari}</dd></div></dl>` : `<p class="belum-ada">${T.lilinKosong}</p>`}
-        <button class="tombol utama" id="saran" data-a="${aksi}" data-i="${id}">${teks}</button></section>
+        <button class="tombol utama" id="saran" data-a="${aksi}" data-i="${id}">${teks}</button>${MODE_KELAS[p.kelas] ? `<button class="tombol" data-a="keTes">${TES.judul}</button>` : ''}</section>
       <section class="pintu-pintu"><h2>${T.tempatLatihan}</h2>${[pintu[utama], ...pintu.filter((_, i) => i !== utama)].join('')}</section>
       <footer><div class="baris"><button class="tombol" data-a="musik" id="musik" aria-pressed="${data.musik}">${ikon(data.musik ? 'nada' : 'tanpaNada')}${data.musik ? T.musikNyala : T.musikMati}</button><button class="tombol" data-a="keOrtu">${ikon('orang')}${T.ortu}</button></div>
       <details class="kabar-baru"><summary>${T.yangBaruJudul} di versi ${VERSI}</summary><ul>${T.yangBaru.map((x) => `<li>${x}</li>`).join('')}</ul></details></footer>`;
@@ -755,6 +758,7 @@ layar.addEventListener('change', async (e) => {
 // Papan tik: angka 1-9 memilih kotak, S menyajikan, P memecah, Esc kembali dari mode pecah.
 addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || $('#tanya').open) return;
+  if (hal.nama === 'tes') { const b = tombolTes(e); if (b) { e.preventDefault(); b.click(); } }
   if (hal.nama === 'lembar') { const b = tombolLembar(e); if (b) { e.preventDefault(); b.click(); } }
   if (!main) return;
   const k = e.key.toLowerCase();
@@ -789,6 +793,9 @@ function pasangOffline() {
 const lembar = pasang({ profil, simpan, buka, gambar, tombolSuara, kepala, deretBintang, hal: () => hal.nama });
 Object.assign(HALAMAN, lembar.HALAMAN);
 Object.assign(AKSI, lembar.AKSI);
+const tes = pasangTes({ profil, simpan, buka, gambar, tombolSuara, kepala, tanya, seedBaru, hal: () => hal.nama });
+Object.assign(HALAMAN, tes.HALAMAN);
+Object.assign(AKSI, tes.AKSI);
 aturSuara(data.suara);
 aturMusik(data.musik);
 gambar();

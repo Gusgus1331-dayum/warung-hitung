@@ -10,7 +10,7 @@ import { bintangLevel, jumlah, SOAL_PER_TOPIK } from './aturan.js';
 import { buatRemaja, soalSegar, susunCampur, sidik, awal, selesai, bolehHitung, hasilHitung, kerjakan, gabung, jarak, pilihanSisi, keduaSisi, SOAL_CAMPUR } from './remaja.js';
 import { buatJalur } from './jalur.js';
 import { SOAL, R, CAMPURAN, MODE_NAMA, TOPIK_NAMA, LEVEL_TOPIK, m, rp, tulisGaris, tulisSisi, tulisSuku, tulisUrut } from './teks-remaja.js';
-import { T, BAB, ucapan } from './teks.js';
+import { TES, T, BAB, ucapan } from './teks.js';
 import { nilaiKini, tambahLilin } from './lilin.js';
 import { ikon, bintang, TEMPAT, hewan, grafikLilin } from './gambar.js';
 import { bunyi, ubahIrama, bacakan } from './suara.js';
@@ -32,7 +32,7 @@ function gambarGaris(s, [n]) {
   const lebar = s.maks - s.min, x = (i) => 16 + ((i - s.min) / lebar) * 308, tiap = lebar > 20 ? 5 : 2;
   const titik = Array.from({ length: lebar + 1 }, (_, i) => s.min + i);
   const a = x(s.asal), b = x(n), tinggi = Math.min(34, 10 + Math.abs(b - a) / 4);
-  return `<svg viewBox="0 0 340 112" role="img" aria-label="Garis bilangan, sekarang di ${m(n)}">
+  return `<svg class="mistar" viewBox="0 0 340 112" role="img" aria-label="Garis bilangan, sekarang di ${m(n)}">
     <path d="M6 72h328" class="garis"/>${titik.map((i) => `<path d="M${x(i)} ${i % tiap ? 67 : 62}V${i % tiap ? 77 : 82}" class="${i ? 'garis' : 'garis nol'}"/>${i % tiap ? '' : teksX(x(i), 100, m(i), i ? '' : 'tebal')}`).join('')}
     ${n !== s.asal ? `<path d="M${a} 60Q${(a + b) / 2} ${60 - tinggi * 1.6} ${b} 60" class="lompatan"/>${s.lompat ? teksX((a + b) / 2, 16, `${Math.abs(n - s.asal)} langkah`, 'kuning') : ''}` : ''}
     <circle cx="${a}" cy="72" r="7" class="asal"/><circle cx="${b}" cy="72" r="13" class="lampion"/>${teksX(b, 77, m(n), 'kecil')}</svg>`;
@@ -189,7 +189,7 @@ function halamanLembar() {
       ${L.arti ? `<p class="arti">${x.arti}</p>` : ''}${L.coba && !L.beres ? `<div class="cara"><b>${R.cara}</b>${x.cara.slice(0, L.coba).map((y) => `<p>${y}</p>`).join('')}</div>` : ''}${L.lanjut ? caraLain(x) : ''}
       <div class="baris-soal"><button class="tanya-arti" id="arti" data-a="arti" aria-expanded="${L.arti}">${ikon('tanya')}${L.arti ? R.tutupArti : R.arti}</button><button class="bulat" id="baca" data-a="bacaRemaja" aria-label="${T.bacakan}">${ikon('baca')}</button></div></section>
     ${catatan(L.rekam, banyak)}
-    <div class="alat"><p class="hitung-kini ${L.rasa}" id="kata">${L.pesan || ''}</p><div id="alat-gambar" class="jenis-${s.jenis}">${GAMBAR[s.alat](s, k.nilai, k)}</div><div class="kendali jenis-${s.jenis}">${kendali(s, k, x)}</div>
+    <div class="alat"><div class="reaksi"><span class="teman ${L.rasa}">${hewan(alat.profil().hewan, L.rasa)}</span><p class="hitung-kini ${L.rasa}" id="kata">${L.pesan || ''}</p></div><div id="alat-gambar" class="jenis-${s.jenis}">${GAMBAR[s.alat](s, k.nilai, k)}</div><div class="kendali jenis-${s.jenis}">${kendali(s, k, x)}</div>
     <div class="aksi">${L.lanjut ? `<button class="tombol utama" id="lanjut" data-a="lanjutRemaja">${R.lanjut}${tombolKunci('Enter')}</button>` : s.jawab ? `<button class="tombol utama" id="cek" data-a="cek" ${L.kunci ? 'disabled' : ''}>${R.cek}${tombolKunci('Enter')}</button>` : `<button class="tombol" id="ulang" data-a="ulangRemaja" ${L.kunci ? 'disabled' : ''}>${ikon('ulang')}${T.ulang}</button>`}</div></div>`;
 }
 
@@ -227,6 +227,7 @@ const HALAMAN = {
       <header><h1>${MODE_NAMA[mode][0]}</h1><p>${MODE_NAMA[mode][1]}</p></header>${l && MODE[mode].includes(lt) ? `<button class="tombol utama terus" data-a="mainTopik" data-i="${l.id}">${R.lanjutkan(LEVEL_TOPIK[lt][ll - 1], l.ke + 1)}</button>` : ''}</div>
       <nav class="daftar" aria-label="${R.pilih}">${MODE[mode].map((t) => `<button data-a="keTopik" data-i="${t}"><b>${TOPIK_NAMA[t][0]}</b><small>${TOPIK_NAMA[t][1]}</small>${t === baru ? `<span class="dapat sini">${T.mulaiSini}</span>` : `${ruasLevel(p, t)}<span class="dapat">${bintang(jumlahBintang(p, t) > 0)}${jumlahBintang(p, t)}</span>`}</button>`).join('')}
       <button class="jalur-masuk campur" data-a="mainCampur" ${siap ? '' : 'disabled'}>${ikon(siap ? 'ulang' : 'gembok')}<b>${R.campur}</b><small>${siap ? R.campurIsi : R.campurKunci}</small></button>
+      ${mode === 'bursa' ? `<button class="jalur-masuk" data-a="keTes">${ikon('kilat')}<b>${TES.judul}</b><small>${TES.paket(80, 8)}</small></button>` : ''}
       ${mode === 'smp' ? `<button class="jalur-masuk" data-a="mainJalur" data-i="r">${ikon('jalur')}<b>${R.jalur}</b><small>${R.jalurIsi}</small><span class="dapat">${T.tingkat(tk)}</span></button>` : ''}</nav>`;
   },
   topik(hal) {
@@ -476,7 +477,7 @@ export function pasang(titipan) {
     $('#kata').textContent = '';
   });
   // Warna layar mengikuti tempatnya. Jalur di bab anak tetap memakai warna malam.
-  return { HALAMAN, AKSI, kelasMode: (nama) => (HALAMAN[nama] && nama !== 'lembarSelesai' ? 'm-' + (L?.bab && nama === 'lembar' ? 'smp' : mode) : '') };
+  return { HALAMAN, AKSI, lagu: () => (L?.bab && L.bab !== 'r' ? 'warung' : mode === 'bursa' && !L?.bab ? 'bursa' : 'santai'), kelasMode: (nama) => (HALAMAN[nama] && nama !== 'lembarSelesai' ? 'm-' + (L?.bab && nama === 'lembar' ? 'smp' : mode) : '') };
 }
 
 // Papan tik: angka (juga nomor pilihan), minus, hapus, dan Enter untuk Cek.
