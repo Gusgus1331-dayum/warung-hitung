@@ -186,7 +186,18 @@ const bursa = (penjaga) => `<svg class="gerobak" viewBox="0 0 360 170" preserveA
   <rect x="-400" y="112" width="1160" height="60" fill="#a4643a"/><rect x="-400" y="104" width="1160" height="10" fill="#0d181f"/><path d="M20 126h70v22H20zM110 126h140v22H110zM270 126h70v22h-70z" fill="#8a5230"/>
   <path d="M58 86h20l5 18H53z" fill="#fff"/><path d="M262 88l14-6 14 6v14l-14 4-14-4z" fill="#fff"/><path d="M262 88l14 5 14-5M276 93v13" fill="none" stroke="#0d181f" stroke-width="1.500"/><circle cx="269" cy="98" r="2" fill="#0d181f"/><circle cx="283" cy="98" r="2" fill="#0d181f"/>
 </svg>`;
-export const TEMPAT = { sd: kantin, smp: angkringan, sma: warkop, bursa };
+// Olimpiade: kelas sepi di sore hari, papan tulis penuh coretan, piala di meja.
+const olim = (penjaga) => `<svg class="gerobak" viewBox="0 0 360 170" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Ruang lomba, dengan papan tulis dan piala">
+  <rect x="-400" y="-200" width="1160" height="400" fill="#d9a066"/><path d="M-400 86h1160v90h-1160z" fill="#b87a45"/><path d="M-400 84h1160" stroke="#8a5230" stroke-width="4"/>
+  <rect x="24" y="12" width="312" height="80" rx="3" fill="#1d4d43" stroke="#6e3f22" stroke-width="6"/>
+  <path d="M100 70V26l42 44z" fill="none" stroke="#e9f7f4" stroke-width="2.500" stroke-linejoin="round"/><path d="M100 61h9v9M100 70l20-22" fill="none" stroke="#ffd36b" stroke-width="2"/>
+  <circle cx="284" cy="52" r="26" fill="none" stroke="#e9f7f4" stroke-width="2.500"/><path d="M284 26l24.700 18-9.400 29h-30.600l-9.400-29zM284 26l15.300 47-40-29h49.400l-40 29z" fill="none" stroke="#ffd36b" stroke-width="1.800" stroke-linejoin="round"/>
+  ${penjagaDi(penjaga, 146, 44)}
+  <rect x="-400" y="112" width="1160" height="60" fill="#8a5230"/><rect x="-400" y="104" width="1160" height="10" fill="#5b3420"/><path d="M20 126h70v22H20zM110 126h140v22H110zM270 126h70v22h-70z" fill="#a4643a"/>
+  <path d="M60 104h28v-6H60zM70 98h8V88h-8zM58 62h32c0 18-4 28-16 28S58 80 58 62z" fill="#f5b942"/><path d="M58 66h-8c0 12 4 16 11 17M90 66h8c0 12-4 16-11 17" fill="none" stroke="#f5b942" stroke-width="3.500"/>
+  <path d="M256 104l5-14h38l5 14z" fill="#fff"/><path d="M266 95h20M264 99h26" stroke="#8ba0ab" stroke-width="1.500"/><path d="M300 102l16-14 4 4-15 13-6 1z" fill="#d7263d"/>
+</svg>`;
+export const TEMPAT = { sd: kantin, smp: angkringan, sma: warkop, bursa, olim };
 
 // Grafik lilin dari nilai pemain. Lilin kosong = naik, lilin penuh = turun, jadi tidak hanya dibedakan lewat warna.
 export function grafikLilin(lilin, w = 340, h = 150) {

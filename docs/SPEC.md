@@ -181,3 +181,25 @@ Tetap format versi 1. Bidang baru, boleh tidak ada: `lilin` di profil dan `rekam
 
 ### Simpanan
 Tetap format versi 1. Bidang baru di profil, boleh tidak ada: `tes`, berisi `[banyak soal, benar, salah, detik]`, maksimal 20.
+
+## Tambahan 4.0
+
+### Olimpiade (`olim.js`, `teks-olim.js`)
+- `MODE.olim` di `level.js`. `olimpiade(id)` menandai topik yang tanpa jam, tanpa contoh, tanpa lilin, dan tidak ikut `ulangTopik`, `jadwal`, dan Latihan campur.
+- Tiga soal per level (`SOAL_OLIM` di `lembar.js`). `L.coba` berarti banyaknya petunjuk yang dibuka, bukan banyaknya salah. Petunjuk ketiga membuka cara lengkap dan jawabannya. Bintang dari jumlah petunjuk: 0 sampai 1 tiga bintang, 2 sampai 4 dua bintang, sisanya satu.
+- `cara` di `teks-olim.js` selalu berisi tiga kalimat petunjuk. Topik lain tetap dua.
+- Level 2 sampai 5 mencampur seperempat jenis soal dari level sebelumnya.
+- Tes menghitung ulang jawabannya dengan mendaftar semua kemungkinan atau mencoba semua strategi. Stok minimal 30 soal per level, topik lain 100.
+
+### Latihan hari ini (`jadwal.js`)
+- `jadwal[id] = [lancar 0..5, hari berikutnya]`. Tepat di hari yang dijadwalkan: jaraknya jadi 1, 2, 4, 8, 16, lalu 32 hari. Salah: kembali besok. Mengerjakan lebih awal tidak memajukan jadwal.
+- `susunHarian` mengambil sampai 4 soal yang pernah salah, lalu level yang paling lama menunggu.
+- Hari dihitung menurut jam perangkat.
+
+### Tes pola dan peluang (`tes-lain.js`)
+- `PAKET_TES` = `[banyak, detik, macam]`. Banyak soal menjadi tanda paket di simpanan, jadi harus beda tiap paket.
+- `lanjutan(t)` mencari semua aturan sederhana yang cocok dengan deret. Soal hanya dipakai kalau semuanya memberi jawaban yang sama.
+- Soal peluang diperiksa di tes dengan mendaftar semua kemungkinan dari kalimatnya.
+
+### Simpanan
+Tetap format versi 1. Bidang baru di profil, boleh tidak ada: `jadwal` dan `harian` (nomor hari, maksimal 30).

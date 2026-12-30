@@ -16,8 +16,13 @@ export const MODE_NAMA = {
   smp: ['Angkringan', 'Kelas 7 sampai 9'],
   sma: ['Warkop', 'SMA ke atas'],
   bursa: ['Bursa', 'SMP ke atas'],
+  olim: ['Olimpiade', 'SMP ke atas, tanpa jam'],
 };
 export const TOPIK_NAMA = {
+  sifat: ['Sifat bilangan', 'Pembagi, sisa, dan pangkat'],
+  cacah: ['Menghitung cara', 'Banyaknya rute, susunan, dan pembagian'],
+  bentuk: ['Bentuk', 'Sudut, diagonal, kubus, lingkaran'],
+  strategi: ['Teka-teki strategi', 'Cari cara yang paling hemat'],
   kalibagi: ['Kali dan bagi', 'Tabel 6 sampai 9, KPK, FPB'],
   pecahan: ['Pecahan', 'Dari gambar sampai menghitung'],
   desimal: ['Desimal dan satuan', 'Angka di belakang koma'],
@@ -46,6 +51,10 @@ export const TOPIK_NAMA = {
   data: ['Peluang dan data', 'Roda putar dan rata-rata'],
 };
 export const LEVEL_TOPIK = {
+  sifat: ['Banyaknya pembagi', 'Nol di belakang', 'Sisa pangkat besar', 'Angka yang hilang', 'Selisih kuadrat'],
+  cacah: ['Kotak di papan', 'Rute ke sekolah', 'Yang tidak tercoret', 'Duduk berjajar', 'Tangga dan permen'],
+  bentuk: ['Sudut segi banyak', 'Diagonal', 'Jarum jam', 'Kubus dicat', 'Segitiga siku-siku'],
+  strategi: ['Siput dan bilangan berurutan', 'Pintu', 'Koin ringan', 'Jembatan', 'Dua telur'],
   kalibagi: ['Kali 6 sampai 9', 'Puluhan dan ratusan', 'Kali dua angka', 'Bagi dan sisa', 'KPK dan FPB'],
   pecahan: ['Kenal pecahan', 'Pecahan senilai', 'Samakan penyebut', 'Tambah dan kurang', 'Kali dan bagian'],
   desimal: ['Persepuluh, perseratus', 'Tambah dan kurang', 'Ubah satuan', 'Jadi persen', 'Kali desimal'],
@@ -612,6 +621,7 @@ export const SOAL = {
 export const R = {
   pilih: 'Mau latihan apa?',
   campur: 'Latihan campur', campurIsi: 'Topik diacak, soal yang pernah salah muncul lagi', campurKunci: 'Selesaikan 2 level dulu',
+  harian: 'Latihan hari ini', harianTombol: (n) => `Latihan hari ini, ${n} soal`, harianBeres: 'Yang salah muncul lagi besok, yang lancar muncul makin jarang.', harianHari: (n) => `Latihan ${n} dari 7 hari terakhir`, harianSudah: 'Latihan hari ini sudah selesai',
   tepatDari: (a, b) => `${a} dari ${b} soal tepat sekali coba`, campurSisa: (n) => (n ? `${n} soal masih perlu diulang. Nanti muncul lagi di sini.` : 'Tidak ada soal yang perlu diulang.'),
   lanjutkan: (nama, n) => `Lanjutkan ${nama}, soal ${n}`,
   contoh: 'Contoh dulu', jawabannya: 'Jawabannya', cobaSendiri: 'Coba sendiri', caraLain: 'Cara lain',
@@ -627,5 +637,6 @@ export const R = {
   jalur: 'Jalur hitung', jalurIsi: 'Isi kotaknya sampai garis akhir', jalurTanda: 'Mulai', jalurAkhir: 'Akhir',
   jalurSalah: ['Belum pas. Hitung lagi pelan-pelan.', 'Masih belum. Coba sekali lagi.'], jalurBocor: (t) => `Yang benar ${t}`,
   jalurHasil: (a, b) => `${a} dari ${b} kotak benar di percobaan pertama`, jalurLolos: 'Sampai garis akhir', jalurUlang: 'Sampai juga', jalurNaik: (n) => `Naik ke tingkat ${n}`, jalurTetap: 'Benar 8 dari 10 kotak untuk naik tingkat.',
+  petunjuk: (n) => (n < 2 ? `Petunjuk ${n + 1} dari 3` : 'Lihat caranya'), olimSalah: 'Belum pas. Coba lagi, atau buka petunjuk.', olimHabis: 'Ini caranya. Baca pelan-pelan, lalu coba soal berikutnya.', olimHasil: (a, b) => `${a} dari ${b} soal selesai tanpa petunjuk`,
   selesai: ['Lumayan, terus latihan', 'Kerja bagus', 'Kamu jago'],
 };

@@ -5,6 +5,18 @@ Mainkan versi terbaru: <https://gusgus1331-dayum.github.io/warung-hitung/>
 Semua perubahan penting Warung Hitung dicatat di sini. Nomor versi mengikuti [Semantic Versioning](https://semver.org/lang/id/):
 angka pertama untuk perubahan besar, kedua untuk fitur baru, ketiga untuk perbaikan.
 
+## [4.0.0] - 2026-12-30
+
+Progres dari versi sebelumnya tetap terbaca.
+
+### Ditambah
+- Olimpiade, tempat keenam: sifat bilangan, menghitung cara, bentuk, dan teka-teki strategi. 4 topik, 20 level, 30 jenis soal. Tiga soal sekali main, tanpa jam, dan boleh salah berkali-kali. Petunjuknya dibuka satu-satu: idenya, langkahnya, lalu hitungannya.
+- Latihan hari ini: 8 soal campuran dari level yang sudah selesai. Yang salah muncul lagi besok, yang lancar muncul makin jarang (2, 4, 8, 16, sampai 32 hari). Hari yang kosong tidak dihukum. Tombolnya muncul di menu utama kelas 4 ke atas setelah dua level selesai.
+- Simulasi tes pola angka (15 soal, 5 menit) dan peluang (12 soal, 6 menit). Jumlah soal dan waktunya kami pilih sendiri. Daftar soal yang salah di akhir disertai caranya.
+
+### Diubah
+- Halaman simulasi tes dikelompokkan: hitung cepat, pola angka, peluang.
+
 ## [3.1.0] - 2026-12-29
 
 Progres dari versi sebelumnya tetap terbaca.

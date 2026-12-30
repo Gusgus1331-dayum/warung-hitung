@@ -128,10 +128,12 @@ export const MODE = {
   smp: ['negatif', 'urutan', 'persen', 'aljabar', 'persamaan', 'grafik', 'segitiga', 'data'],
   sma: ['keuangan', 'fungsi', 'pangkat', 'barisan', 'trigono', 'statistik'],
   bursa: ['jurus', 'cerdik', 'harapan', 'risiko', 'akal', 'lawan'],
+  olim: ['sifat', 'cacah', 'bentuk', 'strategi'],
 };
 // Nomor kelas ikut tersimpan, jadi yang baru selalu ditambah di belakang. Urutan tampilnya terpisah.
 export const URUT_KELAS = [0, 1, 2, 3, 5, 4, 6];
 export const MODE_KELAS = { 4: 'smp', 5: 'sd', 6: 'sma' };
 export const TOPIK_ID = Object.values(MODE).flat();
 export const modeTopik = (t) => Object.keys(MODE).find((m) => MODE[m].includes(t));
+export const olimpiade = (id) => MODE.olim.includes(id.split('-')[0]); // tanpa jam, tidak ikut latihan harian dan nilai
 export const JALUR = ['1', '2', '3', '4', '5', '6', '7', 'r'];

@@ -4,9 +4,11 @@ import { buatJenius } from './jenius.js';
 import { baca, tulis, rapikan, profilBaru, saldo, totalBintang, babTamat, levelTerbuka } from './simpan.js';
 import { TES, T, BAB, NAMA_LEVEL, PESAN, BANTU, JAJAN, HEWAN, KELAS, TOKOH, WAKTU, HIASAN_NAMA, KOLOM, JENIUS_NAMA, ucapan } from './teks.js';
 import { pasangTes, tombolTes } from './layar-tes.js';
-import { pasang, bintangMode, tombolLembar, sorotJalur } from './lembar.js';
+import { pasang, bintangMode, levelHarian, tombolLembar, sorotJalur } from './lembar.js';
 import { R, MODE_NAMA, TOPIK_NAMA, LEVEL_TOPIK } from './teks-remaja.js';
 import { ringkas } from './lilin.js';
+import { hariIni, tujuhHari } from './jadwal.js';
+import { SOAL_CAMPUR } from './remaja.js';
 import { hewan, jajan, ikon, bel, bintang, tangan, hiasanKecil, warung, mejaTrader, TEMPAT, blok, cabai } from './gambar.js';
 import { aturSuara, aturMusik, mulaiIrama, hentikanIrama, ubahIrama, bunyi, bacakan, adaPembaca, diam } from './suara.js';
 import { VERSI } from './versi.js';
@@ -92,6 +94,12 @@ function saran(p) {
   return ['keRemaja', 'bursa', T.mulai(MODE_NAMA.bursa[0])];
 }
 
+// Hari yang kosong tidak dihukum: tidak ada angka yang kembali ke nol.
+function hariHari(p) {
+  const h = tujuhHari(p.harian, hariIni());
+  return `<p class="hari-hari"><span class="ruas-level" aria-hidden="true">${h.map((x) => `<i class="${x ? 'jadi' : ''}"></i>`).join('')}</span>${h[6] ? `${R.harianSudah}. ` : ''}${R.harianHari(h.filter(Boolean).length)}</p>`;
+}
+
 function gambar() {
   const fokus = document.activeElement?.id;
   layar.className = `hal-${hal.nama} ${lembar.kelasMode(hal.nama)} ${ANAK.has(hal.nama) ? 'anak' : 'trader'}`;
@@ -141,6 +149,7 @@ const HALAMAN = {
 
   menu() {
     const p = profil(), anak = Object.values(p.bintang).reduce((a, b) => a + b, 0), r = ringkas(p.lilin), [aksi, id, teks] = saran(p);
+    const harian = MODE_KELAS[p.kelas] && levelHarian(p).length > 1 && !p.harian.includes(hariIni());
     const pintu = [['keRumah', '', T.modeAnak, T.modeAnakIsi, anak, warung(p.hewan, p.hiasan, 'senang')],
       ...Object.keys(MODE).map((md) => ['keRemaja', md, ...MODE_NAMA[md], bintangMode(p, md), TEMPAT[md](hewan(p.hewan, 'senang'))])]
       .map(([a, i, nama, isi, n, foto]) => `<button class="pintu" data-a="${a}" data-i="${i}"><i>${foto}</i><span><b>${nama}</b><small>${isi}</small></span><em>${bintang(n > 0)}${n}</em></button>`);
@@ -148,7 +157,8 @@ const HALAMAN = {
     return `${kepala(T.mejaKu(HEWAN[p.hewan]), 'kePemain')}
       <section class="meja-kerja">${mejaTrader(p.hewan, p.lilin)}
         ${r ? `<dl class="angka-angka"><div><dt>${T.nilai}</dt><dd>${r.nilai}</dd><dd>${T.beda(r.beda)}</dd></div><div><dt>${T.tepat}</dt><dd>${r.tepat}%</dd><dd>${T.tepatDari}</dd></div><div><dt>${T.perSoal}</dt><dd>${T.detik(r.detik)}</dd><dd>${T.tepatDari}</dd></div></dl>` : `<p class="belum-ada">${T.lilinKosong}</p>`}
-        <button class="tombol utama" id="saran" data-a="${aksi}" data-i="${id}">${teks}</button>${MODE_KELAS[p.kelas] ? `<button class="tombol" data-a="keTes">${TES.judul}</button>` : ''}</section>
+        ${harian ? `<button class="tombol utama" id="harian" data-a="mainHarian">${R.harianTombol(SOAL_CAMPUR)}</button>` : ''}${p.harian.length ? hariHari(p) : ''}
+        <button class="tombol${harian ? '' : ' utama'}" id="saran" data-a="${aksi}" data-i="${id}">${teks}</button>${MODE_KELAS[p.kelas] ? `<button class="tombol" data-a="keTes">${TES.judul}</button>` : ''}</section>
       <section class="pintu-pintu"><h2>${T.tempatLatihan}</h2>${[pintu[utama], ...pintu.filter((_, i) => i !== utama)].join('')}</section>
       <footer><div class="baris"><button class="tombol" data-a="musik" id="musik" aria-pressed="${data.musik}">${ikon(data.musik ? 'nada' : 'tanpaNada')}${data.musik ? T.musikNyala : T.musikMati}</button><button class="tombol" data-a="keOrtu">${ikon('orang')}${T.ortu}</button></div>
       <details class="kabar-baru"><summary>${T.yangBaruJudul} di versi ${VERSI}</summary><ul>${T.yangBaru.map((x) => `<li>${x}</li>`).join('')}</ul></details></footer>`;

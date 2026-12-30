@@ -16,14 +16,14 @@ export function pasangTes({ profil, simpan, buka, gambar, tombolSuara, kepala, t
     tesMulai() {
       const p = profil();
       return `${kepala(K.judul, 'keMenu')}<div class="tes-mulai"><p>${K.isi}</p><ul>${K.aturan.map((x) => `<li>${x}</li>`).join('')}</ul>
-        <div class="paket">${PAKET_TES.map(([n, d], i) => { const r = rekorTes(p.tes, n); return `<button data-a="mainTes" data-i="${i}"><b>${K.paket(n, d / 60)}</b><small>${K.paketIsi[i]}</small><span>${r === null ? '' : K.rekor(tanda(r))}</span></button>`; }).join('')}</div>
+        ${Object.keys(K.macam).map((mc) => `<section class="paket"><h2>${K.macam[mc]}</h2>${PAKET_TES.map(([n, d, x], i) => { if (x !== mc) return ''; const r = rekorTes(p.tes, n); return `<button data-a="mainTes" data-i="${i}"><b>${K.paket(n, d / 60)}</b><small>${K.paketIsi[i]}</small><span>${r === null ? '' : K.rekor(tanda(r))}</span></button>`; }).join('')}</section>`).join('')}
         <p class="catatan-kecil">${K.asal}</p></div>`;
     },
     tes() {
       const ke = U.jawab.length, s = U.soal[ke], n = U.soal.length;
       return `<header class="kepala"><button class="bulat" id="balik" data-a="tinggalkanTes" aria-label="${K.berhenti}">${ikon('kembali')}</button><b class="tingkat">${K.soalKe(ke + 1, n)}</b><span class="waktu" id="sisa" role="timer" aria-label="${K.sisaWaktu}">${jam(Math.max(0, Math.ceil(U.waktu - lewat())))}</span></header>
         <div class="laju"><span>${K.soal}</span><i><u style="width:${(ke / n) * 100}%"></u></i><span>${K.waktu}</span><i><u id="laju-waktu" style="width:${Math.min(100, (lewat() / U.waktu) * 100)}%"></u></i></div>
-        <section class="spanduk"><p class="tanya besar">${s.tanya}</p></section>
+        <section class="spanduk"><p class="tanya ${s.tanya.length < 16 ? 'besar' : s.cara && s.tanya.includes('?') ? 'deret-pola' : 'kalimat'}">${s.tanya}</p></section>
         <div class="jawaban-tes">${s.pilihan.map((x, i) => `<button id="tes-${i}" data-a="jawabTes" data-i="${i}"><kbd aria-hidden="true">${i + 1}</kbd>${x}</button>`).join('')}</div>
         <button class="tombol" id="tes-lewati" data-a="jawabTes" data-i="lewati">${K.lewati}</button>`;
     },
@@ -38,7 +38,7 @@ export function pasangTes({ profil, simpan, buka, gambar, tombolSuara, kepala, t
         <section class="grafik-hasil"><h2>${K.jejak}</h2><svg class="jejak-tes" viewBox="0 0 340 140" role="img" aria-label="${K.jejakIsi(jam(Math.round(pakai)))}"><path d="M0 ${Y(0)}H340" class="garis-harga"/><path d="M0 ${Y(0)}L340 ${Y(n)}" class="harga-kini"/><path d="M0 ${Y(0)}${h.jejak.map(([d, s]) => `H${X(d).toFixed(1)}V${Y(s).toFixed(1)}`).join('')}" class="garis-skor"/></svg><p>${K.jejakIsi(jam(Math.round(pakai)))}</p></section>
         <table class="per-jenis"><thead><tr><th scope="col">${K.jenis}</th><th scope="col">${K.benar}</th><th scope="col">${K.perSoal}</th></tr></thead><tbody>${JENIS_TES.filter((j) => h.jenis[j]).map((j) => { const x = h.jenis[j]; return `<tr><th scope="row">${K.nama[j]}</th><td>${x.benar}/${x.soal}</td><td>${K.detik((x.detik / x.soal).toFixed(1).replace('.', ','))}</td></tr>`; }).join('')}</tbody></table>
         <div class="tumpukan"><button class="tombol utama" data-a="mainTes" data-i="${i}">${K.lagi}</button>${lemah ? `<button class="tombol" data-a="mainTopik" data-i="${K.latih[lemah][0]}">${K.latih[lemah][1]}</button>` : ''}
-          ${keliru.length ? `<details class="keliru"><summary>${K.keliru(keliru.length)}</summary><ul>${keliru.map(([s, x]) => `<li><b>${s.tanya.includes('?') ? s.tanya.replace('?', `<u>${s.jawab}</u>`) : `${s.tanya} = <u>${s.jawab}</u>`}</b> ${K.jawabanmu(s.pilihan[x])}</li>`).join('')}</ul></details>` : ''}</div></div>`;
+          ${keliru.length ? `<details class="keliru"><summary>${K.keliru(keliru.length)}</summary><ul>${keliru.map(([s, x]) => `<li><b>${s.tanya.includes('?') ? s.tanya.replace('?', `<u>${s.jawab}</u>`) : `${s.tanya} = <u>${s.jawab}</u>`}</b> ${K.jawabanmu(s.pilihan[x])}${s.cara ? `<br>${s.cara}` : ''}</li>`).join('')}</ul></details>` : ''}</div></div>`;
     },
   };
 

@@ -1,5 +1,5 @@
 // Cache per versi: file lama tidak pernah tercampur dengan file baru.
-const VERSI = '3.1.0';
+const VERSI = '4.0.0';
 const CACHE = 'warung-hitung-' + VERSI;
 const FILE = [
   './',
@@ -12,17 +12,21 @@ const FILE = [
   'js/jenius.js',
   'js/jalur.js',
   'js/lilin.js',
+  'js/jadwal.js',
   'js/tes.js',
+  'js/tes-lain.js',
   'js/layar-tes.js',
   'js/remaja.js',
   'js/sd.js',
   'js/sma.js',
   'js/bursa.js',
+  'js/olim.js',
   'js/lembar.js',
   'js/teks-remaja.js',
   'js/teks-sd.js',
   'js/teks-sma.js',
   'js/teks-bursa.js',
+  'js/teks-olim.js',
   'js/level.js',
   'js/teks.js',
   'js/simpan.js',

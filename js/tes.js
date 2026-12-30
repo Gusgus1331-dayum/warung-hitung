@@ -1,9 +1,12 @@
 // Simulasi tes hitung: soal pendek berpilihan ganda yang dikejar waktu. Tanpa DOM.
 // Angka disimpan sebagai bilangan bulat dan banyaknya angka di belakang koma, supaya tidak ada galat pecahan biner.
 import { acakan } from './aturan.js';
+import { soalPola, soalPeluang } from './tes-lain.js';
 
-export const PAKET_TES = [[20, 120], [40, 240], [80, 480]]; // [banyak soal, detik]
-export const JENIS_TES = ['tambah', 'kurang', 'kali', 'bagi', 'desimal', 'pecahan', 'kosong'];
+// [banyak soal, detik, macam tes]. Banyak soal harus beda tiap paket, karena itu tanda paketnya di simpanan.
+export const PAKET_TES = [[20, 120, 'hitung'], [40, 240, 'hitung'], [80, 480, 'hitung'], [15, 300, 'pola'], [12, 360, 'peluang']];
+const JENIS_HITUNG = ['tambah', 'kurang', 'kali', 'bagi', 'desimal', 'pecahan', 'kosong'];
+export const JENIS_TES = [...JENIS_HITUNG, 'tetap', 'naik', 'kaliPola', 'jumlah', 'seling', 'ganti', 'dadu', 'koin', 'cacah', 'harapan', 'kantong', 'minimal'];
 export const MAKS_TES = 20;
 const PORSI = ['tambah', 'kali', 'kurang', 'bagi', 'desimal', 'kali', 'tambah', 'kosong', 'kurang', 'pecahan'];
 
@@ -50,11 +53,11 @@ const BUAT = {
 };
 
 export function buatTes(banyak, seed) {
-  const r = acakan(seed), sudah = new Set(), hasil = [];
+  const r = acakan(seed), sudah = new Set(), hasil = [], macam = PAKET_TES.find((x) => x[0] === banyak)[2];
   for (let i = 0; i < banyak; i++) {
     const jenis = PORSI[i % PORSI.length], k = Math.floor((i / banyak) * 3);
     let s;
-    do s = BUAT[jenis](r, k); while (sudah.has(s.tanya));
+    do s = macam === 'pola' ? soalPola(r, i, k) : macam === 'peluang' ? soalPeluang(r, i) : BUAT[jenis](r, k); while (sudah.has(s.tanya));
     sudah.add(s.tanya);
     hasil.push({ jenis, ...s, pilihan: r.kocok(s.pilihan) });
   }

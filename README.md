@@ -1,18 +1,21 @@
 # Warung Hitung
 
-Game matematika gratis untuk anak 5 tahun sampai dewasa muda, langsung di browser. Ada lima tempat:
+Game matematika gratis untuk anak 5 tahun sampai dewasa muda, langsung di browser. Ada enam tempat:
 
 - **Warung (TK sampai kelas 3):** pembeli memesan jajanan, lalu anak memecah dan menggabungkan kotak kue sampai jumlahnya pas.
 - **Kantin (kelas 4 sampai 6):** kali dan bagi, pecahan, desimal, jam, luas, dan uang belanja.
 - **Angkringan (SMP):** 8 topik, dari bilangan negatif sampai peluang. Jawabannya digeser, diketuk, atau diseimbangkan, dan tiap soal punya penjelasan dengan bahasa sehari-hari.
 - **Warkop (SMA ke atas):** mengatur uang (bunga, cicilan, paylater, gaji), fungsi, logaritma, barisan, trigonometri, dan statistik.
 - **Bursa (SMP ke atas):** hitung cepat, peluang, nilai harapan, risiko, teka-teki, dan strategi.
+- **Olimpiade (SMP ke atas):** soal yang sedikit tapi dalam, tanpa jam, dengan petunjuk yang dibuka satu-satu.
 
 Menu utamanya meja trader. Setiap latihan dari Kantin sampai Bursa jadi satu lilin di grafik nilai, dan setiap soal dicatat waktunya, supaya terbiasa dengan hitungan yang dinilai dari tepat dan cepat.
 
-**Simulasi tes** ada di menu utama untuk kelas 4 ke atas: 20, 40, atau 80 soal hitungan dengan waktu yang jalan terus, benar +1 dan salah −1. Bentuknya meniru cerita orang yang pernah ikut tes masuk perusahaan trading, jadi tes aslinya bisa berbeda.
+**Latihan hari ini** berisi 8 soal campuran. Yang salah muncul lagi besok, yang lancar muncul makin jarang, dan hari yang kosong tidak dihukum.
 
-Level baru dibuka dengan contoh yang sudah dikerjakan. Dari Kantin sampai Bursa, setiap soal ditutup dengan cara lain ke jawaban yang sama: satu soal, dua jalan. Latihan campur mengacak topik dan mengulang soal yang pernah salah.
+**Simulasi tes** ada di menu utama untuk kelas 4 ke atas: 20, 40, atau 80 soal hitungan dengan waktu yang jalan terus, benar +1 dan salah −1. Bentuknya meniru cerita orang yang pernah ikut tes masuk perusahaan trading, jadi tes aslinya bisa berbeda. Ada juga tes pola angka dan tes peluang, dengan jumlah soal dan waktu yang kami pilih sendiri.
+
+Level baru dibuka dengan contoh yang sudah dikerjakan, kecuali di Olimpiade. Mulai dari Kantin, setiap soal ditutup dengan cara lain ke jawaban yang sama: satu soal, dua jalan. Latihan campur mengacak topik dan mengulang soal yang pernah salah.
 
 **[Mainkan sekarang](https://gusgus1331-dayum.github.io/warung-hitung/)**
 
@@ -36,7 +39,7 @@ Butuh Python 3. Server file statis lain juga bisa. Membuka `index.html` dengan k
 npm test
 ```
 
-Butuh Node.js 22 atau lebih baru. Tes membuat 1.900 soal untuk setiap level, ditambah 10.800 soal Dapur Jenius, 260.000 soal kelas 4 ke atas, 14.400 jalur hitung, dan 28.000 soal simulasi tes, dan memastikan semuanya benar serta bisa diselesaikan.
+Butuh Node.js 22 atau lebih baru. Tes membuat 1.900 soal untuk setiap level, ditambah 10.800 soal Dapur Jenius, 300.000 soal kelas 4 ke atas, 14.400 jalur hitung, dan 41.500 soal simulasi tes, dan memastikan semuanya benar serta bisa diselesaikan.
 
 ## Merilis versi baru
 
@@ -54,10 +57,11 @@ Nomor versi wajib naik setiap ada perubahan file game. Kalau tidak, pemain lama 
 | `js/jenius.js` | Pembuat soal Dapur Jenius |
 | `js/level.js` | Data 56 level, soal cabai, dan harga hiasan |
 | `js/remaja.js` | Pembuat soal SMP, aturan jawaban, dan latihan campur |
-| `js/sd.js`, `js/sma.js`, `js/bursa.js` | Pembuat soal kelas 4 sampai 6, SMA, dan Bursa |
+| `js/sd.js`, `js/sma.js`, `js/bursa.js`, `js/olim.js` | Pembuat soal kelas 4 sampai 6, SMA, Bursa, dan Olimpiade |
 | `js/jalur.js` | Pembuat Jalur hitung |
+| `js/jadwal.js` | Jadwal latihan hari ini |
 | `js/lilin.js` | Nilai dan grafik lilin |
-| `js/tes.js`, `js/layar-tes.js` | Soal, nilai, dan layar simulasi tes |
+| `js/tes.js`, `js/tes-lain.js`, `js/layar-tes.js` | Soal, nilai, dan layar simulasi tes |
 | `js/teks.js`, `js/teks-*.js` | Semua teks |
 | `js/simpan.js` | Format dan pemeriksaan simpanan |
 | `js/main.js` | Menu dan layar mode anak |

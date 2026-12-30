@@ -161,4 +161,17 @@ Diminta 29 Desember 2026.
 - Musik belum terbukti menambah fokus. Penelitian menunjukkan lirik mengganggu, jadi musiknya tanpa lirik dan selalu bisa dimatikan.
 - Hasil simulasi tes tidak masuk ke grafik lilin.
 
-**Berikutnya:** olimpiade.
+# Versi 4.0 "Olimpiade"
+
+**Pemain:** SMP sampai dewasa muda untuk Olimpiade, kelas 4 ke atas untuk sisanya. **Tujuan:** melatih berpikir panjang di samping hitung cepat, dan membuat yang sudah dipelajari tidak hilang.
+
+## Isi
+- Olimpiade: 4 topik, 20 level, 30 jenis soal, 3 soal sekali main. Tanpa jam dan tanpa nilai lilin. Salah tidak dihukum, yang dihitung hanya petunjuk yang dibuka.
+- Petunjuk tiga tahap: ide, langkah, hitungan. Pemain bisa berhenti di ide saja lalu menyelesaikan sendiri.
+- Latihan hari ini: 8 soal dari level yang sudah selesai, dijadwalkan ulang menurut tepat atau tidaknya. Menu menunjukkan 7 hari terakhir tanpa hitungan beruntun yang bisa putus.
+- Simulasi tes pola angka dan peluang.
+
+## Batas
+- Tingkat Olimpiade disusun sendiri dan belum dicocokkan dengan lomba resmi. Jawabannya selalu angka, jadi belum ada soal pembuktian.
+- Jumlah soal dan waktu tes pola dan peluang dipilih sendiri, bukan meniru tes tertentu.
+- Jarak jadwal (1, 2, 4, 8, 16, 32 hari) adalah titik awal, belum diukur dari pemain.

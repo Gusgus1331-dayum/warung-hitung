@@ -3,13 +3,15 @@ import assert from 'node:assert/strict';
 import '../js/sd.js';
 import '../js/sma.js';
 import '../js/bursa.js';
+import '../js/olim.js';
 import '../js/teks-sd.js';
 import '../js/teks-sma.js';
 import '../js/teks-bursa.js';
+import '../js/teks-olim.js';
 import { BUAT, buatRemaja, soalSegar, susunCampur, SOAL_CAMPUR, sidik, awal, selesai, bolehHitung, kerjakan, gabung, jarak, pilihanSisi, keduaSisi } from '../js/remaja.js';
 import { buatJalur, panjangJalur } from '../js/jalur.js';
 import { SOAL, TOPIK_NAMA, LEVEL_TOPIK, R, tulisUrut } from '../js/teks-remaja.js';
-import { JALUR, TOPIK_ID } from '../js/level.js';
+import { JALUR, TOPIK_ID, olimpiade } from '../js/level.js';
 
 // Jawaban dihitung ulang dari angka di soal, terpisah dari pembuatnya.
 const akar = (n) => Math.sqrt(n);
@@ -29,7 +31,34 @@ const langkahMenang = (n, k, akhir) => { const w = [akhir]; for (let i = 1; i <=
 const duaTumpukMenang = []; // [a][b] = yang mendapat giliran menang
 for (let a = 0; a <= 50; a++) { duaTumpukMenang[a] = []; for (let b = 0; b <= 50; b++) duaTumpukMenang[a][b] = duaTumpukMenang.slice(0, a).some((w) => !w[b]) || duaTumpukMenang[a].some((w) => !w); }
 const cariBulat = (maks, cocok) => Array.from({ length: maks }, (_, i) => i + 1).filter(cocok);
+// Olimpiade: semua dihitung ulang dengan mendaftar, menjalankan ceritanya, atau mencoba semua strategi. Hasilnya diingat supaya tidak diulang.
+const ingat = (f) => { const h = new Map(); return ({ v, ...p }) => { const k = JSON.stringify(p); if (!h.has(k)) h.set(k, f(p)); return h.get(k); }; };
+const susunan = (n) => (n ? susunan(n - 1).flatMap((s) => Array.from({ length: n }, (_, i) => [...s.slice(0, i), n - 1, ...s.slice(i)])) : [[]]);
+const rute = (a, b) => (a && b ? rute(a - 1, b) + rute(a, b - 1) : 1);
+const perPapan = (a, b, sah) => deret(a, (x) => deret(b, (y) => deret(a - x, (w) => deret(b - y, (h) => +sah(w, h)))));
+const timbangan = [0, 0]; for (let n = 2; n <= 2200; n++) { let t = Infinity; for (let k = 1; 2 * k <= n; k++) t = Math.min(t, 1 + Math.max(timbangan[k], timbangan[n - 2 * k])); timbangan[n] = t; }
+const telur = [0]; for (let n = 1; n <= 520; n++) telur[n] = 1 + Math.min(...Array.from({ length: n }, (_, k) => Math.max(k, telur[n - k - 1])));
+const seberang = ingat(({ a, b, c, d }) => {
+  const w = [a, b, c, d], jauh = { '15,0': 0 }, sudah = new Set(); // bit = yang masih di sisi awal, lalu letak senternya
+  for (;;) {
+    const kini = Object.keys(jauh).filter((k) => !sudah.has(k)).reduce((x, y) => (jauh[y] < jauh[x] ? y : x)), [sisi, sen] = kini.split(',').map(Number);
+    if (!sisi) return [jauh[kini]];
+    sudah.add(kini);
+    const di = [0, 1, 2, 3].filter((i) => ((sisi >> i) & 1) !== sen);
+    for (const i of di) for (const j of di) { const k = `${sisi ^ (1 << i) ^ (i === j ? 0 : 1 << j)},${1 - sen}`, t = jauh[kini] + Math.max(w[i], w[j]); if (!(jauh[k] <= t)) jauh[k] = t; }
+  }
+});
 const HITUNG = {
+  banyakFaktor: ({ n }) => [cariBulat(n, (x) => n % x === 0).length], nolBelakang: ingat(({ n }) => { let f = 1n; for (let i = 2n; i <= n; i++) f *= i; return [String(f).match(/0*$/)[0].length]; }), sisaPangkat: (p) => [Number(BigInt(p.a) ** BigInt(p.n) % BigInt(p.m))],
+  duaDigit: ({ n }) => Array.from({ length: 100 }, (_, z) => z).filter((z) => (n * 100 + z) % 99 === 0), bedaKuadrat: ingat(({ p }) => { const h = cariBulat(p, (y) => Number.isInteger(akar(p + y * y))); assert.equal(h.length, 1); return [akar(p + h[0] ** 2), h[0]]; }),
+  persegiPapan: ingat(({ n }) => [perPapan(n, n, (w, h) => w === h)]), panjangPapan: ingat(({ a, b }) => [perPapan(a, b, () => true)]), jalanKotak: ingat(({ a, b }) => [rute(a, b)]), jalanMampir: (p) => [rute(p.c, p.d) * rute(p.a - p.c, p.b - p.d)],
+  bukanKelipatan: ({ a, b, n }) => [cariBulat(n, (x) => x % a && x % b).length], selaluDekat: ingat(({ n, k }) => [susunan(n).filter((s) => { const t = s.flatMap((x, i) => (x < k ? [i] : [])); return t.at(-1) - t[0] === k - 1; }).length]), tidakDekat: ingat(({ n }) => [susunan(n).filter((s) => Math.abs(s.indexOf(0) - s.indexOf(1)) > 1).length]),
+  naikTangga: ingat(({ n }) => { const f = (x) => (x < 2 ? 1 : f(x - 1) + f(x - 2)); return [f(n)]; }), bagiPermen: ingat(({ n, k }) => { const f = (x, y) => (y === 1 ? +(x > 0) : deret(x, (i) => (i ? f(x - i, y - 1) : 0))); return [f(n, k)]; }),
+  sudutSegi: ({ n }) => { const t = (i) => [cosinus((360 * i) / n), sinus((360 * i) / n)], [a, b, c] = [0, 1, 2].map(t), u = [a[0] - b[0], a[1] - b[1]], v = [c[0] - b[0], c[1] - b[1]]; return [Math.round((Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) * 180e6) / Math.PI) / 1e6]; }, segiSudut: ({ e }) => cariBulat(200, (n) => Math.abs(((n - 2) * 180) / n - (180 - e)) < 1e-9),
+  diagonal: ({ n }) => [deret(n, (i) => deret(n, (j) => +(j > i + 1 && !(i === 0 && j === n - 1))))], dariDiagonal: ({ d }) => cariBulat(100, (n) => n > 3 && HITUNG.diagonal({ n })[0] === d), sudutJam: ({ j, m }) => { const t = (j % 12) * 60 + m, x = Math.abs(t / 2 - (t * 6) % 360); return [Math.min(x, 360 - x)]; },
+  kubusCat: ingat(({ n, j }) => { const h = [0, 0, 0, 0], tepi = (i) => (i === 0) + (i === n - 1); for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) for (let c = 0; c < n; c++) h[tepi(a) + tepi(b) + tepi(c)]++; return [j === 3 ? h[1] + h[2] + h[3] : h[j]]; }), tinggiSiku: ({ a, c }) => [akar(a * a - (a * a / c) ** 2)], lingkaranDalam: ({ a, b, c }) => [(a * b) / (a + b + c)],
+  siputSumur: ({ h, u, d }) => { let x = 0, n = 1; while ((x += u) < h) { x -= d; n++; } return [n]; }, beruntun: ({ k, s }) => cariBulat(s, (x) => deret(k, (i) => x - i) === s), seribuPintu: ingat(({ n }) => { const p = Array(n + 1).fill(false); for (let i = 1; i <= n; i++) for (let j = i; j <= n; j += i) p[j] = !p[j]; return [p.filter(Boolean).length]; }),
+  koinRingan: ({ n }) => [timbangan[n]], koinSebanyak: ({ k }) => [timbangan.findLastIndex((t) => t <= k)], jembatan: seberang, duaTelur: ({ n }) => [telur[n]], telurSetinggi: ({ t }) => [telur.findLastIndex((x) => x <= t)],
   kaliLima: (p) => [p.a * p.k], kaliSebelas: (p) => [p.a * 11], kaliDekat: (p) => [p.a * (p.B + p.d)], kurangBulat: (p) => [p.B - p.n], kuadratLima: (p) => [(p.a * 10 + 5) ** 2], kembarTengah: (p) => [(p.m - p.d) * (p.m + p.d)], selisihKuadrat: (p) => [(p.a - p.b) * (p.a + p.b)], balikPersen: (p) => [(p.T / 100) * p.p], persenPecah: (p) => [(p.T / 100) * p.p],
   tebakKali: (p) => [terbesar(p.o.map((x) => -Math.abs(Math.log(x / (p.a * p.b)))))], fermi: (p) => [(p.n * p.x * p.h) / 1000],
   hujan: (p) => [p.p + p.q - (p.p * p.q) / 100], minimalSatu: ({ k, n }) => { let m = 0; for (let i = 0; i < k ** n; i++) m += Array.from({ length: n }, (_, j) => Math.floor(i / k ** j) % k).includes(0); return ringkas(m, k ** n); }, duaDadu: ({ j, s }) => { let n = 0; for (let i = 0; i < 36; i++) { const t = (i % 6) + Math.floor(i / 6) + 2; n += { pas: t === s, min: t >= s, maks: t <= s }[j]; } return [n]; }, duaSukses: (p) => [(p.p / 100) * p.q],
@@ -92,8 +121,8 @@ for (const t of TOPIK_ID) test(`remaja ${t}: 5 level, 2.000 soal per level benar
   for (let lv = 1; lv <= 5; lv++) for (let seed = 0; seed < 2000; seed++) {
     const s = buatRemaja(t, lv, seed * 7919), k = awal(s), [kunci, p] = s.teks, di = `${t}-${lv} seed ${seed}`;
     const x = SOAL[kunci](p), kata = JSON.stringify(x);
-    assert.ok(x.tanya && x.cari && x.arti && x.cara.length === 2 && !/undefined|NaN|null|Infinity|\d[.,]\d{4}/.test(kata), di + kata);
-    assert.ok(x.lain && !x.cara.includes(x.lain), di + kunci); cekHitungan(x.lain, `${di} ${kunci}: ${x.lain}`);
+    assert.ok(x.tanya && x.cari && x.arti && x.cara.length === (olimpiade(t) ? 3 : 2) && !/undefined|NaN|null|Infinity|\d[.,]\d{4}/.test(kata), di + kata);
+    assert.ok(x.lain && !x.cara.includes(x.lain), di + kunci); cekHitungan(x.lain, `${di} ${kunci}: ${x.lain}`); if (olimpiade(t)) for (const y of [x.arti, ...x.cara]) cekHitungan(y, `${di} ${kunci}: ${y}`);
     assert.ok(!selesai(s, k), di + ' sudah selesai di awal');
     if (s.jawab) {
       assert.equal(HITUNG[kunci](p).length, s.jawab.length, di + kunci); assert.ok(s.alat !== 'ketik' || s.jawab.every((n) => Math.abs(n) < 100000), di + s.jawab);
@@ -140,15 +169,16 @@ test('soal remaja tidak kembar: 20 sesi berturut-turut per level, dan stok tiap 
   let n = 1;
   const seed = () => (n = (n + 2654435769) >>> 0);
   for (const t of TOPIK_ID) for (let lv = 1; lv <= 5; lv++) {
+    const jauh = olimpiade(t) ? 12 : 40, stok = olimpiade(t) ? 30 : 100; // olimpiade: 3 soal sekali main
     const lama = [], semua = new Set();
     for (let i = 0; i < 100; i++) {
-      const k = sidik(soalSegar(t, lv, lama.slice(-40), seed));
-      assert.ok(!lama.slice(-40).some((x) => x.angka === k.angka), `${t}-${lv} soal kembar ${k.angka}`);
-      assert.ok(!lama.slice(-4).some((x) => x.jawab === k.jawab), `${t}-${lv} jawaban kembar ${k.jawab}`);
+      const k = sidik(soalSegar(t, lv, lama.slice(-jauh), seed));
+      assert.ok(!lama.slice(-jauh).some((x) => x.angka === k.angka), `${t}-${lv} soal kembar ${k.angka}`);
+      assert.ok(!lama.slice(olimpiade(t) ? -2 : -4).some((x) => x.jawab === k.jawab), `${t}-${lv} jawaban kembar ${k.jawab}`);
       lama.push(k);
     }
     for (let i = 0; i < 4000; i++) semua.add(sidik(buatRemaja(t, lv, i * 7919)).angka);
-    assert.ok(semua.size >= 100, `${t}-${lv} hanya ${semua.size} soal`);
+    assert.ok(semua.size >= stok, `${t}-${lv} hanya ${semua.size} soal`);
   }
 });
 

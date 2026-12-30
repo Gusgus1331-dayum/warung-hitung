@@ -145,7 +145,7 @@ export const T = {
   suaraTidakAda: 'Perangkat ini tidak punya suara Bahasa Indonesia, jadi soal tidak dibacakan. Efek suara tetap jalan.',
   tentang: (v) => `Versi ${v}`, privasi: 'Tanpa akun, iklan, atau pelacak.',
   // Isi daftar ini diganti tiap rilis. Muncul di menu utama dan halaman orang tua.
-  kelasnya: 'Kelasnya', yangBaru: ['Simulasi tes: 20, 40, atau 80 soal dengan waktu yang jalan terus', 'Musik baru, beda tiap tempat, dan makin ramai kalau jawabanmu benar terus', 'Semua hewan digambar ulang, dan hewanmu ikut bereaksi waktu kamu mengerjakan soal', 'Kalimat soal yang kaku diganti dengan bahasa sehari-hari'],
+  kelasnya: 'Kelasnya', yangBaru: ['Tempat baru, Olimpiade: soal dalam tanpa jam, dengan petunjuk yang dibuka satu-satu', 'Latihan hari ini: 8 soal, yang salah muncul lagi besok dan yang lancar makin jarang', 'Simulasi tes pola angka dan tes peluang'],
   yangBaruJudul: 'Yang baru',
   rusak: 'Simpanan lama rusak, jadi mulai dari awal. Kalau punya file cadangan, pulihkan lewat halaman Orang tua.',
   diblokir: 'Browser ini tidak mengizinkan simpanan. Game tetap jalan, tapi progres hilang kalau ditutup.',
@@ -154,16 +154,17 @@ export const T = {
 
 export const TES = {
   judul: 'Simulasi tes', soal: 'Soal', waktu: 'Waktu', kembali: 'Kembali', lewati: 'Lewati', berhenti: 'Berhenti', sisaWaktu: 'Sisa waktu',
-  isi: 'Hitung secepat dan setepat mungkin, tanpa kalkulator dan tanpa coretan.',
+  isi: 'Kerjakan secepat dan setepat mungkin, tanpa kalkulator.',
   aturan: ['Benar dapat 1, salah dikurangi 1, dilewati tidak dihitung.', 'Betul atau salahnya baru kelihatan di akhir.', 'Musiknya berhenti dulu, dan waktunya tidak bisa dijeda.'],
-  paket: (n, m) => `${n} soal, ${m} menit`, paketIsi: ['Pemanasan', 'Setengah tes', 'Tes penuh'], rekor: (n) => `Terbaik ${n}`,
-  asal: 'Bentuk 80 soal 8 menit ini diceritakan orang yang pernah ikut tes masuk perusahaan trading. Tes aslinya bisa berbeda.',
+  paket: (n, m) => `${n} soal, ${m} menit`, paketIsi: ['Pemanasan', 'Setengah tes', 'Tes penuh', 'Angka berikutnya berapa', 'Dadu, koin, dan taruhan'],
+  macam: { hitung: 'Hitung cepat', pola: 'Pola angka', peluang: 'Peluang' }, rekor: (n) => `Terbaik ${n}`,
+  asal: 'Bentuk 80 soal 8 menit diceritakan orang yang pernah ikut tes masuk perusahaan trading. Jumlah soal dan waktu untuk pola dan peluang kami pilih sendiri. Tes aslinya bisa berbeda.',
   soalKe: (a, b) => `Soal ${a} dari ${b}`, skor: (n) => `Skor ${n}`, rincian: (b, s, k) => `${b} benar, ${s} salah, ${k} kosong`, rekorBaru: 'Ini skor terbaikmu',
   jejak: 'Skormu selama tes', jejakIsi: (w) => `Selesai di ${w}. Garis putus-putus itu lajunya kalau semua soal terjawab benar tepat waktu.`,
   jenis: 'Jenis', benar: 'Benar', perSoal: 'Per soal', detik: (n) => `${n} detik`, lagi: 'Tes lagi', keliru: (n) => `Lihat ${n} yang salah`, jawabanmu: (x) => `kamu jawab ${x}`,
   berhentiTanya: 'Berhenti di tengah tes?', berhentiIsi: 'Hasil tes ini tidak disimpan. Waktunya masih jalan.',
-  nama: { tambah: 'Tambah', kurang: 'Kurang', kali: 'Kali', bagi: 'Bagi', desimal: 'Desimal', pecahan: 'Pecahan', kosong: 'Cari angkanya' },
-  latih: { tambah: ['jurus-2', 'Latih tambah kurang'], kurang: ['jurus-2', 'Latih tambah kurang'], kali: ['jurus-1', 'Latih kali cepat'], bagi: ['kalibagi-4', 'Latih pembagian'], desimal: ['desimal-5', 'Latih desimal'], pecahan: ['pecahan-4', 'Latih pecahan'], kosong: ['negatif-5', 'Latih cari angka'] },
+  nama: { tambah: 'Tambah', kurang: 'Kurang', kali: 'Kali', bagi: 'Bagi', desimal: 'Desimal', pecahan: 'Pecahan', kosong: 'Cari angkanya', tetap: 'Naik atau turun tetap', naik: 'Selisihnya berubah', kaliPola: 'Dikali terus', jumlah: 'Jumlah dua sebelumnya', seling: 'Dua deret berselang', ganti: 'Tambah lalu kali', dadu: 'Dua dadu', koin: 'Koin', cacah: 'Banyaknya cara', harapan: 'Rata-rata hasil', kantong: 'Ambil bola', minimal: 'Minimal sekali' },
+  latih: { tambah: ['jurus-2', 'Latih tambah kurang'], kurang: ['jurus-2', 'Latih tambah kurang'], kali: ['jurus-1', 'Latih kali cepat'], bagi: ['kalibagi-4', 'Latih pembagian'], desimal: ['desimal-5', 'Latih desimal'], pecahan: ['pecahan-4', 'Latih pecahan'], kosong: ['negatif-5', 'Latih cari angka'], tetap: ['barisan-1', 'Latih pola angka'], naik: ['barisan-1', 'Latih pola angka'], kaliPola: ['barisan-4', 'Latih barisan kali'], jumlah: ['barisan-1', 'Latih pola angka'], seling: ['barisan-1', 'Latih pola angka'], ganti: ['barisan-4', 'Latih barisan kali'], dadu: ['cerdik-2', 'Latih dua dadu'], koin: ['statistik-4', 'Latih peluang'], cacah: ['statistik-3', 'Latih menghitung cara'], harapan: ['harapan-1', 'Latih rata-rata hasil'], kantong: ['statistik-4', 'Latih peluang'], minimal: ['cerdik-1', 'Latih minimal sekali'] },
 };
 
 export const ucapan = (s) => s.replace(/<sup>(\d+)<\/sup>log/g, 'log basis $1 dari').replace(/<sup>(.*?)<\/sup>/g, ' pangkat $1 ').replaceAll('√', ' akar ').replace(/(\d)\/(?=[\d?])/g, '$1 per ').replaceAll('²', ' kuadrat ').replaceAll('³', ' pangkat tiga ').replaceAll('+', ' tambah ').replaceAll('−', ' kurang ').replaceAll('×', ' kali ').replaceAll('÷', ' bagi ').replaceAll('=', ' sama dengan ');
